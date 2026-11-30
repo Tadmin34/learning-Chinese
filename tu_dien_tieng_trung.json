@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "Từ Điển & Hệ Thống Từ Vựng Tiếng Trung",
-    "version": "7.4",
-    "updatedAt": "2026-11-25",
-    "totalLessons": 19,
-    "totalWords": 686,
+    "version": "7.5",
+    "updatedAt": "2026-11-30",
+    "totalLessons": 20,
+    "totalWords": 736,
     "totalSentences": 0,
     "totalMistakes": 0,
     "totalRadicals": 214
@@ -123,6 +123,12 @@
       "short": "Bài 20",
       "title": "BÀI 20: ĐỒ ĂN NHANH CÓ THỂ GIAO ĐẾN TẬN NHÀ (快餐可以送到家里)",
       "desc": "Từ vựng về đồ ăn nhanh, gọi đồ mang về (快餐, 快餐店, 外卖, 点外卖, 饼干, 比萨饼, 面条, 可乐), phục vụ khách hàng (服务员, 欢迎, 光临, 满), giải trí & luyện tập (迷, 练习, 比赛, 节目, 收音机) và phân biệt 主意 / 注意."
+    },
+    {
+      "id": "bai-21",
+      "short": "Bài 21",
+      "title": "BÀI 21: TÔI ĐỂ CÁI TÚI LÊN BÀN RỒI — CÂU CHỮ 把 & BỘ PHẬN CƠ THỂ (我把袋子放在桌子上了)",
+      "desc": "Từ vựng về thanh toán, chia tiền (付钱, 结账, AA制, 小费, 零钱), đóng gói & đồ vật (打包, 盒, 饭盒, 袋子, 桌子, 椅子, 背包, 钱包, 拿), khách sạn/bar (宾馆, 酒店, 酒吧), ngữ pháp câu chữ 把 (S + 把 + O + V + 在/到/给/成...) và bộ từ mở rộng về bộ phận cơ thể & mắt/khóc (眼睛, 眼泪, 哭, 头, 脸, 鼻子, 耳朵, 嘴, 手, 肚子, 脚, 腿, 背)."
     },
     {
       "id": "bai-extra",
@@ -7076,6 +7082,506 @@
       "hanzi": "放",
       "pinyin": "fàng",
       "meaning": "Để, đặt, bỏ",
+      "custom": false
+    },
+    {
+      "id": "w_687",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ ly hợp",
+      "hanzi": "付钱",
+      "pinyin": "fù qián",
+      "meaning": "Thanh toán, trả tiền",
+      "custom": false
+    },
+    {
+      "id": "w_688",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "hanzi": "付",
+      "pinyin": "fù",
+      "meaning": "Trả (tiền), chi trả",
+      "custom": false
+    },
+    {
+      "id": "w_689",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "hanzi": "国家",
+      "pinyin": "guó jiā",
+      "meaning": "Quốc gia, đất nước",
+      "custom": false
+    },
+    {
+      "id": "w_690",
+      "lesson": "bai-21",
+      "cat": "cat-pronouns-questions",
+      "pos": "Đại từ",
+      "hanzi": "自己",
+      "pinyin": "zì jǐ",
+      "meaning": "Bản thân, tự mình",
+      "custom": false
+    },
+    {
+      "id": "w_691",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "做法",
+      "pinyin": "zuò fǎ",
+      "meaning": "Cách làm, phương pháp làm",
+      "custom": false
+    },
+    {
+      "id": "w_692",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "AA制",
+      "pinyin": "AA zhì",
+      "meaning": "Chia đều tiền (tiền ai người nấy trả)",
+      "custom": false
+    },
+    {
+      "id": "w_693",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-people",
+      "pos": "Danh từ",
+      "hanzi": "年轻人",
+      "pinyin": "nián qīng rén",
+      "meaning": "Người trẻ, thanh niên",
+      "custom": false
+    },
+    {
+      "id": "w_694",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động/Danh từ",
+      "hanzi": "影响",
+      "pinyin": "yǐng xiǎng",
+      "meaning": "Ảnh hưởng",
+      "custom": false
+    },
+    {
+      "id": "w_695",
+      "lesson": "bai-21",
+      "cat": "cat-numbers-measures",
+      "pos": "Danh từ",
+      "hanzi": "大多数",
+      "pinyin": "dà duō shù",
+      "meaning": "Số đông, đa số",
+      "custom": false
+    },
+    {
+      "id": "w_696",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "hanzi": "数",
+      "pinyin": "shǔ",
+      "meaning": "Đếm (còn đọc shù: số)",
+      "custom": false
+    },
+    {
+      "id": "w_697",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động từ",
+      "hanzi": "愿意",
+      "pinyin": "yuàn yì",
+      "meaning": "Bằng lòng, sẵn lòng",
+      "custom": false
+    },
+    {
+      "id": "w_698",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động/Danh từ",
+      "hanzi": "习惯",
+      "pinyin": "xí guàn",
+      "meaning": "Quen với, thói quen",
+      "custom": false
+    },
+    {
+      "id": "w_699",
+      "lesson": "bai-21",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Phó từ",
+      "hanzi": "刚",
+      "pinyin": "gāng",
+      "meaning": "Vừa mới",
+      "custom": false
+    },
+    {
+      "id": "w_700",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ ly hợp",
+      "hanzi": "结账",
+      "pinyin": "jié zhàng",
+      "meaning": "Thanh toán (dùng sau khi kết thúc bữa ăn/mua sắm)",
+      "custom": false
+    },
+    {
+      "id": "w_701",
+      "lesson": "bai-21",
+      "cat": "cat-pronouns-questions",
+      "pos": "Đại từ",
+      "hanzi": "咱们",
+      "pinyin": "zán men",
+      "meaning": "Chúng ta, bọn mình",
+      "custom": false
+    },
+    {
+      "id": "w_702",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "小费",
+      "pinyin": "xiǎo fèi",
+      "meaning": "Tiền tip, tiền boa",
+      "custom": false
+    },
+    {
+      "id": "w_703",
+      "lesson": "bai-21",
+      "cat": "cat-pronouns-questions",
+      "pos": "Đại từ",
+      "hanzi": "这些",
+      "pinyin": "zhè xiē",
+      "meaning": "Những cái này",
+      "custom": false
+    },
+    {
+      "id": "w_704",
+      "lesson": "bai-21",
+      "cat": "cat-pronouns-questions",
+      "pos": "Đại từ",
+      "hanzi": "那些",
+      "pinyin": "nà xiē",
+      "meaning": "Những cái kia",
+      "custom": false
+    },
+    {
+      "id": "w_705",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "hanzi": "打包",
+      "pinyin": "dǎ bāo",
+      "meaning": "Đóng gói (gói đồ ăn mang về)",
+      "custom": false
+    },
+    {
+      "id": "w_706",
+      "lesson": "bai-21",
+      "cat": "cat-numbers-measures",
+      "pos": "Số/Lượng từ",
+      "hanzi": "盒",
+      "pinyin": "hé",
+      "meaning": "Hộp (lượng từ: 一盒饭)",
+      "custom": false
+    },
+    {
+      "id": "w_707",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "饭盒",
+      "pinyin": "fàn hé",
+      "meaning": "Hộp cơm",
+      "custom": false
+    },
+    {
+      "id": "w_708",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "袋子",
+      "pinyin": "dài zi",
+      "meaning": "Cái túi, bao",
+      "custom": false
+    },
+    {
+      "id": "w_709",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "零钱",
+      "pinyin": "líng qián",
+      "meaning": "Tiền lẻ",
+      "custom": false
+    },
+    {
+      "id": "w_710",
+      "lesson": "bai-21",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "hanzi": "所有",
+      "pinyin": "suǒ yǒu",
+      "meaning": "Tất cả, toàn bộ",
+      "custom": false
+    },
+    {
+      "id": "w_711",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "hanzi": "宾馆",
+      "pinyin": "bīn guǎn",
+      "meaning": "Khách sạn, nhà khách",
+      "custom": false
+    },
+    {
+      "id": "w_712",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "hanzi": "酒店",
+      "pinyin": "jiǔ diàn",
+      "meaning": "Khách sạn, nhà hàng lớn",
+      "custom": false
+    },
+    {
+      "id": "w_713",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "hanzi": "酒吧",
+      "pinyin": "jiǔ bā",
+      "meaning": "Quán rượu, quán bar",
+      "custom": false
+    },
+    {
+      "id": "w_714",
+      "lesson": "bai-21",
+      "cat": "cat-pronouns-questions",
+      "pos": "Đại từ",
+      "hanzi": "有的",
+      "pinyin": "yǒu de",
+      "meaning": "Một vài, có cái / có người",
+      "custom": false
+    },
+    {
+      "id": "w_715",
+      "lesson": "bai-21",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Trợ từ",
+      "hanzi": "什么的",
+      "pinyin": "shén me de",
+      "meaning": "Vân vân, đại loại thế",
+      "custom": false
+    },
+    {
+      "id": "w_716",
+      "lesson": "bai-21",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "hanzi": "清楚",
+      "pinyin": "qīng chu",
+      "meaning": "Rõ ràng, chi tiết",
+      "custom": false
+    },
+    {
+      "id": "w_717",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "桌子",
+      "pinyin": "zhuō zi",
+      "meaning": "Cái bàn",
+      "custom": false
+    },
+    {
+      "id": "w_718",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "hanzi": "拿",
+      "pinyin": "ná",
+      "meaning": "Cầm, nắm, lấy",
+      "custom": false
+    },
+    {
+      "id": "w_719",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "椅子",
+      "pinyin": "yǐ zi",
+      "meaning": "Cái ghế",
+      "custom": false
+    },
+    {
+      "id": "w_720",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh/Động từ",
+      "hanzi": "背",
+      "pinyin": "bèi",
+      "meaning": "Lưng (cơ thể); còn đọc bēi: đeo, cõng trên lưng",
+      "custom": false
+    },
+    {
+      "id": "w_721",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "背包",
+      "pinyin": "bēi bāo",
+      "meaning": "Ba lô",
+      "custom": false
+    },
+    {
+      "id": "w_722",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "钱包",
+      "pinyin": "qián bāo",
+      "meaning": "Ví tiền",
+      "custom": false
+    },
+    {
+      "id": "w_723",
+      "lesson": "bai-21",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Giới từ",
+      "hanzi": "把",
+      "pinyin": "bǎ",
+      "meaning": "Giới từ câu chữ 把 (dùng khi tân ngữ có sự thay đổi vị trí, sở hữu, hình dạng...)",
+      "custom": false
+    },
+    {
+      "id": "w_724",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "眼睛",
+      "pinyin": "yǎn jing",
+      "meaning": "Đôi mắt, mắt (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_725",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "眼泪",
+      "pinyin": "yǎn lèi",
+      "meaning": "Nước mắt (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_726",
+      "lesson": "bai-21",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "hanzi": "哭",
+      "pinyin": "kū",
+      "meaning": "Khóc (liên quan đến mắt - mở rộng)",
+      "custom": false
+    },
+    {
+      "id": "w_727",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "头",
+      "pinyin": "tóu",
+      "meaning": "Cái đầu (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_728",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "头发",
+      "pinyin": "tóu fa",
+      "meaning": "Tóc (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_729",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "脸",
+      "pinyin": "liǎn",
+      "meaning": "Khuôn mặt, mặt (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_730",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "鼻子",
+      "pinyin": "bí zi",
+      "meaning": "Cái mũi (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_731",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "耳朵",
+      "pinyin": "ěr duo",
+      "meaning": "Cái tai (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_732",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "嘴",
+      "pinyin": "zuǐ",
+      "meaning": "Cái miệng (khẩu ngữ: 嘴巴 zuǐ ba - mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_733",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "手",
+      "pinyin": "shǒu",
+      "meaning": "Bàn tay (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_734",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "肚子",
+      "pinyin": "dù zi",
+      "meaning": "Cái bụng (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_735",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "脚",
+      "pinyin": "jiǎo",
+      "meaning": "Bàn chân (mở rộng cơ thể)",
+      "custom": false
+    },
+    {
+      "id": "w_736",
+      "lesson": "bai-21",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "hanzi": "腿",
+      "pinyin": "tuǐ",
+      "meaning": "Chân, đùi (mở rộng cơ thể)",
       "custom": false
     }
   ],
@@ -19791,6 +20297,595 @@
         ]
       ],
       "Thức ăn làm từ bột nướng/ép dẹt = bánh (饼干, 比萨饼)."
+    ],
+    "付": [
+      9,
+      "Trái - Phải",
+      [
+        [
+          "亻",
+          9,
+          "Nhân đứng",
+          "Con người"
+        ],
+        [
+          "寸",
+          41,
+          "Thốn",
+          "Bàn tay đưa ra"
+        ]
+      ],
+      "Người đưa tay trao đồ/tiền = trả tiền, thanh toán (付, 付钱)."
+    ],
+    "刚": [
+      18,
+      "Trái - Phải",
+      [
+        [
+          "冈",
+          13,
+          "Cương",
+          "Mượn âm gang"
+        ],
+        [
+          "刂",
+          18,
+          "Đao đứng",
+          "Con dao sắc cứng"
+        ]
+      ],
+      "Cứng rắn; phó từ = vừa mới (刚, 刚才)."
+    ],
+    "制": [
+      18,
+      "Trái - Phải",
+      [
+        [
+          "𠂒",
+          93,
+          "Chế",
+          "Phần trái"
+        ],
+        [
+          "刂",
+          18,
+          "Đao đứng",
+          "Cắt gọt theo khuôn"
+        ]
+      ],
+      "Chế độ, quy định = chia tiền (AA制)."
+    ],
+    "吧": [
+      30,
+      "Trái - Phải",
+      [
+        [
+          "口",
+          30,
+          "Khẩu",
+          "Miệng / ngữ khí"
+        ],
+        [
+          "巴",
+          49,
+          "Ba",
+          "Mượn âm ba"
+        ]
+      ],
+      "Trợ từ ngữ khí 'nhé, đi' hoặc phiên âm 'bar' = quán bar (酒吧)."
+    ],
+    "响": [
+      30,
+      "Trái - Phải",
+      [
+        [
+          "口",
+          30,
+          "Khẩu",
+          "Miệng phát tiếng"
+        ],
+        [
+          "向",
+          30,
+          "Hướng",
+          "Vang vọng ra"
+        ]
+      ],
+      "Âm thanh vang vọng = ảnh hưởng (影响)."
+    ],
+    "哭": [
+      30,
+      "Trên - Dưới",
+      [
+        [
+          "口",
+          30,
+          "Khẩu",
+          "Hai con mắt / miệng kêu"
+        ],
+        [
+          "犬",
+          94,
+          "Khuyển",
+          "Tiếng kêu rên"
+        ]
+      ],
+      "Mở miệng gào khóc, hai chữ 口 như đôi mắt đẫm lệ = khóc (哭)."
+    ],
+    "嘴": [
+      30,
+      "Trái - Phải",
+      [
+        [
+          "口",
+          30,
+          "Khẩu",
+          "Cái miệng"
+        ],
+        [
+          "觜",
+          148,
+          "Chủy",
+          "Mỏ chim / mượn âm zui"
+        ]
+      ],
+      "Cái miệng (嘴, 嘴巴)."
+    ],
+    "头": [
+      37,
+      "Chữ đơn",
+      [
+        [
+          "丶",
+          3,
+          "Chủ",
+          "Hai dấu chấm trên"
+        ],
+        [
+          "大",
+          37,
+          "Đại",
+          "Phần thân dưới"
+        ]
+      ],
+      "Cái đầu, đứng đầu (头, 头发)."
+    ],
+    "宾": [
+      40,
+      "Trên - Dưới",
+      [
+        [
+          "宀",
+          40,
+          "Miên",
+          "Mái nhà"
+        ],
+        [
+          "兵",
+          12,
+          "Binh",
+          "Mượn âm bin"
+        ]
+      ],
+      "Khách quý đến nhà = khách sạn (宾馆)."
+    ],
+    "惯": [
+      61,
+      "Trái - Phải",
+      [
+        [
+          "忄",
+          61,
+          "Tâm đứng",
+          "Tâm lý, tinh thần"
+        ],
+        [
+          "贯",
+          154,
+          "Quán",
+          "Xuyên suốt lâu dài"
+        ]
+      ],
+      "Điều đã ăn sâu vào tâm lý = thói quen, quen với (习惯)."
+    ],
+    "愿": [
+      61,
+      "Trên - Dưới",
+      [
+        [
+          "原",
+          27,
+          "Nguyên",
+          "Mượn âm yuan"
+        ],
+        [
+          "心",
+          61,
+          "Tâm",
+          "Trái tim mong muốn"
+        ]
+      ],
+      "Tấm lòng mong muốn = bằng lòng, sẵn lòng (愿意)."
+    ],
+    "把": [
+      64,
+      "Trái - Phải",
+      [
+        [
+          "扌",
+          64,
+          "Thủ gẩy",
+          "Bàn tay cầm nắm"
+        ],
+        [
+          "巴",
+          49,
+          "Ba",
+          "Mượn âm ba"
+        ]
+      ],
+      "Cầm nắm, xử lý đối tượng = giới từ câu chữ 把."
+    ],
+    "拿": [
+      64,
+      "Trên - Dưới",
+      [
+        [
+          "合",
+          30,
+          "Hợp",
+          "Chụm lại"
+        ],
+        [
+          "手",
+          64,
+          "Thủ",
+          "Bàn tay"
+        ]
+      ],
+      "Chụm bàn tay giữ lấy vật = cầm, nắm, lấy (拿)."
+    ],
+    "数": [
+      66,
+      "Trái - Phải",
+      [
+        [
+          "娄",
+          38,
+          "Lâu",
+          "Phần trái"
+        ],
+        [
+          "攵",
+          66,
+          "Phộc",
+          "Thao tác tính đếm"
+        ]
+      ],
+      "Tính đếm (shǔ), con số, số đông (shù: 大多数)."
+    ],
+    "朵": [
+      75,
+      "Trên - Dưới",
+      [
+        [
+          "几",
+          16,
+          "Kỷ",
+          "Nụ hoa / vành tai"
+        ],
+        [
+          "木",
+          75,
+          "Mộc",
+          "Cành cây"
+        ]
+      ],
+      "Đóa hoa, phần vành tai = cái tai (耳朵)."
+    ],
+    "椅": [
+      75,
+      "Trái - Phải",
+      [
+        [
+          "木",
+          75,
+          "Mộc",
+          "Gỗ đóng ghế"
+        ],
+        [
+          "奇",
+          37,
+          "Kỳ",
+          "Tựa lưng / mượn âm yi"
+        ]
+      ],
+      "Đồ bằng gỗ để ngồi tựa lưng = cái ghế (椅子)."
+    ],
+    "楚": [
+      75,
+      "Trên - Dưới",
+      [
+        [
+          "林",
+          75,
+          "Lâm",
+          "Rừng cây trên"
+        ],
+        [
+          "疋",
+          103,
+          "Thất / Sơ",
+          "Phần dưới"
+        ]
+      ],
+      "Rõ ràng, rành mạch (清楚)."
+    ],
+    "泪": [
+      85,
+      "Trái - Phải",
+      [
+        [
+          "氵",
+          85,
+          "Chấm thủy",
+          "Nước, giọt chất lỏng"
+        ],
+        [
+          "目",
+          109,
+          "Mục",
+          "Con mắt"
+        ]
+      ],
+      "Nước chảy ra từ con mắt = nước mắt (眼泪)."
+    ],
+    "清": [
+      85,
+      "Trái - Phải",
+      [
+        [
+          "氵",
+          85,
+          "Chấm thủy",
+          "Nước trong"
+        ],
+        [
+          "青",
+          174,
+          "Thanh",
+          "Xanh trong / mượn âm qing"
+        ]
+      ],
+      "Nước xanh trong vắt = rõ ràng (清楚)."
+    ],
+    "盒": [
+      108,
+      "Trên - Dưới",
+      [
+        [
+          "合",
+          30,
+          "Hợp",
+          "Nắp đậy khít"
+        ],
+        [
+          "皿",
+          108,
+          "Mãnh",
+          "Vật chứa bên dưới"
+        ]
+      ],
+      "Vật chứa có nắp đậy = cái hộp, hộp cơm (盒, 饭盒)."
+    ],
+    "眼": [
+      109,
+      "Trái - Phải",
+      [
+        [
+          "目",
+          109,
+          "Mục",
+          "Con mắt"
+        ],
+        [
+          "艮",
+          138,
+          "Cấn",
+          "Mượn âm yan"
+        ]
+      ],
+      "Con mắt, đôi mắt (眼睛, 眼泪)."
+    ],
+    "睛": [
+      109,
+      "Trái - Phải",
+      [
+        [
+          "目",
+          109,
+          "Mục",
+          "Con mắt"
+        ],
+        [
+          "青",
+          174,
+          "Thanh",
+          "Tròng mắt sáng / mượn âm jing"
+        ]
+      ],
+      "Tròng mắt, con ngươi = đôi mắt (眼睛)."
+    ],
+    "耳": [
+      128,
+      "Chữ đơn",
+      [
+        [
+          "耳",
+          128,
+          "Nhĩ",
+          "Hình vành tai người"
+        ]
+      ],
+      "Đôi tai (耳朵)."
+    ],
+    "肚": [
+      130,
+      "Trái - Phải",
+      [
+        [
+          "月",
+          130,
+          "Nhục",
+          "Bộ phận cơ thể"
+        ],
+        [
+          "土",
+          32,
+          "Thổ",
+          "Mượn âm du"
+        ]
+      ],
+      "Bộ phận cơ thể = cái bụng (肚子)."
+    ],
+    "背": [
+      130,
+      "Trên - Dưới",
+      [
+        [
+          "北",
+          21,
+          "Bắc",
+          "Quay lưng lại"
+        ],
+        [
+          "月",
+          130,
+          "Nhục",
+          "Bộ phận cơ thể"
+        ]
+      ],
+      "Phần lưng trên cơ thể (bèi), đeo trên lưng (bēi: 背包)."
+    ],
+    "脚": [
+      130,
+      "Trái - Phải",
+      [
+        [
+          "月",
+          130,
+          "Nhục",
+          "Bộ phận cơ thể"
+        ],
+        [
+          "却",
+          26,
+          "Khước",
+          "Mượn âm jiao"
+        ]
+      ],
+      "Bộ phận cơ thể = bàn chân (脚)."
+    ],
+    "脸": [
+      130,
+      "Trái - Phải",
+      [
+        [
+          "月",
+          130,
+          "Nhục",
+          "Bộ phận cơ thể"
+        ],
+        [
+          "佥",
+          9,
+          "Thiêm",
+          "Mượn âm lian"
+        ]
+      ],
+      "Bộ phận cơ thể = khuôn mặt (脸)."
+    ],
+    "腿": [
+      130,
+      "Trái - Phải",
+      [
+        [
+          "月",
+          130,
+          "Nhục",
+          "Bộ phận cơ thể"
+        ],
+        [
+          "退",
+          162,
+          "Thoái",
+          "Mượn âm tui"
+        ]
+      ],
+      "Bộ phận cơ thể = chân, đùi (腿)."
+    ],
+    "袋": [
+      145,
+      "Trên - Dưới",
+      [
+        [
+          "代",
+          9,
+          "Đại",
+          "Mượn âm dai"
+        ],
+        [
+          "衣",
+          145,
+          "Y",
+          "Vải vóc may túi"
+        ]
+      ],
+      "Vật may bằng vải để đựng đồ = cái túi (袋子)."
+    ],
+    "轻": [
+      159,
+      "Trái - Phải",
+      [
+        [
+          "车",
+          159,
+          "Xa",
+          "Xe nhẹ"
+        ],
+        [
+          "𢀖",
+          48,
+          "Kinh",
+          "Mượn âm qing"
+        ]
+      ],
+      "Nhẹ nhàng, trẻ tuổi = người trẻ (年轻人)."
+    ],
+    "鼻": [
+      209,
+      "Trên - Dưới",
+      [
+        [
+          "自",
+          132,
+          "Tự",
+          "Cái mũi trên"
+        ],
+        [
+          "田",
+          102,
+          "Điền",
+          "Sống mũi"
+        ],
+        [
+          "廾",
+          55,
+          "Củng",
+          "Hai lỗ mũi dưới"
+        ]
+      ],
+      "Cái mũi (鼻子)."
     ]
   }
 }
