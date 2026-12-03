@@ -136,7 +136,7 @@
       "title": "BÀI 22: XE ĐẠP CỦA TÔI MÀU ĐỎ — MÀU SẮC, TRANG PHỤC & CẢM XÚC (我的自行车是红色的)",
       "desc": "Từ vựng về màu sắc (颜色, 蓝色, 黄色, 黄, 白色, 黑色, 红色), trang phục & lượng từ (上衣, 衬衫, 试衣间, 条, 裤子, 裙子, 双, 鞋), ngoại hình & kích cỡ (瘦, 肥, 胖, 正好, 样子), cảm xúc & hành động giao tiếp (就是, 生气, 发火, 尝, 丢, 换, 记, 算了, 同意, 黄瓜, 黄金)",
       "wordCount": 31
-    }
+    },
     {
       "id": "bai-extra",
       "short": "Extra Words",
@@ -7590,8 +7590,8 @@
       "pinyin": "tuǐ",
       "meaning": "Chân, đùi (mở rộng cơ thể)",
       "custom": false
-    },[
-  {
+    },
+    {
     "id": "w_737",
     "lesson": "bai-22",
     "hanzi": "颜色",
@@ -7870,10 +7870,7 @@
     "pos": "Động từ",
     "meaning": "Đồng ý"
   }
-]
-    
-  ],
-  "sentences": [],
+  ]"sentences": [],
   "mistakes": [],
   "radicals": [
     {
