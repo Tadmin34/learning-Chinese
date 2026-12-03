@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "Từ Điển & Hệ Thống Từ Vựng Tiếng Trung",
-    "version": "7.5",
-    "updatedAt": "2026-11-30",
-    "totalLessons": 20,
-    "totalWords": 736,
+    "version": "7.6",
+    "updatedAt": "2026-12-03",
+    "totalLessons": 21,
+    "totalWords": 767,
     "totalSentences": 0,
     "totalMistakes": 0,
     "totalRadicals": 214
@@ -130,6 +130,13 @@
       "title": "BÀI 21: TÔI ĐỂ CÁI TÚI LÊN BÀN RỒI — CÂU CHỮ 把 & BỘ PHẬN CƠ THỂ (我把袋子放在桌子上了)",
       "desc": "Từ vựng về thanh toán, chia tiền (付钱, 结账, AA制, 小费, 零钱), đóng gói & đồ vật (打包, 盒, 饭盒, 袋子, 桌子, 椅子, 背包, 钱包, 拿), khách sạn/bar (宾馆, 酒店, 酒吧), ngữ pháp câu chữ 把 (S + 把 + O + V + 在/到/给/成...) và bộ từ mở rộng về bộ phận cơ thể & mắt/khóc (眼睛, 眼泪, 哭, 头, 脸, 鼻子, 耳朵, 嘴, 手, 肚子, 脚, 腿, 背)."
     },
+   {
+      "id": "bai-22",
+      "short": "Bài 22",
+      "title": "BÀI 22: XE ĐẠP CỦA TÔI MÀU ĐỎ — MÀU SẮC, TRANG PHỤC & CẢM XÚC (我的自行车是红色的)",
+      "desc": "Từ vựng về màu sắc (颜色, 蓝色, 黄色, 黄, 白色, 黑色, 红色), trang phục & lượng từ (上衣, 衬衫, 试衣间, 条, 裤子, 裙子, 双, 鞋), ngoại hình & kích cỡ (瘦, 肥, 胖, 正好, 样子), cảm xúc & hành động giao tiếp (就是, 生气, 发火, 尝, 丢, 换, 记, 算了, 同意, 黄瓜, 黄金)",
+      "wordCount": 31
+    }
     {
       "id": "bai-extra",
       "short": "Extra Words",
@@ -7583,7 +7590,288 @@
       "pinyin": "tuǐ",
       "meaning": "Chân, đùi (mở rộng cơ thể)",
       "custom": false
-    }
+    },[
+  {
+    "id": "w_737",
+    "lesson": "bai-22",
+    "hanzi": "颜色",
+    "pinyin": "yánsè",
+    "hanViet": "nhan sắc",
+    "pos": "Danh từ",
+    "meaning": "Màu sắc"
+  },
+  {
+    "id": "w_738",
+    "lesson": "bai-22",
+    "hanzi": "蓝色",
+    "pinyin": "lánsè",
+    "hanViet": "lam sắc",
+    "pos": "Danh từ",
+    "meaning": "Màu xanh"
+  },
+  {
+    "id": "w_739",
+    "lesson": "bai-22",
+    "hanzi": "黄色",
+    "pinyin": "huángsè",
+    "hanViet": "hoàng sắc",
+    "pos": "Danh từ",
+    "meaning": "Màu vàng"
+  },
+  {
+    "id": "w_740",
+    "lesson": "bai-22",
+    "hanzi": "黄",
+    "pinyin": "huáng",
+    "hanViet": "hoàng",
+    "pos": "Tính từ",
+    "meaning": "Vàng"
+  },
+  {
+    "id": "w_741",
+    "lesson": "bai-22",
+    "hanzi": "黄瓜",
+    "pinyin": "huángguā",
+    "hanViet": "hoàng qua",
+    "pos": "Danh từ",
+    "meaning": "Dưa chuột"
+  },
+  {
+    "id": "w_742",
+    "lesson": "bai-22",
+    "hanzi": "黄金",
+    "pinyin": "huángjīn",
+    "hanViet": "hoàng kim",
+    "pos": "Danh từ",
+    "meaning": "Vàng kim"
+  },
+  {
+    "id": "w_743",
+    "lesson": "bai-22",
+    "hanzi": "白色",
+    "pinyin": "báisè",
+    "hanViet": "bạch sắc",
+    "pos": "Danh từ",
+    "meaning": "Màu trắng"
+  },
+  {
+    "id": "w_744",
+    "lesson": "bai-22",
+    "hanzi": "黑色",
+    "pinyin": "hēisè",
+    "hanViet": "hắc sắc",
+    "pos": "Danh từ",
+    "meaning": "Màu đen"
+  },
+  {
+    "id": "w_745",
+    "lesson": "bai-22",
+    "hanzi": "红色",
+    "pinyin": "hóngsè",
+    "hanViet": "hồng sắc",
+    "pos": "Danh từ",
+    "meaning": "Màu đỏ"
+  },
+  {
+    "id": "w_746",
+    "lesson": "bai-22",
+    "hanzi": "上衣",
+    "pinyin": "shàngyī",
+    "hanViet": "thượng y",
+    "pos": "Danh từ",
+    "meaning": "Cái áo"
+  },
+  {
+    "id": "w_747",
+    "lesson": "bai-22",
+    "hanzi": "衬衫",
+    "pinyin": "chènshān",
+    "hanViet": "sấn sam",
+    "pos": "Danh từ",
+    "meaning": "Áo sơ mi"
+  },
+  {
+    "id": "w_748",
+    "lesson": "bai-22",
+    "hanzi": "试衣间",
+    "pinyin": "shìyījiān",
+    "hanViet": "thí y gian",
+    "pos": "Danh từ",
+    "meaning": "Phòng thử đồ"
+  },
+  {
+    "id": "w_749",
+    "lesson": "bai-22",
+    "hanzi": "条",
+    "pinyin": "tiáo",
+    "hanViet": "điều",
+    "pos": "Lượng từ",
+    "meaning": "Lượng từ đồ vật, con vật dài"
+  },
+  {
+    "id": "w_750",
+    "lesson": "bai-22",
+    "hanzi": "裤子",
+    "pinyin": "kùzi",
+    "hanViet": "khố tử",
+    "pos": "Danh từ",
+    "meaning": "Quần"
+  },
+  {
+    "id": "w_751",
+    "lesson": "bai-22",
+    "hanzi": "裙子",
+    "pinyin": "qúnzi",
+    "hanViet": "quần tử",
+    "pos": "Danh từ",
+    "meaning": "Váy"
+  },
+  {
+    "id": "w_752",
+    "lesson": "bai-22",
+    "hanzi": "瘦",
+    "pinyin": "shòu",
+    "hanViet": "sấu",
+    "pos": "Tính từ",
+    "meaning": "Gầy"
+  },
+  {
+    "id": "w_753",
+    "lesson": "bai-22",
+    "hanzi": "肥",
+    "pinyin": "féi",
+    "hanViet": "phì",
+    "pos": "Tính từ",
+    "meaning": "Béo, mỡ"
+  },
+  {
+    "id": "w_754",
+    "lesson": "bai-22",
+    "hanzi": "胖",
+    "pinyin": "pàng",
+    "hanViet": "bàn",
+    "pos": "Tính từ",
+    "meaning": "Béo"
+  },
+  {
+    "id": "w_755",
+    "lesson": "bai-22",
+    "hanzi": "就是",
+    "pinyin": "jiùshì",
+    "hanViet": "tựu thị",
+    "pos": "Phó từ / Động từ",
+    "meaning": "Chính là"
+  },
+  {
+    "id": "w_756",
+    "lesson": "bai-22",
+    "hanzi": "生气",
+    "pinyin": "shēngqì",
+    "hanViet": "sinh khí",
+    "pos": "Động từ",
+    "meaning": "Tức giận"
+  },
+  {
+    "id": "w_757",
+    "lesson": "bai-22",
+    "hanzi": "发火",
+    "pinyin": "fāhuǒ",
+    "hanViet": "phát hỏa",
+    "pos": "Động từ",
+    "meaning": "Phát tức giận"
+  },
+  {
+    "id": "w_758",
+    "lesson": "bai-22",
+    "hanzi": "尝",
+    "pinyin": "cháng",
+    "hanViet": "thường",
+    "pos": "Động từ",
+    "meaning": "Thử, nếm"
+  },
+  {
+    "id": "w_759",
+    "lesson": "bai-22",
+    "hanzi": "丢",
+    "pinyin": "diū",
+    "hanViet": "đâu",
+    "pos": "Động từ",
+    "meaning": "Mất"
+  },
+  {
+    "id": "w_760",
+    "lesson": "bai-22",
+    "hanzi": "换",
+    "pinyin": "huàn",
+    "hanViet": "hoán",
+    "pos": "Động từ",
+    "meaning": "Đổi"
+  },
+  {
+    "id": "w_761",
+    "lesson": "bai-22",
+    "hanzi": "正好",
+    "pinyin": "zhènghǎo",
+    "hanViet": "chính hảo",
+    "pos": "Tính từ / Phó từ",
+    "meaning": "Vừa vặn"
+  },
+  {
+    "id": "w_762",
+    "lesson": "bai-22",
+    "hanzi": "双",
+    "pinyin": "shuāng",
+    "hanViet": "song",
+    "pos": "Lượng từ",
+    "meaning": "Đôi"
+  },
+  {
+    "id": "w_763",
+    "lesson": "bai-22",
+    "hanzi": "鞋",
+    "pinyin": "xié",
+    "hanViet": "hài",
+    "pos": "Danh từ",
+    "meaning": "Giày"
+  },
+  {
+    "id": "w_764",
+    "lesson": "bai-22",
+    "hanzi": "记",
+    "pinyin": "jì",
+    "hanViet": "ký",
+    "pos": "Động từ",
+    "meaning": "Nhớ"
+  },
+  {
+    "id": "w_765",
+    "lesson": "bai-22",
+    "hanzi": "样子",
+    "pinyin": "yàngzi",
+    "hanViet": "dạng tử",
+    "pos": "Danh từ",
+    "meaning": "Hình dạng"
+  },
+  {
+    "id": "w_766",
+    "lesson": "bai-22",
+    "hanzi": "算了",
+    "pinyin": "suànle",
+    "hanViet": "toán liễu",
+    "pos": "Động từ",
+    "meaning": "Bỏ qua đi"
+  },
+  {
+    "id": "w_767",
+    "lesson": "bai-22",
+    "hanzi": "同意",
+    "pinyin": "tóngyì",
+    "hanViet": "đồng ý",
+    "pos": "Động từ",
+    "meaning": "Đồng ý"
+  }
+]
+    
   ],
   "sentences": [],
   "mistakes": [],
