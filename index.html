@@ -3499,8 +3499,10 @@
                     <div class="form-row">
                         <button class="btn-icon btn-add" onclick="exportJSON()" style="width:100%;padding:9px;">💾 Xuất / Tải file .JSON mới</button>
                         <button class="btn-icon" onclick="exportCompactJSON()" style="width:100%;padding:9px;border-color:#8b5cf6;color:#6d28d9;">🪶 Tải JSON gọn (giữ nguyên dữ liệu)</button>
-                        <button class="btn-icon btn-json" onclick="saveDirectlyToJsonFile()" style="width:100%;padding:9px;">⚡ Ghi đè trực tiếp file .JSON</button>
+                        <button class="btn-icon btn-json" onclick="saveDirectlyToJsonFile()" style="width:100%;padding:9px;">📂 Chọn nơi lưu file .JSON trên máy</button>
+                        <button class="btn-icon" onclick="syncCustomWordsToFirebase()" style="width:100%;padding:9px;background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;">☁️ Đồng bộ từ đã thêm lên Firebase</button>
                     </div>
+                    <p id="customWordsFirebaseStatus" role="status" style="font-size:11.5px;color:#475569;margin-top:8px;">Từ mới sẽ đồng bộ lên Firebase sau khi bấm Lưu.</p>
                 </div>
 
                 <div class="form-group" style="margin-top:12px;">
@@ -3547,6 +3549,9 @@
             radicals: [],
             charRadicals: {}
         };
+        let baseWordsById = new Map();
+        let firebaseKnownCustomWordIds = new Set();
+        let pendingFirebaseCustomWords = null;
         let radicalLayoutMode = 'table'; // 'table' | 'grid'
         let selectedStrokeGroup = ''; // '' = all, or '1', '2', ..., '10+'
 
@@ -3659,13 +3664,15 @@
             // Luôn lấy file JSON mới nhất làm gốc để tự động nhận Bài 17, 18... hoặc từ mới trong JSON,
             // đồng thời gộp các từ tự thêm trên web (custom: true) và danh sách câu sai (mistakes)
             db = JSON.parse(JSON.stringify(baseData));
+            baseWordsById = new Map((db.words || []).map(word => [word.id, { ...word }]));
             if (savedLocal) {
                 try {
                     const parsedLocal = JSON.parse(savedLocal);
                     if (parsedLocal && Array.isArray(parsedLocal.words)) {
-                        const existingIds = new Set(db.words.map(w => w.id));
                         parsedLocal.words.filter(w => w.custom).forEach(cw => {
-                            if (!existingIds.has(cw.id)) db.words.push(cw);
+                            const existingIndex = db.words.findIndex(word => word.id === cw.id);
+                            if (existingIndex < 0) db.words.push(cw);
+                            else db.words[existingIndex] = { ...db.words[existingIndex], ...cw };
                         });
                     }
                     if (parsedLocal && Array.isArray(parsedLocal.sentences)) {
@@ -3694,6 +3701,11 @@
                 : (fallbackData.charRadicals || {});
             db.charRadicals = Object.assign({}, baseCharMap, db.charRadicals || {});
             renderAll();
+            if (pendingFirebaseCustomWords) {
+                const cloudWords = pendingFirebaseCustomWords;
+                pendingFirebaseCustomWords = null;
+                mergeFirebaseCustomWords(cloudWords);
+            }
         }
 
         function saveDbToLocal() {
@@ -4776,7 +4788,7 @@ Trả về JSON đúng mẫu:
             setTimeout(() => document.getElementById('inpHanzi').focus(), 60);
         }
 
-        function saveSingleWord() {
+        async function saveSingleWord() {
             const editId = document.getElementById('editWordId').value;
             const hanzi = document.getElementById('inpHanzi').value.trim();
             const pinyin = convertNumberedPinyin(document.getElementById('inpPinyin').value.trim());
@@ -4784,34 +4796,27 @@ Trả về JSON đúng mẫu:
             const pos = document.getElementById('inpPos').value.trim() || 'Từ vựng';
             const lesson = document.getElementById('inpLesson').value;
             const cat = document.getElementById('inpCategory').value;
-
             if (!hanzi || !meaning) {
                 alert('Vui lòng nhập đầy đủ Chữ Hán và Nghĩa tiếng Việt!');
                 return;
             }
-
+            let savedWord = null;
             if (editId) {
                 const idx = db.words.findIndex(w => w.id === editId);
                 if (idx !== -1) {
                     db.words[idx] = { ...db.words[idx], hanzi, pinyin: pinyin || '—', meaning, pos, lesson, cat, custom: true };
+                    savedWord = db.words[idx];
                 }
             } else {
-                db.words.push({
-                    id: 'w_custom_' + Date.now(),
-                    lesson,
-                    cat,
-                    pos,
-                    hanzi,
-                    pinyin: pinyin || '—',
-                    meaning,
-                    custom: true
-                });
+                savedWord = { id: 'w_custom_' + Date.now(), lesson, cat, pos, hanzi, pinyin: pinyin || '—', meaning, custom: true };
+                db.words.push(savedWord);
             }
-
             saveDbToLocal();
             renderAll();
             closeModal();
-
+            if (savedWord && !(await saveCustomWordsToFirebase([savedWord]))) {
+                alert('Từ đã được lưu trên thiết bị này, nhưng Firebase chưa nhận được. Kiểm tra kết nối hoặc quyền ghi của Firebase.');
+            }
             const targetEl = document.getElementById(lesson);
             if (targetEl && currentMode !== 'dict') {
                 targetEl.classList.remove('collapsed');
@@ -4819,7 +4824,7 @@ Trả về JSON đúng mẫu:
             }
         }
 
-        function saveBulkWords() {
+        async function saveBulkWords() {
             const lesson = document.getElementById('bulkLesson').value;
             const cat = document.getElementById('bulkCategory').value;
             const catObj = db.categories.find(c => c.id === cat);
@@ -4828,9 +4833,9 @@ Trả về JSON đúng mẫu:
                 alert('Vui lòng nhập danh sách từ cần thêm!');
                 return;
             }
-
-            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const lines = raw.split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);
             let added = 0;
+            const addedWords = [];
             lines.forEach((line, idx) => {
                 const parts = line.includes('|') ? line.split('|') : line.split('-');
                 if (parts.length >= 2) {
@@ -4838,31 +4843,26 @@ Trả về JSON đúng mẫu:
                     const pinyin = parts.length >= 3 ? convertNumberedPinyin(parts[1].trim()) : '—';
                     const meaning = (parts.length >= 3 ? parts.slice(2).join(' - ') : parts[1]).trim();
                     if (hanzi && meaning) {
-                        db.words.push({
-                            id: 'w_bulk_' + Date.now() + '_' + idx,
-                            lesson,
-                            cat,
-                            pos: catObj ? catObj.pos : 'Từ vựng',
-                            hanzi,
-                            pinyin,
-                            meaning,
-                            custom: true
-                        });
+                        const word = { id: 'w_bulk_' + Date.now() + '_' + idx, lesson, cat,
+                            pos: catObj ? catObj.pos : 'Từ vựng', hanzi, pinyin, meaning, custom: true };
+                        db.words.push(word);
+                        addedWords.push(word);
                         added++;
                     }
                 }
             });
-
             if (added === 0) {
                 alert('Không nhận diện được dòng hợp lệ. Hãy nhập theo cú pháp: Chữ Hán | Pinyin | Nghĩa');
                 return;
             }
-
             document.getElementById('bulkText').value = '';
             saveDbToLocal();
             renderAll();
             closeModal();
-            alert(`Đã thêm thành công ${added} từ vựng mới vào Từ điển!`);
+            const synced = await saveCustomWordsToFirebase(addedWords);
+            alert(synced
+                ? `Đã thêm ${added} từ trên thiết bị và đồng bộ lên Firebase.`
+                : `Đã thêm ${added} từ trên thiết bị, nhưng Firebase chưa nhận được. Kiểm tra kết nối hoặc quyền ghi.`);
         }
 
         function editWord(id) {
@@ -7676,17 +7676,95 @@ function updateFirebaseStatusBadge(text, isOk = true) {
     }
 }
 
+function updateCustomWordsFirebaseStatus(message, ok) {
+    const el = document.getElementById('customWordsFirebaseStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = ok ? '#166534' : '#b91c1c';
+}
+
+function mergeFirebaseCustomWords(value) {
+    if (!db || !Array.isArray(db.words) || db.words.length === 0) {
+        pendingFirebaseCustomWords = value || {};
+        return;
+    }
+    const entries = Object.entries(value || {}).filter(([, word]) => word && word.hanzi);
+    const nextIds = new Set(entries.map(([key, word]) => String(word.id || key)));
+    let changed = false;
+    firebaseKnownCustomWordIds.forEach(id => {
+        if (nextIds.has(id)) return;
+        const idx = db.words.findIndex(word => String(word.id) === id && word.custom);
+        if (idx < 0) return;
+        const baseWord = baseWordsById.get(id);
+        if (baseWord) db.words[idx] = { ...baseWord };
+        else db.words.splice(idx, 1);
+        changed = true;
+    });
+    entries.forEach(([key, word]) => {
+        const cloudWord = { ...word, id: String(word.id || key), custom: true };
+        const idx = db.words.findIndex(item => String(item.id) === cloudWord.id);
+        if (idx < 0) db.words.push(cloudWord);
+        else db.words[idx] = { ...db.words[idx], ...cloudWord };
+        changed = true;
+    });
+    firebaseKnownCustomWordIds = nextIds;
+    if (changed) {
+        syncAndSortLessons();
+        saveDbToLocal();
+        renderAll();
+        updateCustomWordsFirebaseStatus(`Đã đồng bộ ${entries.length} từ tùy chỉnh từ Firebase.`, true);
+    }
+}
+
+async function saveCustomWordsToFirebase(words) {
+    const customWords = (words || []).filter(word => word && word.id && word.hanzi && word.custom);
+    if (!customWords.length) return true;
+    const updates = {};
+    for (const word of customWords) {
+        const key = String(word.id);
+        if (/[.#$\\[\\]\\/\\u0000-\\u001f]/.test(key)) {
+            updateCustomWordsFirebaseStatus('Không thể đồng bộ: mã từ có ký tự Firebase không hỗ trợ.', false);
+            return false;
+        }
+        updates[key] = word;
+    }
+    updateCustomWordsFirebaseStatus('Đang lưu từ mới lên Firebase…', true);
+    try {
+        if (fbDatabase) await fbDatabase.ref('custom_words').update(updates);
+        else {
+            const response = await fetch(`${FB_DB_URL}/custom_words.json`, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }
+        customWords.forEach(word => firebaseKnownCustomWordIds.add(String(word.id)));
+        updateCustomWordsFirebaseStatus(`Đã lưu ${customWords.length} từ lên Firebase.`, true);
+        return true;
+    } catch (error) {
+        console.warn('Không thể ghi từ mới lên Firebase:', error);
+        updateCustomWordsFirebaseStatus('Chưa đồng bộ được. Từ vẫn lưu trên thiết bị này; kiểm tra kết nối hoặc quyền Firebase.', false);
+        return false;
+    }
+}
+
+async function syncCustomWordsToFirebase() {
+    const words = db.words.filter(word => word && word.custom);
+    if (!words.length) {
+        alert('Chưa có từ tự thêm để đồng bộ.');
+        return;
+    }
+    const synced = await saveCustomWordsToFirebase(words);
+    alert(synced ? `Đã đồng bộ ${words.length} từ tự thêm lên Firebase.` :
+        'Firebase chưa nhận được dữ liệu. Từ vẫn còn trên thiết bị này; kiểm tra kết nối hoặc quyền ghi.');
+}
+
 function initFirebaseRealtimeSync() {
     try {
         if (typeof firebase !== 'undefined') {
-            if (!firebase.apps.length) {
-                fbApp = firebase.initializeApp(firebaseConfig);
-            } else {
-                fbApp = firebase.app();
-            }
+            if (!firebase.apps.length) fbApp = firebase.initializeApp(firebaseConfig);
+            else fbApp = firebase.app();
             fbDatabase = firebase.database();
 
-            // 1. Lắng nghe trực tiếp nhánh /mistakes trên Firebase Realtime Database
             fbDatabase.ref('mistakes').on('value', (snapshot) => {
                 const val = snapshot.val() || {};
                 const list = Object.values(val).filter(item => item && item.wordId);
@@ -7695,37 +7773,13 @@ function initFirebaseRealtimeSync() {
                 updateFirebaseStatusBadge(`Đã đồng bộ Firebase (${list.length} từ sai)`, true);
                 populateMistakeFilterDropdowns();
                 renderMistakeZoneTable();
-                if (document.getElementById('pracSource') && document.getElementById('pracSource').value === 'mistakes') {
-                    buildPracticeDeck();
-                }
+                if (document.getElementById('pracSource') && document.getElementById('pracSource').value === 'mistakes') buildPracticeDeck();
             }, (err) => {
                 console.warn('Firebase SDK listener fallback to REST:', err);
                 pullMistakesFromFirebase(false);
             });
 
-            // 2. Tự động đọc các từ vựng/bài học đã tải lên Firebase (nhánh /custom_words)
-            fbDatabase.ref('custom_words').on('value', (snapshot) => {
-                const val = snapshot.val() || {};
-                const cloudWords = Object.values(val).filter(w => w && w.hanzi);
-                if (cloudWords.length > 0) {
-                    const existingIds = new Set(db.words.map(w => w.id));
-                    let added = 0;
-                    cloudWords.forEach(cw => {
-                        if (!existingIds.has(cw.id)) {
-                            db.words.push(cw);
-                            added++;
-                        }
-                    });
-                    if (added > 0) {
-                        syncAndSortLessons();
-                        renderPart1();
-                        renderPart2();
-                        renderDictCards();
-                        updateStats();
-                        if (document.getElementById('hskOverlapPanel')?.open && getHskWords().length) renderHskOverlapReport();
-                    }
-                }
-            });
+            fbDatabase.ref('custom_words').on('value', snapshot => mergeFirebaseCustomWords(snapshot.val() || {}));
             return;
         }
     } catch (e) {
