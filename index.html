@@ -680,6 +680,37 @@
             display: none !important;
         }
 
+        .hsk-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #ddd6fe;
+            border-radius: 10px;
+        }
+        .hsk-controls label { font-weight: 700; color: #5b21b6; }
+        .hsk-controls .search-input { max-width: 420px; min-width: 220px; }
+        .hsk-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #ddd6fe; border-radius: 10px; }
+        .hsk-table { width: 100%; border-collapse: collapse; min-width: 860px; }
+        .hsk-table th, .hsk-table td { padding: 9px 10px; border-bottom: 1px solid #ede9fe; text-align: left; vertical-align: top; }
+        .hsk-table th { position: sticky; top: 0; background: #f5f3ff; color: #5b21b6; z-index: 1; }
+        .hsk-table tr:hover { background: #faf8ff; }
+        .hsk-table tr.is-correct { background: #dcfce7; }
+        .hsk-table tr.is-wrong { background: #fee2e2; }
+        .hsk-hanzi { font-size: 20px; font-weight: 700; white-space: nowrap; color: #1e3a8a; }
+        .hsk-answer-input { width: 100%; min-width: 170px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; }
+        .hsk-check-btn { margin-top: 5px; }
+        .hsk-feedback { display: block; min-height: 17px; margin-top: 3px; font-size: 12px; font-weight: 700; }
+        .hsk-feedback.good { color: #15803d; }
+        .hsk-feedback.bad { color: #b91c1c; }
+        .hsk-example { min-width: 230px; }
+        .hsk-example-pinyin, .hsk-example-meaning { display: block; color: #64748b; font-size: 12px; margin-top: 3px; }
+        .hsk-pagination { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 14px; }
+        .hsk-empty { padding: 24px; text-align: center; color: #64748b; }
+
         /* ==================== MODAL DIALOGS ==================== */
         .modal-overlay {
             position: fixed;
@@ -2837,6 +2868,9 @@
         <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script src="./bo_thu_214.js"></script>
+    <script src="./words/tu_vung_hsk_1.js"></script>
+    <script src="./words/tu_vung_hsk_2.js"></script>
+    <script src="./words/tu_vung_hsk_3.js"></script>
 </head>
 <body>
 
@@ -2850,6 +2884,7 @@
                 <button class="seg-btn" id="btn-show-p3" onclick="setViewMode('part3')">🧩 Phần 3 (214 Bộ Thủ)</button>
                 <button class="seg-btn" id="btn-show-network" onclick="setViewMode('network')" style="color:#047857;font-weight:700;">🕸️ Liên Kết Từ</button>
                 <button class="seg-btn" id="btn-show-dict" onclick="setViewMode('dict')">📖 Tra Từ Điển</button>
+                <button class="seg-btn" id="btn-show-hsk" onclick="setViewMode('hsk')" style="color:#7c3aed;font-weight:700;">🎓 HSK 1–3</button>
                 <button class="seg-btn" id="btn-show-practice" onclick="setViewMode('practice')">🎯 Luyện Tập</button>
                 <button class="seg-btn" id="btn-show-mistakes" onclick="openMistakeZone()" style="color:#b91c1c;">❌ Câu Sai (<span id="navMistakeBadge">0</span>)</button>
                 <button class="seg-btn" id="btn-show-custom" onclick="setViewMode('custom')">⭐ Từ mới thêm</button>
@@ -3179,6 +3214,46 @@
 
             <div id="part3-sections"></div>
         </div>
+
+        <!-- KHU RIÊNG: TỪ VỰNG HSK 1–3, ĐỌC TỪ FILE JS RIÊNG, KHÔNG GỘP VÀO TỪ ĐIỂN CHÍNH -->
+        <section id="hsk-wrapper" class="hidden-section no-print" aria-labelledby="hsk-title">
+            <div class="part-banner" style="background:linear-gradient(120deg,#6d28d9,#4f46e5);">
+                <div>
+                    <h2 id="hsk-title">🎓 TỪ VỰNG HSK 1–3 (HSK 3.0)</h2>
+                    <p>Khu học riêng lấy dữ liệu từ <code>words/tu_vung_hsk_1_2_3.js</code>. Dữ liệu này không nhập, sửa hoặc lưu cùng từ điển bài học.</p>
+                </div>
+            </div>
+            <div class="hsk-controls no-print">
+                <label for="hskLevelFilter">Cấp độ</label>
+                <select id="hskLevelFilter" class="jump-select" onchange="filterHskWords()">
+                    <option value="all">Tất cả HSK 1–3</option>
+                    <option value="HSK 1">HSK 1</option>
+                    <option value="HSK 2">HSK 2</option>
+                    <option value="HSK 3">HSK 3</option>
+                </select>
+                <label for="hskPracticeMode">Chế độ</label>
+                <select id="hskPracticeMode" class="jump-select" onchange="changeHskPracticeMode()">
+                    <option value="browse">📖 Xem bảng từ</option>
+                    <option value="zh-vi">🀄 Thấy tiếng Trung, điền nghĩa Việt</option>
+                    <option value="vi-zh">🇻🇳 Thấy nghĩa Việt, điền tiếng Trung</option>
+                </select>
+                <input id="hskSearchInput" class="search-input" type="search" placeholder="Tìm chữ Hán, pinyin, nghĩa, ví dụ..." oninput="filterHskWords()">
+                <button type="button" class="btn-icon" id="hskRestartBtn" onclick="restartHskPractice()" style="display:none;">↻ Làm lại</button>
+                <span id="hskCountInfo" class="stat-pill" aria-live="polite"></span>
+            </div>
+            <div class="hsk-table-wrap">
+                <table class="hsk-table">
+                    <thead id="hskTableHead"></thead>
+                    <tbody id="hskWordsBody"></tbody>
+                </table>
+            </div>
+            <div id="hskEmptyState" class="hsk-empty hidden-section"></div>
+            <div class="hsk-pagination no-print">
+                <button class="btn-icon" id="hskPrevPage" onclick="changeHskPage(-1)">← Trước</button>
+                <span id="hskPageInfo"></span>
+                <button class="btn-icon" id="hskNextPage" onclick="changeHskPage(1)">Sau →</button>
+            </div>
+        </section>
     </div>
 
     <!-- Nút nổi góc dưới màn hình -->
@@ -6468,6 +6543,171 @@ Trả về JSON theo đúng cấu trúc:
             `;
         }
 
+        /* ==================== HSK 1–3: NGUỒN VÀ GIAO DIỆN TÁCH RIÊNG ==================== */
+        const HSK_PAGE_SIZE = 100;
+        let hskCurrentPage = 1;
+        let hskFilteredWords = [];
+        let hskPracticeResults = new Map();
+
+        function getHskWords() {
+            return [
+                ...(Array.isArray(window.HSK1_WORDS) ? window.HSK1_WORDS : []),
+                ...(Array.isArray(window.HSK2_WORDS) ? window.HSK2_WORDS : []),
+                ...(Array.isArray(window.HSK3_WORDS) ? window.HSK3_WORDS : [])
+            ];
+        }
+
+        function renderHskWords() {
+            const body = document.getElementById('hskWordsBody');
+            if (!body) return;
+            const allWords = getHskWords();
+            const level = document.getElementById('hskLevelFilter').value;
+            const mode = document.getElementById('hskPracticeMode').value;
+            const query = removeAccents(document.getElementById('hskSearchInput').value.trim().toLowerCase());
+            hskFilteredWords = allWords.filter(word => {
+                if (level !== 'all' && word.level !== level) return false;
+                // In practice, only search text the learner is allowed to see.
+                const visibleValues = mode === 'zh-vi'
+                    ? [word.level, word.hanzi, word.pinyin]
+                    : mode === 'vi-zh'
+                        ? [word.level, word.meaning]
+                        : [word.level, word.hanzi, word.pinyin, word.pos, word.meaning, word.example, word.examplePinyin, word.exampleMeaning];
+                const haystack = removeAccents(visibleValues.filter(Boolean).join(' ').toLowerCase());
+                return !query || haystack.includes(query);
+            });
+
+            const totalPages = Math.max(1, Math.ceil(hskFilteredWords.length / HSK_PAGE_SIZE));
+            hskCurrentPage = Math.min(Math.max(1, hskCurrentPage), totalPages);
+            const start = (hskCurrentPage - 1) * HSK_PAGE_SIZE;
+            const pageWords = hskFilteredWords.slice(start, start + HSK_PAGE_SIZE);
+            const head = document.getElementById('hskTableHead');
+            const practiceMode = mode !== 'browse';
+            const restartBtn = document.getElementById('hskRestartBtn');
+            restartBtn.style.display = practiceMode ? '' : 'none';
+
+            if (mode === 'zh-vi') {
+                head.innerHTML = '<tr><th>Cấp</th><th>Chữ Hán</th><th>Pinyin</th><th>Bạn viết nghĩa tiếng Việt</th></tr>';
+                body.innerHTML = pageWords.map((word, i) => renderHskPracticeRow(word, i, start + i, mode)).join('');
+            } else if (mode === 'vi-zh') {
+                head.innerHTML = '<tr><th>Cấp</th><th>Nghĩa tiếng Việt</th><th>Bạn viết chữ Hán</th></tr>';
+                body.innerHTML = pageWords.map((word, i) => renderHskPracticeRow(word, i, start + i, mode)).join('');
+            } else {
+                head.innerHTML = '<tr><th>Cấp</th><th>Chữ Hán</th><th>Pinyin</th><th>Từ loại</th><th>Nghĩa</th><th>Ví dụ</th></tr>';
+                body.innerHTML = pageWords.map(word => `
+                    <tr>
+                        <td>${escapeHtml(word.level)}</td>
+                        <td class="hsk-hanzi">${escapeHtml(word.hanzi)}</td>
+                        <td>${escapeHtml(word.pinyin)}</td>
+                        <td>${escapeHtml(word.pos)}</td>
+                        <td>${escapeHtml(word.meaning)}</td>
+                        <td class="hsk-example">${escapeHtml(word.example)}
+                            ${word.examplePinyin ? `<span class="hsk-example-pinyin">${escapeHtml(word.examplePinyin)}</span>` : ''}
+                            ${word.exampleMeaning ? `<span class="hsk-example-meaning">${escapeHtml(word.exampleMeaning)}</span>` : ''}
+                        </td>
+                    </tr>`).join('');
+            }
+
+            const countInfo = document.getElementById('hskCountInfo');
+            const solvedCount = hskFilteredWords.filter(word => hskPracticeResults.get(word.id) === 'correct').length;
+            countInfo.textContent = `${practiceMode ? `Đúng ${solvedCount} / ${hskFilteredWords.length} • ` : ''}Hiển thị ${hskFilteredWords.length.toLocaleString('vi-VN')} / ${allWords.length.toLocaleString('vi-VN')} mục từ`;
+            const empty = document.getElementById('hskEmptyState');
+            empty.textContent = allWords.length ? 'Không tìm thấy từ phù hợp.' : 'Không nạp được dữ liệu HSK. Hãy kiểm tra file words/tu_vung_hsk_1_2_3.js.';
+            empty.classList.toggle('hidden-section', pageWords.length > 0);
+            document.getElementById('hskPageInfo').textContent = `Trang ${hskCurrentPage} / ${totalPages}`;
+            document.getElementById('hskPrevPage').disabled = hskCurrentPage <= 1;
+            document.getElementById('hskNextPage').disabled = hskCurrentPage >= totalPages;
+        }
+
+        function renderHskPracticeRow(word, rowIndex, filteredIndex, mode) {
+            const status = hskPracticeResults.get(word.id);
+            const rowClass = status === 'correct' ? 'is-correct' : status === 'wrong' ? 'is-wrong' : '';
+            const expected = mode === 'zh-vi' ? word.meaning : word.hanzi;
+            const prompt = mode === 'zh-vi'
+                ? `<td class="hsk-hanzi">${escapeHtml(word.hanzi)}</td><td>${escapeHtml(word.pinyin)}</td>`
+                : `<td>${escapeHtml(word.meaning)}</td>`;
+            const answerCell = `<td>
+                <input class="hsk-answer-input" id="hskAnswer-${rowIndex}" data-word-id="${escapeHtml(word.id)}" type="text" autocomplete="off" spellcheck="false" aria-label="Nhập ${mode === 'zh-vi' ? 'nghĩa tiếng Việt' : 'chữ Hán'}" placeholder="${mode === 'zh-vi' ? 'Nhập nghĩa tiếng Việt' : '输入汉字'}" value="${status === 'correct' ? escapeHtml(expected) : ''}" ${status === 'correct' ? 'disabled' : ''} oninput="this.closest('tr').classList.remove('is-wrong');this.nextElementSibling.nextElementSibling.textContent='';this.nextElementSibling.nextElementSibling.className='hsk-feedback';" onkeydown="if(event.key==='Enter'){event.preventDefault();checkHskAnswer(this);}">
+                <button type="button" class="btn-icon hsk-check-btn" onclick="checkHskAnswer(document.getElementById('hskAnswer-${rowIndex}'))" ${status === 'correct' ? 'disabled' : ''}>Kiểm tra</button>
+                <span class="hsk-feedback ${status === 'correct' ? 'good' : status === 'wrong' ? 'bad' : ''}" aria-live="polite">${status === 'correct' ? 'Đúng rồi!' : status === 'wrong' ? 'Chưa đúng, thử lại.' : ''}</span>
+            </td>`;
+            return `<tr class="${rowClass}" data-filtered-index="${filteredIndex}"><td>${escapeHtml(word.level)}</td>${prompt}${answerCell}</tr>`;
+        }
+
+        function normalizeHskAnswer(value) {
+            return removeAccents(String(value || '').trim().toLowerCase()).replace(/[\s\p{P}\p{S}]/gu, '');
+        }
+
+        function checkHskAnswer(input) {
+            if (!input || input.disabled) return;
+            const word = hskFilteredWords.find(item => item.id === input.dataset.wordId);
+            if (!word) return;
+            const mode = document.getElementById('hskPracticeMode').value;
+            const given = normalizeHskAnswer(input.value);
+            const candidates = mode === 'zh-vi'
+                ? String(word.meaning || '').split(/[;；,，\/、]/)
+                : String(word.hanzi || '').split(/[|｜\/、,，]/);
+            const correct = given && candidates.some(candidate => normalizeHskAnswer(candidate) === given);
+            const row = input.closest('tr');
+            const feedback = input.nextElementSibling.nextElementSibling;
+            row.classList.toggle('is-correct', Boolean(correct));
+            row.classList.toggle('is-wrong', !correct);
+            feedback.textContent = correct ? 'Đúng rồi!' : 'Chưa đúng, thử lại.';
+            feedback.className = `hsk-feedback ${correct ? 'good' : 'bad'}`;
+            hskPracticeResults.set(word.id, correct ? 'correct' : 'wrong');
+            if (!correct) {
+                renderHskCountInfo();
+                input.focus();
+                return;
+            }
+
+            input.value = candidates.find(candidate => normalizeHskAnswer(candidate) === given)?.trim() || input.value.trim();
+            input.disabled = true;
+            input.nextElementSibling.disabled = true;
+            renderHskCountInfo();
+            const nextIndex = hskFilteredWords.findIndex((item, index) => index > Number(row.dataset.filteredIndex) && hskPracticeResults.get(item.id) !== 'correct');
+            if (nextIndex >= 0) {
+                const nextPage = Math.floor(nextIndex / HSK_PAGE_SIZE) + 1;
+                if (nextPage !== hskCurrentPage) {
+                    hskCurrentPage = nextPage;
+                    renderHskWords();
+                }
+                const nextRowIndex = nextIndex - ((nextPage - 1) * HSK_PAGE_SIZE);
+                setTimeout(() => document.getElementById('hskAnswer-' + nextRowIndex)?.focus(), 0);
+            } else {
+                document.getElementById('hskPageInfo').textContent = 'Hoàn thành lượt luyện 🎉';
+            }
+        }
+
+        function renderHskCountInfo() {
+            const mode = document.getElementById('hskPracticeMode').value;
+            const solvedCount = hskFilteredWords.filter(word => hskPracticeResults.get(word.id) === 'correct').length;
+            document.getElementById('hskCountInfo').textContent = `${mode === 'browse' ? '' : `Đúng ${solvedCount} / ${hskFilteredWords.length} • `}Hiển thị ${hskFilteredWords.length.toLocaleString('vi-VN')} / ${getHskWords().length.toLocaleString('vi-VN')} mục từ`;
+        }
+
+        function changeHskPracticeMode() {
+            hskPracticeResults = new Map();
+            hskCurrentPage = 1;
+            document.getElementById('hskSearchInput').value = '';
+            filterHskWords();
+        }
+
+        function restartHskPractice() {
+            hskPracticeResults = new Map();
+            renderHskWords();
+            document.querySelector('.hsk-answer-input')?.focus();
+        }
+
+        function filterHskWords() {
+            hskCurrentPage = 1;
+            renderHskWords();
+        }
+
+        function changeHskPage(delta) {
+            hskCurrentPage += delta;
+            renderHskWords();
+            document.getElementById('hsk-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         /* ==================== VIEW MODES, FILTER & NAVIGATION ==================== */
         function setViewMode(mode) {
             currentMode = mode;
@@ -6476,13 +6716,15 @@ Trả về JSON theo đúng cấu trúc:
             const p3 = document.getElementById('part3-wrapper');
             const dict = document.getElementById('dict-wrapper');
             const prac = document.getElementById('practice-wrapper');
+            const hsk = document.getElementById('hsk-wrapper');
 
-            ['all','p1','p2','p3','dict','practice','custom'].forEach(k => {
+            ['all','p1','p2','p3','dict','practice','custom','hsk'].forEach(k => {
                 const btn = document.getElementById('btn-show-' + k);
                 if (btn) btn.classList.remove('active');
             });
 
             if (prac) prac.classList.add('hidden-section');
+            if (hsk) hsk.classList.add('hidden-section');
 
             if (mode === 'all') {
                 dict.classList.add('hidden-section');
@@ -6529,6 +6771,14 @@ Trả về JSON theo đúng cấu trúc:
                 p2.classList.remove('hidden-section');
                 if (p3) p3.classList.add('hidden-section');
                 document.getElementById('btn-show-custom').classList.add('active');
+            } else if (mode === 'hsk') {
+                dict.classList.add('hidden-section');
+                p1.classList.add('hidden-section');
+                p2.classList.add('hidden-section');
+                if (p3) p3.classList.add('hidden-section');
+                if (hsk) hsk.classList.remove('hidden-section');
+                document.getElementById('btn-show-hsk').classList.add('active');
+                renderHskWords();
             }
             filterVocab();
         }
@@ -9303,11 +9553,11 @@ setViewMode = function(mode) {
 
     if (mode === 'network') {
         currentMode = 'network';
-        ['all','p1','p2','p3','dict','practice','custom'].forEach(k => {
+        ['all','p1','p2','p3','dict','practice','custom','hsk'].forEach(k => {
             const b = document.getElementById('btn-show-' + k);
             if (b) b.classList.remove('active');
         });
-        ['part1-wrapper','part2-wrapper','part3-wrapper','dict-wrapper','practice-wrapper'].forEach(id => {
+        ['part1-wrapper','part2-wrapper','part3-wrapper','dict-wrapper','practice-wrapper','hsk-wrapper'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden-section');
         });
@@ -9325,3 +9575,4 @@ initFirebaseRealtimeSync();
 </script>
 </body>
 </html>
+
