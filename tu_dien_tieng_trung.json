@@ -1,6 +1,6 @@
 {
     "meta":  {
-                 "title":  "Từ Điển & Hệ Thống Từ Vựng Tiếng Trung",
+                 "title":  "Từ Điển \u0026 Hệ Thống Từ Vựng Tiếng Trung",
                  "version":  "7.7",
                  "updatedAt":  "2026-12-05",
                  "totalLessons":  22,
@@ -13,85 +13,85 @@
                     {
                         "id":  "bai-1",
                         "short":  "Bài 1",
-                        "title":  "BÀI 1: TỪ VỰNG & NGỮ PHÁP CƠ BẢN",
+                        "title":  "BÀI 1: TỪ VỰNG \u0026 NGỮ PHÁP CƠ BẢN",
                         "desc":  "Đại từ xưng hô, câu chào hỏi, cảm ơn, xin lỗi và hệ thống số đếm từ 0 đến 10."
                     },
                     {
                         "id":  "bai-2",
                         "short":  "Bài 2",
-                        "title":  "BÀI 2: QUỐC TỊCH & GIỚI THIỆU BẢN THÂN",
+                        "title":  "BÀI 2: QUỐC TỊCH \u0026 GIỚI THIỆU BẢN THÂN",
                         "desc":  "Tên các quốc gia, cấu trúc hỏi quốc tịch, hỏi tên, xưng hô lịch sự và đại từ chỉ định."
                     },
                     {
                         "id":  "bai-3",
                         "short":  "Bài 3",
-                        "title":  "BÀI 3: NGÔN NGỮ & BẠN BÈ",
+                        "title":  "BÀI 3: NGÔN NGỮ \u0026 BẠN BÈ",
                         "desc":  "Môn học, các ngôn ngữ trên thế giới, xưng hô bạn bè, hoạt động học tập và địa danh."
                     },
                     {
                         "id":  "bai-4",
                         "short":  "Bài 4",
-                        "title":  "BÀI 4: SỐ ĐẾM HÀNG LỚN, GIA ĐÌNH & NGHỀ NGHIỆP",
+                        "title":  "BÀI 4: SỐ ĐẾM HÀNG LỚN, GIA ĐÌNH \u0026 NGHỀ NGHIỆP",
                         "desc":  "Số đếm hàng trăm nghìn triệu, thành viên gia đình, nghề nghiệp và nơi làm việc."
                     },
                     {
                         "id":  "bai-5",
                         "short":  "Bài 5",
-                        "title":  "BÀI 5: MUA SẮM, ĐỒ ĂN, ĐỊA ĐIỂM & ĐỘNG TỪ",
+                        "title":  "BÀI 5: MUA SẮM, ĐỒ ĂN, ĐỊA ĐIỂM \u0026 ĐỘNG TỪ",
                         "desc":  "Tính từ miêu tả, mua sắm, trái cây, nước uống, đơn vị tiền tệ và địa điểm công cộng."
                     },
                     {
                         "id":  "bai-7",
                         "short":  "Bài 7",
-                        "title":  "BÀI 7: PHƯƠNG HƯỚNG, ĐỊA ĐIỂM & TỪ VỰNG MỞ RỘNG",
+                        "title":  "BÀI 7: PHƯƠNG HƯỚNG, ĐỊA ĐIỂM \u0026 TỪ VỰNG MỞ RỘNG",
                         "desc":  "Phương hướng 8 hướng, vị trí tương quan, tòa nhà trong trường học và địa điểm công cộng."
                     },
                     {
                         "id":  "bai-8",
                         "short":  "Bài 8",
-                        "title":  "BÀI 8: THỜI GIAN, NGÀY THÁNG & TỪ VỰNG SINH HOẠT",
+                        "title":  "BÀI 8: THỜI GIAN, NGÀY THÁNG \u0026 TỪ VỰNG SINH HOẠT",
                         "desc":  "Các buổi trong ngày, thứ ngày tháng năm, đồ vật cá nhân và chúc mừng sinh nhật."
                     },
                     {
                         "id":  "bai-9",
                         "short":  "Bài 9",
-                        "title":  "BÀI 9: LỊCH TRÌNH SINH HOẠT & CÁCH NÓI GIỜ",
+                        "title":  "BÀI 9: LỊCH TRÌNH SINH HOẠT \u0026 CÁCH NÓI GIỜ",
                         "desc":  "Sinh hoạt hằng ngày, giải trí, thứ tự hành động và 4 công thức xem đồng hồ."
                     },
                     {
                         "id":  "bai-10",
                         "short":  "Bài 10",
-                        "title":  "BÀI 10: ĐỊA ĐIỂM, PHONG CẢNH, THỜI TIẾT & CẢM GIÁC",
+                        "title":  "BÀI 10: ĐỊA ĐIỂM, PHONG CẢNH, THỜI TIẾT \u0026 CẢM GIÁC",
                         "desc":  "Thiên nhiên, núi sông, thời tiết, tính từ cảm giác cơ thể và động từ sinh hoạt."
                     },
                     {
                         "id":  "bai-11",
                         "short":  "Bài 11",
-                        "title":  "BÀI 11: KÝ TÚC XÁ, CÔNG VIỆC & SINH HOẠT",
+                        "title":  "BÀI 11: KÝ TÚC XÁ, CÔNG VIỆC \u0026 SINH HOẠT",
                         "desc":  "Sinh hoạt tại ký túc xá, đồng nghiệp, phương tiện giao thông, đồ dùng cá nhân và giải trí."
                     },
                     {
                         "id":  "bai-12",
                         "short":  "Bài 12",
-                        "title":  "BÀI 12: MÔN HỌC, SỞ THÍCH, ĐỒ UỐNG & THỂ THAO",
+                        "title":  "BÀI 12: MÔN HỌC, SỞ THÍCH, ĐỒ UỐNG \u0026 THỂ THAO",
                         "desc":  "Môn học ngoại khóa, nghệ thuật truyền thống, đồ uống và các môn thể thao."
                     },
                     {
                         "id":  "bai-13",
                         "short":  "Bài 13",
-                        "title":  "BÀI 13: CĂN HỘ, THUÊ NHÀ & PHƯƠNG TIỆN",
+                        "title":  "BÀI 13: CĂN HỘ, THUÊ NHÀ \u0026 PHƯƠNG TIỆN",
                         "desc":  "Thuê nhà, tìm căn hộ, tiện ích giao thông, khoảng cách địa lý và tiếp đón khách."
                     },
                     {
                         "id":  "bai-14",
                         "short":  "Bài 14",
-                        "title":  "BÀI 14: THỜI TIẾT 4 MÙA, BỆNH TẬT, QUẦN ÁO & MUA SẮM",
+                        "title":  "BÀI 14: THỜI TIẾT 4 MÙA, BỆNH TẬT, QUẦN ÁO \u0026 MUA SẮM",
                         "desc":  "Bốn mùa trong năm, đi khám bệnh, trang phục mùa đông, tính từ đối lập và mua sắm."
                     },
                     {
                         "id":  "bai-15",
                         "short":  "Bài 15",
-                        "title":  "BÀI 15: LÀM THÊM, KỲ NGHỈ, DU LỊCH & HOẠT ĐỘNG",
+                        "title":  "BÀI 15: LÀM THÊM, KỲ NGHỈ, DU LỊCH \u0026 HOẠT ĐỘNG",
                         "desc":  "Việc làm thêm (挣钱, 赚钱, 挣, 赚), hướng dẫn viên du lịch, kỳ nghỉ lễ, động từ trao đổi và trợ động từ khả năng."
                     },
                     {
@@ -103,38 +103,38 @@
                     {
                         "id":  "bai-17",
                         "short":  "Bài 17",
-                        "title":  "BÀI 17: LÀM KHÁCH, GÓI SỦI CẢO & HỌC TIẾNG TRUNG (做客、包饺子与学汉语)",
+                        "title":  "BÀI 17: LÀM KHÁCH, GÓI SỦI CẢO \u0026 HỌC TIẾNG TRUNG (做客、包饺子与学汉语)",
                         "desc":  "Từ vựng về tiếp khách (做客, 包饺子, 热情), việc học ngôn ngữ (发音, 口语, 听力, 声调, 进步) và phó từ (越来越, 总是, 更, 着急)."
                     },
                     {
                         "id":  "bai-18",
                         "short":  "Bài 18",
-                        "title":  "BÀI 18: INTERNET, EMAIL, TÀI KHOẢN & THỜI LƯỢNG (上网、邮件与账户)",
+                        "title":  "BÀI 18: INTERNET, EMAIL, TÀI KHOẢN \u0026 THỜI LƯỢNG (上网、邮件与账户)",
                         "desc":  "Từ vựng về tin tức, email (邮件, 邮箱), trang web (网站), mở tài khoản (开账户, 卡, 费), xếp hàng (排队) và ngữ pháp diễn tả hành động kéo dài từ quá khứ đến hiện tại (S + V_O + V + 了 + Thời lượng + 了, VD: 我上网上了一个小时了。)."
                     },
                     {
                         "id":  "bai-19",
                         "short":  "Bài 19",
-                        "title":  "BÀI 19: LÒ SƯỞI, CHỦ NHÀ, SỬA CHỮA & BỔ NGỮ KẾT QUẢ (暖气、房东与修理)",
+                        "title":  "BÀI 19: LÒ SƯỞI, CHỦ NHÀ, SỬA CHỮA \u0026 BỔ NGỮ KẾT QUẢ (暖气、房东与修理)",
                         "desc":  "Từ vựng về hệ thống sưởi, điều hòa (暖气, 空调), trang phục mùa đông (棉衣, 手套, 帽子, 戴), liên hệ chủ nhà sửa đồ (房东, 先生, 女士, 修, 保证), hoàn thành công việc (完, 完成, 遍, 容易) và Giáng sinh (圣诞节)."
                     },
                     {
                         "id":  "bai-20",
                         "short":  "Bài 20",
                         "title":  "BÀI 20: ĐỒ ĂN NHANH CÓ THỂ GIAO ĐẾN TẬN NHÀ (快餐可以送到家里)",
-                        "desc":  "Từ vựng về đồ ăn nhanh, gọi đồ mang về (快餐, 快餐店, 外卖, 点外卖, 饼干, 比萨饼, 面条, 可乐), phục vụ khách hàng (服务员, 欢迎, 光临, 满), giải trí & luyện tập (迷, 练习, 比赛, 节目, 收音机) và phân biệt 主意 / 注意."
+                        "desc":  "Từ vựng về đồ ăn nhanh, gọi đồ mang về (快餐, 快餐店, 外卖, 点外卖, 饼干, 比萨饼, 面条, 可乐), phục vụ khách hàng (服务员, 欢迎, 光临, 满), giải trí \u0026 luyện tập (迷, 练习, 比赛, 节目, 收音机) và phân biệt 主意 / 注意."
                     },
                     {
                         "id":  "bai-21",
                         "short":  "Bài 21",
-                        "title":  "BÀI 21: TÔI ĐỂ CÁI TÚI LÊN BÀN RỒI — CÂU CHỮ 把 & BỘ PHẬN CƠ THỂ (我把袋子放在桌子上了)",
-                        "desc":  "Từ vựng về thanh toán, chia tiền (付钱, 结账, AA制, 小费, 零钱), đóng gói & đồ vật (打包, 盒, 饭盒, 袋子, 桌子, 椅子, 背包, 钱包, 拿), khách sạn/bar (宾馆, 酒店, 酒吧), ngữ pháp câu chữ 把 (S + 把 + O + V + 在/到/给/成...) và bộ từ mở rộng về bộ phận cơ thể & mắt/khóc (眼睛, 眼泪, 哭, 头, 脸, 鼻子, 耳朵, 嘴, 手, 肚子, 脚, 腿, 背)."
+                        "title":  "BÀI 21: TÔI ĐỂ CÁI TÚI LÊN BÀN RỒI — CÂU CHỮ 把 \u0026 BỘ PHẬN CƠ THỂ (我把袋子放在桌子上了)",
+                        "desc":  "Từ vựng về thanh toán, chia tiền (付钱, 结账, AA制, 小费, 零钱), đóng gói \u0026 đồ vật (打包, 盒, 饭盒, 袋子, 桌子, 椅子, 背包, 钱包, 拿), khách sạn/bar (宾馆, 酒店, 酒吧), ngữ pháp câu chữ 把 (S + 把 + O + V + 在/到/给/成...) và bộ từ mở rộng về bộ phận cơ thể \u0026 mắt/khóc (眼睛, 眼泪, 哭, 头, 脸, 鼻子, 耳朵, 嘴, 手, 肚子, 脚, 腿, 背)."
                     },
                     {
                         "id":  "bai-22",
                         "short":  "Bài 22",
-                        "title":  "BÀI 22: XE ĐẠP CỦA TÔI MÀU ĐỎ — MÀU SẮC, TRANG PHỤC & CẢM XÚC (我的自行车是红色的)",
-                        "desc":  "Từ vựng về màu sắc (颜色, 蓝色, 黄色, 黄, 白色, 黑色, 红色), trang phục & lượng từ (上衣, 衬衫, 试衣间, 条, 裤子, 裙子, 双, 鞋), ngoại hình & kích cỡ (瘦, 肥, 胖, 正好, 样子), cảm xúc & hành động giao tiếp (就是, 生气, 发火, 尝, 丢, 换, 记, 算了, 同意, 黄瓜, 黄金)",
+                        "title":  "BÀI 22: XE ĐẠP CỦA TÔI MÀU ĐỎ — MÀU SẮC, TRANG PHỤC \u0026 CẢM XÚC (我的自行车是红色的)",
+                        "desc":  "Từ vựng về màu sắc (颜色, 蓝色, 黄色, 黄, 白色, 黑色, 红色), trang phục \u0026 lượng từ (上衣, 衬衫, 试衣间, 条, 裤子, 裙子, 双, 鞋), ngoại hình \u0026 kích cỡ (瘦, 肥, 胖, 正好, 样子), cảm xúc \u0026 hành động giao tiếp (就是, 生气, 发火, 尝, 丢, 换, 记, 算了, 同意, 黄瓜, 黄金)",
                         "wordCount":  31
                     },
                     {
@@ -147,7 +147,7 @@
                     {
                         "id":  "bai-extra",
                         "short":  "Extra Words",
-                        "title":  "🌟 TỪ BỔ SUNG / EXTRA WORDS (MỞ RỘNG & NÂNG CAO)",
+                        "title":  "🌟 TỪ BỔ SUNG / EXTRA WORDS (MỞ RỘNG \u0026 NÂNG CAO)",
                         "desc":  "Các từ vựng bổ sung, nâng cao hoặc ngoài lề giáo trình (nằm ngay sau danh sách các bài học chính)."
                     }
                 ],
@@ -156,84 +156,84 @@
                            "id":  "cat-social",
                            "short":  "Xã giao",
                            "pos":  "Giao tiếp",
-                           "title":  "1. Câu giao tiếp xã giao, Chào hỏi & Biểu đạt lịch sự thường ngày",
+                           "title":  "1. Câu giao tiếp xã giao, Chào hỏi \u0026 Biểu đạt lịch sự thường ngày",
                            "desc":  "Chào hỏi, cảm ơn, xin lỗi, chúc mừng, mời khách và phản hồi lịch sự hằng ngày."
                        },
                        {
                            "id":  "cat-pronouns-questions",
-                           "short":  "Đại từ & Hỏi",
+                           "short":  "Đại từ \u0026 Hỏi",
                            "pos":  "Đại từ",
-                           "title":  "2. Đại từ nhân xưng, Đại từ chỉ định & Từ nghi vấn (Câu hỏi thường gặp)",
+                           "title":  "2. Đại từ nhân xưng, Đại từ chỉ định \u0026 Từ nghi vấn (Câu hỏi thường gặp)",
                            "desc":  "Hệ thống đại từ xưng hô, chỉ định và các từ để hỏi thông dụng (ai, cái gì, ở đâu, bao nhiêu, thế nào...)."
                        },
                        {
                            "id":  "cat-nouns-people",
                            "short":  "DT Người/Nghề",
                            "pos":  "Danh từ",
-                           "title":  "3. Danh từ chỉ Người, Gia đình, Bạn bè, Danh xưng & Nghề nghiệp",
+                           "title":  "3. Danh từ chỉ Người, Gia đình, Bạn bè, Danh xưng \u0026 Nghề nghiệp",
                            "desc":  "Thành viên gia đình, bạn bè, đồng nghiệp, danh xưng và các ngành nghề."
                        },
                        {
                            "id":  "cat-nouns-places",
                            "short":  "DT Địa điểm",
                            "pos":  "Danh từ",
-                           "title":  "4. Danh từ chỉ Quốc gia, Địa điểm, Trường lớp, Nhà cửa & Phương hướng",
+                           "title":  "4. Danh từ chỉ Quốc gia, Địa điểm, Trường lớp, Nhà cửa \u0026 Phương hướng",
                            "desc":  "Quốc gia, thành phố, trường học, bệnh viện, cửa hàng, nhà ở và phương hướng/vị trí."
                        },
                        {
                            "id":  "cat-nouns-time",
                            "short":  "DT Thời gian",
                            "pos":  "Danh từ",
-                           "title":  "5. Danh từ chỉ Thời gian, Ngày tháng, Giờ giấc, Kỳ nghỉ & Bốn mùa",
+                           "title":  "5. Danh từ chỉ Thời gian, Ngày tháng, Giờ giấc, Kỳ nghỉ \u0026 Bốn mùa",
                            "desc":  "Các buổi trong ngày, thứ/ngày/tháng/năm, giờ/phút/giây/khắc, kỳ nghỉ và 4 mùa."
                        },
                        {
                            "id":  "cat-nouns-food-objects",
                            "short":  "DT Đồ vật/Ăn",
                            "pos":  "Danh từ",
-                           "title":  "6. Danh từ chỉ Đồ ăn, Thức uống, Đồ vật, Quần áo, Phương tiện & Đời sống",
+                           "title":  "6. Danh từ chỉ Đồ ăn, Thức uống, Đồ vật, Quần áo, Phương tiện \u0026 Đời sống",
                            "desc":  "Thực phẩm, trái cây, đồ uống, tiền tệ, trang phục, phương tiện, môn học, ngôn ngữ và sức khỏe."
                        },
                        {
                            "id":  "cat-verbs-study-work",
                            "short":  "ĐT Học/Làm",
                            "pos":  "Động từ",
-                           "title":  "7. Động từ Học tập, Công việc, Làm thêm & Giao tiếp",
+                           "title":  "7. Động từ Học tập, Công việc, Làm thêm \u0026 Giao tiếp",
                            "desc":  "Động từ học tập, làm việc, làm thêm (打工, 挣钱, 赚钱), nghe nói đọc viết và tương tác."
                        },
                        {
                            "id":  "cat-verbs-daily-move",
                            "short":  "ĐT Sinh hoạt",
                            "pos":  "Động từ",
-                           "title":  "8. Động từ Sinh hoạt hằng ngày, Ăn uống, Mua sắm, Di chuyển & Giải trí",
+                           "title":  "8. Động từ Sinh hoạt hằng ngày, Ăn uống, Mua sắm, Di chuyển \u0026 Giải trí",
                            "desc":  "Hoạt động thường nhật, mua bán, đi lại, thể thao, nghệ thuật và khám chữa bệnh."
                        },
                        {
                            "id":  "cat-verbs-modal-mental",
                            "short":  "ĐT Tâm lý",
                            "pos":  "Động từ",
-                           "title":  "9. Động từ Tâm lý, Cảm xúc, Sở hữu & Động từ năng nguyện (Trợ động từ)",
+                           "title":  "9. Động từ Tâm lý, Cảm xúc, Sở hữu \u0026 Động từ năng nguyện (Trợ động từ)",
                            "desc":  "Sự tồn tại/sở hữu (có, ở), mong muốn/yêu thích (muốn, cần, thích, yêu) và khả năng (biết, có thể)."
                        },
                        {
                            "id":  "cat-adjectives",
                            "short":  "Tính từ",
                            "pos":  "Tính từ",
-                           "title":  "10. Tính từ Miêu tả tính chất, Trạng thái, Thời tiết, Cảm giác & Màu sắc",
+                           "title":  "10. Tính từ Miêu tả tính chất, Trạng thái, Thời tiết, Cảm giác \u0026 Màu sắc",
                            "desc":  "Tính từ đối lập và miêu tả (to/nhỏ, nhiều/ít, đắt/rẻ, nóng/lạnh, xa/gần, mới/cũ, dày/mỏng, nhanh/chậm...)."
                        },
                        {
                            "id":  "cat-numbers-measures",
-                           "short":  "Số & Lượng",
+                           "short":  "Số \u0026 Lượng",
                            "pos":  "Số/Lượng từ",
-                           "title":  "11. Hệ thống Số đếm, Số thứ tự, Lượng từ & Đơn vị đo lường / Tiền tệ",
+                           "title":  "11. Hệ thống Số đếm, Số thứ tự, Lượng từ \u0026 Đơn vị đo lường / Tiền tệ",
                            "desc":  "Con số từ 0 đến trăm triệu, các lượng từ thông dụng và đơn vị cân nặng/tiền tệ."
                        },
                        {
                            "id":  "cat-adverbs-conjunctions",
                            "short":  "Phó/Liên từ",
                            "pos":  "Phó/Liên từ",
-                           "title":  "12. Phó từ, Giới từ, Liên từ, Trợ từ & Cấu trúc ngữ pháp thường gặp",
+                           "title":  "12. Phó từ, Giới từ, Liên từ, Trợ từ \u0026 Cấu trúc ngữ pháp thường gặp",
                            "desc":  "Các từ nối, phó từ chỉ mức độ/tần suất/thời gian và trợ từ ngữ pháp."
                        }
                    ],
@@ -1165,7 +1165,7 @@
                       "pos":  "Đại từ",
                       "hanzi":  "几",
                       "pinyin":  "jǐ",
-                      "meaning":  "Mấy (Dùng cho số lượng < 10)",
+                      "meaning":  "Mấy (Dùng cho số lượng \u003c 10)",
                       "custom":  false
                   },
                   {
@@ -7881,7 +7881,7 @@
                       "id":  "w_768",
                       "lesson":  "bai-23",
                       "hanzi":  "北方",
-                      "pinyin":  "běifāng",
+                      "pinyin":  "běi fāng",
                       "hanViet":  "bắc phương",
                       "pos":  "Danh từ",
                       "meaning":  "Phía Bắc"
@@ -7890,7 +7890,7 @@
                       "id":  "w_769",
                       "lesson":  "bai-23",
                       "hanzi":  "南方",
-                      "pinyin":  "nánfāng",
+                      "pinyin":  "nán fāng",
                       "hanViet":  "nam phương",
                       "pos":  "Danh từ",
                       "meaning":  "Phía Nam"
@@ -7899,7 +7899,7 @@
                       "id":  "w_770",
                       "lesson":  "bai-23",
                       "hanzi":  "西方",
-                      "pinyin":  "xīfāng",
+                      "pinyin":  "xī fāng",
                       "hanViet":  "tây phương",
                       "pos":  "Danh từ",
                       "meaning":  "Phía Tây"
@@ -7908,7 +7908,7 @@
                       "id":  "w_771",
                       "lesson":  "bai-23",
                       "hanzi":  "东方",
-                      "pinyin":  "dōngfāng",
+                      "pinyin":  "dōng fāng",
                       "hanViet":  "đông phương",
                       "pos":  "Danh từ",
                       "meaning":  "Phương Đông"
@@ -7917,7 +7917,7 @@
                       "id":  "w_772",
                       "lesson":  "bai-23",
                       "hanzi":  "地球",
-                      "pinyin":  "dìqiú",
+                      "pinyin":  "dì qiú",
                       "hanViet":  "địa cầu",
                       "pos":  "Danh từ",
                       "meaning":  "Địa cầu, Trái Đất"
@@ -7971,7 +7971,7 @@
                       "id":  "w_778",
                       "lesson":  "bai-23",
                       "hanzi":  "气温",
-                      "pinyin":  "qìwēn",
+                      "pinyin":  "qì wēn",
                       "hanViet":  "khí ôn",
                       "pos":  "Danh từ",
                       "meaning":  "Nhiệt độ"
@@ -7998,7 +7998,7 @@
                       "id":  "w_781",
                       "lesson":  "bai-23",
                       "hanzi":  "暖和",
-                      "pinyin":  "nuǎnhuo",
+                      "pinyin":  "nuǎn huo",
                       "hanViet":  "noãn hòa",
                       "pos":  "Tính từ",
                       "meaning":  "Ấm áp"
@@ -8007,7 +8007,7 @@
                       "id":  "w_782",
                       "lesson":  "bai-23",
                       "hanzi":  "零下",
-                      "pinyin":  "língxià",
+                      "pinyin":  "líng xià",
                       "hanViet":  "linh hạ",
                       "pos":  "Danh từ / Tính từ",
                       "meaning":  "Âm độ"
@@ -8025,7 +8025,7 @@
                       "id":  "w_784",
                       "lesson":  "bai-23",
                       "hanzi":  "左右",
-                      "pinyin":  "zuǒyòu",
+                      "pinyin":  "zuǒ yòu",
                       "hanViet":  "tả hữu",
                       "pos":  "Phó từ",
                       "meaning":  "Khoảng"
@@ -8034,7 +8034,7 @@
                       "id":  "w_785",
                       "lesson":  "bai-23",
                       "hanzi":  "大概",
-                      "pinyin":  "dàgài",
+                      "pinyin":  "dà gài",
                       "hanViet":  "đại khái",
                       "pos":  "Phó từ",
                       "meaning":  "Khoảng"
@@ -8043,7 +8043,7 @@
                       "id":  "w_786",
                       "lesson":  "bai-23",
                       "hanzi":  "大约",
-                      "pinyin":  "dàyuē",
+                      "pinyin":  "dà yuē",
                       "hanViet":  "đại ước",
                       "pos":  "Phó từ",
                       "meaning":  "Khoảng"
@@ -8052,7 +8052,7 @@
                       "id":  "w_787",
                       "lesson":  "bai-23",
                       "hanzi":  "寒冷",
-                      "pinyin":  "hánlěng",
+                      "pinyin":  "hán lěng",
                       "hanViet":  "hàn lãnh",
                       "pos":  "Tính từ",
                       "meaning":  "Lạnh giá"
@@ -8061,7 +8061,7 @@
                       "id":  "w_788",
                       "lesson":  "bai-23",
                       "hanzi":  "气候",
-                      "pinyin":  "qìhòu",
+                      "pinyin":  "qì hòu",
                       "hanViet":  "khí hậu",
                       "pos":  "Danh từ",
                       "meaning":  "Khí hậu"
@@ -8070,7 +8070,7 @@
                       "id":  "w_789",
                       "lesson":  "bai-23",
                       "hanzi":  "正常",
-                      "pinyin":  "zhèngcháng",
+                      "pinyin":  "zhèng cháng",
                       "hanViet":  "chính thường",
                       "pos":  "Tính từ",
                       "meaning":  "Bình thường"
@@ -8088,7 +8088,7 @@
                       "id":  "w_791",
                       "lesson":  "bai-23",
                       "hanzi":  "表现",
-                      "pinyin":  "biǎoxiàn",
+                      "pinyin":  "biǎo xiàn",
                       "hanViet":  "biểu hiện",
                       "pos":  "Danh từ / Động từ",
                       "meaning":  "Biểu hiện"
@@ -8097,7 +8097,7 @@
                       "id":  "w_792",
                       "lesson":  "bai-23",
                       "hanzi":  "老人",
-                      "pinyin":  "lǎorén",
+                      "pinyin":  "lǎo rén",
                       "hanViet":  "lão nhân",
                       "pos":  "Danh từ",
                       "meaning":  "Người già"
@@ -8106,7 +8106,7 @@
                       "id":  "w_793",
                       "lesson":  "bai-23",
                       "hanzi":  "人们",
-                      "pinyin":  "rénmen",
+                      "pinyin":  "rén men",
                       "hanViet":  "nhân môn",
                       "pos":  "Danh từ",
                       "meaning":  "Mọi người"
@@ -8133,7 +8133,7 @@
                       "id":  "w_796",
                       "lesson":  "bai-23",
                       "hanzi":  "变化",
-                      "pinyin":  "biànhuà",
+                      "pinyin":  "biàn huà",
                       "hanViet":  "biến hóa",
                       "pos":  "Danh từ / Động từ",
                       "meaning":  "Biến hóa"
@@ -8142,7 +8142,7 @@
                       "id":  "w_797",
                       "lesson":  "bai-23",
                       "hanzi":  "改变",
-                      "pinyin":  "gǎibiàn",
+                      "pinyin":  "gǎi biàn",
                       "hanViet":  "cải biến",
                       "pos":  "Động từ",
                       "meaning":  "Thay đổi, sửa đổi"
@@ -8151,7 +8151,7 @@
                       "id":  "w_798",
                       "lesson":  "bai-23",
                       "hanzi":  "专家",
-                      "pinyin":  "zhuānjiā",
+                      "pinyin":  "zhuān jiā",
                       "hanViet":  "chuyên gia",
                       "pos":  "Danh từ",
                       "meaning":  "Chuyên gia"
@@ -8160,7 +8160,7 @@
                       "id":  "w_799",
                       "lesson":  "bai-23",
                       "hanzi":  "专门",
-                      "pinyin":  "zhuānmén",
+                      "pinyin":  "zhuān mén",
                       "hanViet":  "chuyên môn",
                       "pos":  "Phó từ / Tính từ",
                       "meaning":  "Chuyên môn"
@@ -8178,7 +8178,7 @@
                       "id":  "w_801",
                       "lesson":  "bai-23",
                       "hanzi":  "锻炼",
-                      "pinyin":  "duànliàn",
+                      "pinyin":  "duàn liàn",
                       "hanViet":  "đoán luyện",
                       "pos":  "Động từ",
                       "meaning":  "Luyện tập"
@@ -8187,7 +8187,7 @@
                       "id":  "w_802",
                       "lesson":  "bai-23",
                       "hanzi":  "出门",
-                      "pinyin":  "chūmén",
+                      "pinyin":  "chū mén",
                       "hanViet":  "xuất môn",
                       "pos":  "Động từ",
                       "meaning":  "Ra ngoài, rời nhà"
@@ -8196,7 +8196,7 @@
                       "id":  "w_803",
                       "lesson":  "bai-23",
                       "hanzi":  "进门",
-                      "pinyin":  "jìnmén",
+                      "pinyin":  "jìn mén",
                       "hanViet":  "tiến môn",
                       "pos":  "Động từ",
                       "meaning":  "Đi vào"
@@ -8205,7 +8205,7 @@
                       "id":  "w_804",
                       "lesson":  "bai-23",
                       "hanzi":  "突然",
-                      "pinyin":  "tūrán",
+                      "pinyin":  "tū rán",
                       "hanViet":  "đột nhiên",
                       "pos":  "Phó từ",
                       "meaning":  "Bỗng nhiên"
@@ -8214,7 +8214,7 @@
                       "id":  "w_805",
                       "lesson":  "bai-23",
                       "hanzi":  "差不多",
-                      "pinyin":  "chàbuduō",
+                      "pinyin":  "chà bu duō",
                       "hanViet":  "sai bất đa",
                       "pos":  "Tính từ / Phó từ",
                       "meaning":  "Gần như"
@@ -8223,7 +8223,7 @@
                       "id":  "w_806",
                       "lesson":  "bai-23",
                       "hanzi":  "季节",
-                      "pinyin":  "jìjié",
+                      "pinyin":  "jì jié",
                       "hanViet":  "quý tiết",
                       "pos":  "Danh từ",
                       "meaning":  "Mùa"
@@ -8232,7 +8232,7 @@
                       "id":  "w_807",
                       "lesson":  "bai-23",
                       "hanzi":  "春天",
-                      "pinyin":  "chūntiān",
+                      "pinyin":  "chūn tiān",
                       "hanViet":  "xuân thiên",
                       "pos":  "Danh từ",
                       "meaning":  "Mùa xuân"
@@ -8241,7 +8241,7 @@
                       "id":  "w_808",
                       "lesson":  "bai-23",
                       "hanzi":  "夏天",
-                      "pinyin":  "xiàtiān",
+                      "pinyin":  "xià tiān",
                       "hanViet":  "hạ thiên",
                       "pos":  "Danh từ",
                       "meaning":  "Mùa hè"
@@ -8250,7 +8250,7 @@
                       "id":  "w_809",
                       "lesson":  "bai-23",
                       "hanzi":  "秋天",
-                      "pinyin":  "qiūtiān",
+                      "pinyin":  "qiū tiān",
                       "hanViet":  "thu thiên",
                       "pos":  "Danh từ",
                       "meaning":  "Mùa thu"
@@ -8259,7 +8259,7 @@
                       "id":  "w_810",
                       "lesson":  "bai-23",
                       "hanzi":  "冬天",
-                      "pinyin":  "dōngtiān",
+                      "pinyin":  "dōng tiān",
                       "hanViet":  "đông thiên",
                       "pos":  "Danh từ",
                       "meaning":  "Mùa đông"
@@ -10319,7 +10319,7 @@
                                            "Nét phẩy, sổ, chấm"
                                        ]
                                    ],
-                                   "Chữ phủ định 'không'."
+                                   "Chữ phủ định \u0027không\u0027."
                                ],
                          "且":  [
                                    1,
@@ -10389,7 +10389,7 @@
                                            "Nét sổ thẳng dưới"
                                        ]
                                    ],
-                                   "Một người/cái đứng thẳng = lượng từ 'cái, chiếc'."
+                                   "Một người/cái đứng thẳng = lượng từ \u0027cái, chiếc\u0027."
                                ],
                          "中":  [
                                    2,
@@ -17119,7 +17119,7 @@
                                        [
                                            "具",
                                            12,
-                                           "Cụ (mắt & giá)",
+                                           "Cụ (mắt \u0026 giá)",
                                            "Con mắt nhìn thẳng"
                                        ]
                                    ],
@@ -20049,7 +20049,7 @@
                                            "Nét trục"
                                        ]
                                    ],
-                                   "Kẹt ở giữa trên-dưới; phiên âm tiếng Anh 'card' = thẻ (银行卡)."
+                                   "Kẹt ở giữa trên-dưới; phiên âm tiếng Anh \u0027card\u0027 = thẻ (银行卡)."
                                ],
                          "受":  [
                                    29,
@@ -20112,7 +20112,7 @@
                                            "Hai chân bên dưới"
                                        ]
                                    ],
-                                   "Phó từ 'chỉ' (zhǐ) hoặc lượng từ chỉ động vật 'con' (zhī)."
+                                   "Phó từ \u0027chỉ\u0027 (zhǐ) hoặc lượng từ chỉ động vật \u0027con\u0027 (zhī)."
                                ],
                          "心":  [
                                    61,
@@ -20898,7 +20898,7 @@
                                            "Bên phải"
                                        ]
                                    ],
-                                   "Chữ phiên âm 'sa' = bánh pizza (比萨饼)."
+                                   "Chữ phiên âm \u0027sa\u0027 = bánh pizza (比萨饼)."
                                ],
                          "赛":  [
                                    154,
@@ -21056,7 +21056,7 @@
                                            "Mượn âm ba"
                                        ]
                                    ],
-                                   "Trợ từ ngữ khí 'nhé, đi' hoặc phiên âm 'bar' = quán bar (酒吧)."
+                                   "Trợ từ ngữ khí \u0027nhé, đi\u0027 hoặc phiên âm \u0027bar\u0027 = quán bar (酒吧)."
                                ],
                          "响":  [
                                    30,
