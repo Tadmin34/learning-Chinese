@@ -7682,7 +7682,7 @@ function updateFirebaseStatusBadge(text, isOk = true) {
         badge.innerHTML = `<span class="fb-live-dot" style="background:${isOk ? '#10b981' : '#f59e0b'};"></span>${escapeHtml(text)}`;
     }
     if (mainBadge && isOk) {
-        mainBadge.textContent = `🔥 Firebase Cloud: Đã kết nối (${db.words.length} từ • ${db.mistakes.length} câu sai)`;
+        mainBadge.textContent = `🔥 Firebase Cloud: Đã kết nối (${db.words.length} từ • ${(db.mistakes || []).length} câu sai)`;
     }
 }
 
