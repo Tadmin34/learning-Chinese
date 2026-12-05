@@ -3261,7 +3261,7 @@
             <div id="hskLesson22Audit" class="hsk-audit-note"></div>
             <details id="hskOverlapPanel" class="hsk-overlap-panel" ontoggle="if(this.open)renderHskOverlapReport()">
                 <summary>📊 Đối chiếu HSK với từ trong bài học: xem số lượng và danh sách từ trùng</summary>
-                <p style="margin:8px 0;color:#475569;">So khớp theo cả từ tiếng Trung, không dò theo ký tự đơn. Các biến thể ngăn bằng dấu “|” được tính là cùng mục; mục HSK lặp lại vẫn hiện riêng và được tính theo số mục từ.</p>
+                <p style="margin:8px 0;color:#475569;">Có thể xem từ trùng nguyên từ, từ chỉ chung ký tự Hán, hoặc mục không trùng. Biến thể ngăn bằng dấu “|” được tính cùng một từ; mục HSK lặp lại vẫn hiện riêng.</p>
                 <div id="hskOverlapMetrics" class="hsk-overlap-metrics"></div>
                 <div id="hskOverlapLevelSummary"></div>
                 <div class="hsk-overlap-toolbar no-print">
@@ -3272,12 +3272,20 @@
                         <option value="2">HSK 2</option>
                         <option value="3">HSK 3</option>
                     </select>
+                    <label for="hskOverlapMatchMode">Kiểu trùng</label>
+                    <select id="hskOverlapMatchMode" class="jump-select" onchange="filterHskOverlapList()">
+                        <option value="all">Tất cả mục HSK</option>
+                        <option value="full">Trùng nguyên từ</option>
+                        <option value="not-full">Không trùng nguyên từ</option>
+                        <option value="chars">Chỉ chung ký tự Hán</option>
+                        <option value="none">Không chung từ hoặc ký tự</option>
+                    </select>
                     <input id="hskOverlapSearch" class="search-input" type="search" placeholder="Lọc danh sách trùng..." oninput="filterHskOverlapList()">
                     <span id="hskOverlapCount" class="stat-pill"></span>
                 </div>
                 <div class="hsk-table-wrap">
                     <table class="hsk-table">
-                        <thead><tr><th>Cấp HSK</th><th>Từ tiếng Trung</th><th>Pinyin</th><th>Nghĩa trong HSK</th><th>Có trong bài học</th></tr></thead>
+                        <thead><tr><th>Cấp HSK</th><th>Từ tiếng Trung</th><th>Pinyin</th><th>Nghĩa trong HSK</th><th>Kiểu trùng</th><th>Từ/bài liên quan</th></tr></thead>
                         <tbody id="hskOverlapBody"></tbody>
                     </table>
                 </div>
@@ -6601,6 +6609,7 @@ Trả về JSON theo đúng cấu trúc:
         let hskCurrentPage = 1;
         let hskFilteredWords = [];
         let hskPracticeResults = new Map();
+        let hskOverlapEntries = [];
         let hskOverlapMatches = [];
         let hskOverlapFiltered = [];
         let hskOverlapPage = 1;
@@ -6806,31 +6815,76 @@ Trả về JSON theo đúng cấu trúc:
                 .filter(Boolean);
         }
 
+        function getHskHanziCharacters(value) {
+            const characters = new Set();
+            hskTermForms(value).forEach(term => {
+                Array.from(term).forEach(character => {
+                    const code = character.codePointAt(0);
+                    if ((code >= 0x3400 && code <= 0x4dbf) ||
+                        (code >= 0x4e00 && code <= 0x9fff) ||
+                        (code >= 0xf900 && code <= 0xfaff) ||
+                        (code >= 0x20000 && code <= 0x2fa1f)) {
+                        characters.add(character);
+                    }
+                });
+            });
+            return [...characters];
+        }
+
         function renderHskOverlapReport() {
             const dictionaryWords = (db.words || []).filter(word => /^bai-\d+$/.test(word.lesson || ''));
             const dictionaryByTerm = new Map();
+            const dictionaryByCharacter = new Map();
             dictionaryWords.forEach(word => {
                 hskTermForms(word.hanzi).forEach(term => {
                     const matches = dictionaryByTerm.get(term) || [];
                     matches.push(word);
                     dictionaryByTerm.set(term, matches);
+                    getHskHanziCharacters(term).forEach(character => {
+                        const related = dictionaryByCharacter.get(character) || [];
+                        related.push({ word, term });
+                        dictionaryByCharacter.set(character, related);
+                    });
                 });
             });
 
-            hskOverlapMatches = getHskWords().map(word => {
+            hskOverlapEntries = getHskWords().map(word => {
                 const forms = hskTermForms(word.hanzi);
                 const matches = [...new Set(forms.flatMap(term => dictionaryByTerm.get(term) || []))];
                 const matchedForms = [...new Set(forms.filter(term => dictionaryByTerm.has(term)))];
-                return { word, matches, matchedForms, levelNumber: Number(String(word.level).replace(/\D/g, '')) };
-            }).filter(entry => entry.matches.length);
+                const partialMap = new Map();
+                if (!matches.length) {
+                    forms.forEach(form => getHskHanziCharacters(form).forEach(character => {
+                        (dictionaryByCharacter.get(character) || []).forEach(related => {
+                            let item = partialMap.get(related.word);
+                            if (!item) {
+                                item = { word: related.word, sharedCharacters: new Set(), terms: new Set() };
+                                partialMap.set(related.word, item);
+                            }
+                            item.sharedCharacters.add(character);
+                            item.terms.add(related.term);
+                        });
+                    }));
+                }
+                const partialMatches = [...partialMap.values()].map(item => ({
+                    word: item.word,
+                    sharedCharacters: [...item.sharedCharacters],
+                    terms: [...item.terms]
+                }));
+                return { word, matches, matchedForms, partialMatches, levelNumber: Number(String(word.level).replace(/\D/g, '')) };
+            });
+            hskOverlapMatches = hskOverlapEntries.filter(entry => entry.matches.length);
 
             const allHskWords = getHskWords();
             const uniqueMatchedForms = new Set(hskOverlapMatches.flatMap(entry => entry.matchedForms));
+            const characterOnlyCount = hskOverlapEntries.filter(entry => !entry.matches.length && entry.partialMatches.length).length;
+            const noCharacterMatchCount = hskOverlapEntries.filter(entry => !entry.matches.length && !entry.partialMatches.length).length;
             const metrics = [
                 { value: allHskWords.length, label: 'Tổng mục từ HSK 1–3' },
-                { value: hskOverlapMatches.length, label: 'Mục HSK có trong bài học' },
-                { value: uniqueMatchedForms.size, label: 'Từ tiếng Trung trùng duy nhất' },
-                { value: allHskWords.length - hskOverlapMatches.length, label: 'Mục HSK chưa thấy trong bài học' }
+                { value: hskOverlapMatches.length, label: 'Trùng nguyên từ' },
+                { value: characterOnlyCount, label: 'Chỉ chung ký tự Hán' },
+                { value: noCharacterMatchCount, label: 'Không chung từ hoặc ký tự' },
+                { value: uniqueMatchedForms.size, label: 'Từ trùng nguyên từ duy nhất' }
             ];
             document.getElementById('hskOverlapMetrics').innerHTML = metrics.map(item =>
                 '<div class="hsk-overlap-metric"><strong>' + item.value.toLocaleString('vi-VN') + '</strong>' + escapeHtml(item.label) + '</div>'
@@ -6839,17 +6893,21 @@ Trả về JSON theo đúng cấu trúc:
             const byLevel = [1, 2, 3].map(levelNumber => {
                 const words = allHskWords.filter(word => word.level === 'HSK ' + levelNumber);
                 const matches = hskOverlapMatches.filter(entry => entry.levelNumber === levelNumber);
+                const charMatches = hskOverlapEntries.filter(entry => entry.levelNumber === levelNumber && !entry.matches.length && entry.partialMatches.length);
+                const noMatches = hskOverlapEntries.filter(entry => entry.levelNumber === levelNumber && !entry.matches.length && !entry.partialMatches.length);
                 return {
                     levelNumber,
                     total: words.length,
                     entries: matches.length,
-                    terms: new Set(matches.flatMap(entry => entry.matchedForms)).size
+                    terms: new Set(matches.flatMap(entry => entry.matchedForms)).size,
+                    charEntries: charMatches.length,
+                    noEntries: noMatches.length
                 };
             });
             document.getElementById('hskOverlapLevelSummary').innerHTML =
                 '<div class="hsk-table-wrap"><table class="hsk-table">' +
-                '<thead><tr><th>Cấp</th><th>Tổng mục từ</th><th>Mục có trùng</th><th>Từ trùng duy nhất</th></tr></thead><tbody>' +
-                byLevel.map(row => '<tr><td>HSK ' + row.levelNumber + '</td><td>' + row.total.toLocaleString('vi-VN') + '</td><td>' + row.entries.toLocaleString('vi-VN') + '</td><td>' + row.terms.toLocaleString('vi-VN') + '</td></tr>').join('') +
+                '<thead><tr><th>Cấp</th><th>Tổng mục</th><th>Trùng nguyên từ</th><th>Chỉ chung ký tự</th><th>Không chung</th><th>Từ trùng duy nhất</th></tr></thead><tbody>' +
+                byLevel.map(row => '<tr><td>HSK ' + row.levelNumber + '</td><td>' + row.total.toLocaleString('vi-VN') + '</td><td>' + row.entries.toLocaleString('vi-VN') + '</td><td>' + row.charEntries.toLocaleString('vi-VN') + '</td><td>' + row.noEntries.toLocaleString('vi-VN') + '</td><td>' + row.terms.toLocaleString('vi-VN') + '</td></tr>').join('') +
                 '</tbody></table></div>';
 
             const lesson22 = dictionaryWords.filter(word => word.lesson === 'bai-22');
@@ -6881,13 +6939,22 @@ Trả về JSON theo đúng cấu trúc:
 
         function filterHskOverlapList() {
             const level = document.getElementById('hskOverlapLevel').value;
+            const matchMode = document.getElementById('hskOverlapMatchMode').value;
             const rawQuery = document.getElementById('hskOverlapSearch').value.trim().toLowerCase();
             const query = removeAccents(rawQuery);
             const pinyinQuery = normalizePinyinSearch(rawQuery);
-            hskOverlapFiltered = hskOverlapMatches.filter(entry => {
+            hskOverlapFiltered = hskOverlapEntries.filter(entry => {
                 if (level !== 'all' && entry.levelNumber !== Number(level)) return false;
-                const lessonNames = [...new Set(entry.matches.map(word => lessonMapLabel(word.lesson)))].join(' ');
-                const haystack = removeAccents([entry.word.level, entry.word.hanzi, entry.word.meaning, lessonNames].join(' ').toLowerCase());
+                const isFullMatch = entry.matches.length > 0;
+                const isCharacterOnly = !isFullMatch && entry.partialMatches.length > 0;
+                if (matchMode === 'full' && !isFullMatch) return false;
+                if (matchMode === 'not-full' && isFullMatch) return false;
+                if (matchMode === 'chars' && !isCharacterOnly) return false;
+                if (matchMode === 'none' && (isFullMatch || isCharacterOnly)) return false;
+                const relatedWords = entry.matches.map(word => word.hanzi).concat(entry.partialMatches.flatMap(item => item.terms));
+                const lessonNames = entry.matches.map(word => lessonMapLabel(word.lesson))
+                    .concat(entry.partialMatches.map(item => lessonMapLabel(item.word.lesson))).join(' ');
+                const haystack = removeAccents([entry.word.level, entry.word.hanzi, entry.word.meaning, relatedWords.join(' '), lessonNames].join(' ').toLowerCase());
                 const pinyinHaystack = normalizePinyinSearch(entry.word.pinyin);
                 return !query || haystack.includes(query) || (pinyinQuery.length >= 2 && pinyinHaystack.includes(pinyinQuery));
             });
@@ -6901,10 +6968,22 @@ Trả về JSON theo đúng cấu trúc:
             const start = (hskOverlapPage - 1) * HSK_OVERLAP_PAGE_SIZE;
             const page = hskOverlapFiltered.slice(start, start + HSK_OVERLAP_PAGE_SIZE);
             document.getElementById('hskOverlapBody').innerHTML = page.map(entry => {
-                const lessons = [...new Set(entry.matches.map(word => lessonMapLabel(word.lesson)))].join(', ');
-                return '<tr><td>HSK ' + entry.levelNumber + '</td><td class="hsk-hanzi">' + escapeHtml(entry.word.hanzi) + '</td><td>' + escapeHtml(entry.word.pinyin) + '</td><td>' + escapeHtml(entry.word.meaning) + '</td><td>' + escapeHtml(lessons) + '</td></tr>';
+                let matchType = 'Không chung từ hoặc ký tự';
+                let relatedHtml = 'Không tìm thấy từ tiếng Trung liên quan trong bài học.';
+                if (entry.matches.length) {
+                    matchType = 'Trùng nguyên từ';
+                    relatedHtml = [...new Set(entry.matches.map(word => word.hanzi + ' (' + lessonMapLabel(word.lesson) + ')'))].map(escapeHtml).join('<br>');
+                } else if (entry.partialMatches.length) {
+                    matchType = 'Chỉ chung ký tự: ' + [...new Set(entry.partialMatches.flatMap(item => item.sharedCharacters))].join(' ');
+                    const related = entry.partialMatches.slice(0, 5).map(item =>
+                        item.terms.join(' / ') + ' (' + lessonMapLabel(item.word.lesson) + ')'
+                    );
+                    relatedHtml = related.map(escapeHtml).join('<br>');
+                    if (entry.partialMatches.length > related.length) relatedHtml += '<br><span class="hsk-example-meaning">+' + (entry.partialMatches.length - related.length) + ' từ liên quan</span>';
+                }
+                return '<tr><td>HSK ' + entry.levelNumber + '</td><td class="hsk-hanzi">' + escapeHtml(entry.word.hanzi) + '</td><td>' + escapeHtml(entry.word.pinyin) + '</td><td>' + escapeHtml(entry.word.meaning) + '</td><td>' + escapeHtml(matchType) + '</td><td>' + relatedHtml + '</td></tr>';
             }).join('');
-            document.getElementById('hskOverlapCount').textContent = hskOverlapFiltered.length.toLocaleString('vi-VN') + ' mục trùng';
+            document.getElementById('hskOverlapCount').textContent = hskOverlapFiltered.length.toLocaleString('vi-VN') + ' mục phù hợp';
             document.getElementById('hskOverlapPageInfo').textContent = 'Trang ' + hskOverlapPage + ' / ' + pageCount;
             document.getElementById('hskOverlapPrev').disabled = hskOverlapPage <= 1;
             document.getElementById('hskOverlapNext').disabled = hskOverlapPage >= pageCount;
