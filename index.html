@@ -7801,7 +7801,7 @@ async function pullMistakesFromFirebase(showAlert = false) {
         if (showAlert) alert(`✅ Đã đọc và đồng bộ ${db.mistakes.length} từ sai từ Firebase Cloud!`);
     } catch (err) {
         updateFirebaseStatusBadge('Chế độ bộ nhớ cục bộ (Kiểm tra Rules Firebase)', false);
-        if (showAlert) alert('⚠️ Không đọc được từ Firebase. Hãy kiểm tra Database Rules trên Firebase Console (.read: true, .write: true).');
+        if (showAlert) alert('⚠️ Không đọc được từ Firebase. Hãy kiểm tra kết nối, đăng nhập và Database Rules; không bật quyền ghi công khai cho toàn bộ cơ sở dữ liệu.');
     }
 }
 
