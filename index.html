@@ -3543,6 +3543,10 @@
                 .toLowerCase();
         }
 
+        function normalizePinyinSearch(str) {
+            return removeAccents(str).replace(/v/g, 'u').replace(/[^a-z0-9]/g, '');
+        }
+
         function convertNumberedPinyin(str) {
             return str.replace(/([a-zA-ZüÜvV]+)([1-4])/g, (match, syl, toneNum) => {
                 const t = parseInt(toneNum, 10) - 1;
@@ -6646,17 +6650,22 @@ Trả về JSON theo đúng cấu trúc:
                 : mode === 'vi-zh'
                     ? 'Lọc theo cấp độ hoặc nghĩa tiếng Việt...'
                     : 'Tìm chữ Hán, pinyin, nghĩa, ví dụ...';
-            const query = removeAccents(document.getElementById('hskSearchInput').value.trim().toLowerCase());
+            const rawQuery = document.getElementById('hskSearchInput').value.trim().toLowerCase();
+            const query = removeAccents(rawQuery);
+            const pinyinQuery = normalizePinyinSearch(rawQuery);
             hskFilteredWords = allWords.filter(word => {
                 if (level !== 'all' && word.level !== level) return false;
                 // In practice, only search text the learner is allowed to see.
                 const visibleValues = mode === 'zh-vi'
-                    ? [word.level, word.hanzi, word.pinyin]
+                    ? [word.level, word.hanzi]
                     : mode === 'vi-zh'
                         ? [word.level, word.meaning]
-                        : [word.level, word.hanzi, word.pinyin, word.pos, word.meaning, word.example, word.examplePinyin, word.exampleMeaning];
+                        : [word.level, word.hanzi, word.pos, word.meaning, word.example, word.exampleMeaning];
                 const haystack = removeAccents(visibleValues.filter(Boolean).join(' ').toLowerCase());
-                return !query || haystack.includes(query);
+                const visiblePinyin = mode === 'vi-zh' ? [] : mode === 'zh-vi' ? [word.pinyin] : [word.pinyin, word.examplePinyin];
+                const pinyinHaystack = normalizePinyinSearch(visiblePinyin.filter(Boolean).join(' '));
+                const pinyinMatch = pinyinQuery.length >= 2 && pinyinHaystack.includes(pinyinQuery);
+                return !query || haystack.includes(query) || pinyinMatch;
             });
 
             const totalPages = Math.max(1, Math.ceil(hskFilteredWords.length / HSK_PAGE_SIZE));
@@ -6872,12 +6881,15 @@ Trả về JSON theo đúng cấu trúc:
 
         function filterHskOverlapList() {
             const level = document.getElementById('hskOverlapLevel').value;
-            const query = removeAccents(document.getElementById('hskOverlapSearch').value.trim().toLowerCase());
+            const rawQuery = document.getElementById('hskOverlapSearch').value.trim().toLowerCase();
+            const query = removeAccents(rawQuery);
+            const pinyinQuery = normalizePinyinSearch(rawQuery);
             hskOverlapFiltered = hskOverlapMatches.filter(entry => {
                 if (level !== 'all' && entry.levelNumber !== Number(level)) return false;
                 const lessonNames = [...new Set(entry.matches.map(word => lessonMapLabel(word.lesson)))].join(' ');
-                const haystack = removeAccents([entry.word.level, entry.word.hanzi, entry.word.pinyin, entry.word.meaning, lessonNames].join(' ').toLowerCase());
-                return !query || haystack.includes(query);
+                const haystack = removeAccents([entry.word.level, entry.word.hanzi, entry.word.meaning, lessonNames].join(' ').toLowerCase());
+                const pinyinHaystack = normalizePinyinSearch(entry.word.pinyin);
+                return !query || haystack.includes(query) || (pinyinQuery.length >= 2 && pinyinHaystack.includes(pinyinQuery));
             });
             hskOverlapPage = 1;
             renderHskOverlapTable();
