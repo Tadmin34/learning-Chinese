@@ -3046,13 +3046,6 @@
                             <p style="font-size:11.5px;color:#7f1d1d;margin-top:3px;">
                                 Từ và các mục Cloud Firestore là dữ liệu dùng chung; người nhập tự chọn nhãn để ghi nhận.
                             </p>
-                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
-                                <label for="firebaseAuthorLabel" style="font-size:12px;color:#334155;">Người thêm/sửa:</label>
-                                <select id="firebaseAuthorLabel" onchange="localStorage.setItem('hanyu_firebase_author_label', this.value)" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;">
-                                    <option value="Tôi">Tôi</option><option value="Giáo viên">Giáo viên</option>
-                                </select>
-                                <span style="font-size:11px;color:#64748b;">Nhãn do người nhập tự chọn; thời gian do Firestore ghi</span>
-                            </div>
                         </div>
                         <div style="display:flex;gap:6px;flex-wrap:wrap;">
                             <button type="button" class="btn-icon btn-print" onclick="practiceMistakesOnly()">🎯 Ôn riêng các câu sai</button>
@@ -3441,6 +3434,15 @@
                 <div class="form-group">
                     <label>Nghĩa tiếng Việt &amp; Ghi chú / Ví dụ *</label>
                     <input type="text" id="inpMeaning" class="form-control" placeholder="VD: Kiếm tiền (Động từ ly hợp)">
+                </div>
+
+                <div class="form-group" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px;">
+                    <label for="firebaseAuthorLabel">Người thêm/sửa từ trên Firestore:</label>
+                    <select id="firebaseAuthorLabel" class="form-control" onchange="localStorage.setItem('hanyu_firebase_author_label', this.value)">
+                        <option value="Tôi">Tôi</option>
+                        <option value="Giáo viên">Giáo viên</option>
+                    </select>
+                    <small style="color:#475569;">Chọn nhãn trước khi lưu; thời gian được Firestore ghi tự động.</small>
                 </div>
 
                 <div class="modal-footer" style="padding:10px 0 0;background:transparent;border:none;">
@@ -4825,7 +4827,7 @@ Trả về JSON đúng mẫu:
             renderAll();
             closeModal();
             if (savedWord && !(await saveCustomWordsToFirebase([savedWord]))) {
-                alert('Từ đã được lưu trên thiết bị này, nhưng Firebase chưa nhận được. Kiểm tra kết nối hoặc quyền ghi của Firebase.');
+                alert(`Từ đã lưu trên thiết bị này nhưng chưa lên Firestore. Lỗi: ${firebaseLastError || 'hãy kiểm tra Firestore Rules và kết nối'}.`);
             }
             const targetEl = document.getElementById(lesson);
             if (targetEl && currentMode !== 'dict') {
@@ -4872,7 +4874,7 @@ Trả về JSON đúng mẫu:
             const synced = await saveCustomWordsToFirebase(addedWords);
             alert(synced
                 ? `Đã thêm ${added} từ trên thiết bị và đồng bộ lên Firebase.`
-                : `Đã thêm ${added} từ trên thiết bị, nhưng Firebase chưa nhận được. Kiểm tra kết nối hoặc quyền ghi.`);
+                : `Đã thêm ${added} từ trên thiết bị nhưng chưa lên Firestore. Lỗi: ${firebaseLastError || 'hãy kiểm tra Firestore Rules và kết nối'}.`);
         }
 
         function editWord(id) {
@@ -7672,6 +7674,7 @@ const firebaseConfig = {
 let fbApp = null;
 let fbFirestore = null;
 let firestoreCustomWordsLoaded = false;
+let firebaseLastError = '';
 let mistakeSortMode = 'count_desc'; // 'count_desc' | 'time_desc' | 'lesson_asc' | 'pinyin_asc'
 let mistakeLessonFilter = '';
 
@@ -10105,15 +10108,16 @@ async function loadCustomWordsFromFirestore(showAlert) {
         if (showAlert) alert('Đã tải ' + snapshot.size + ' từ từ Cloud Firestore.');
     } catch (error) {
         firestoreCustomWordsLoaded = false;
+        firebaseLastError = error.code || error.message || 'lỗi không rõ';
         console.warn('Không đọc được từ Firestore:', error);
-        updateCustomWordsFirebaseStatus('Chưa đọc được Firestore. Kiểm tra Rules và kết nối.', false);
-        if (showAlert) alert('Không đọc được từ Firestore. Kiểm tra Rules và kết nối.');
+        updateCustomWordsFirebaseStatus(`Chưa đọc được Firestore (${firebaseLastError}).`, false);
+        if (showAlert) alert(`Không đọc được từ Firestore: ${firebaseLastError}.`);
     }
 }
 async function saveCustomWordsToFirebase(words) {
     var list = (words || []).filter(function(w) { return w && w.id && w.hanzi && w.custom; });
     if (!list.length) return true;
-    if (!fbFirestore) { updateCustomWordsFirebaseStatus('Firestore chưa khởi tạo; từ vẫn lưu trên thiết bị.', false); return false; }
+    if (!fbFirestore) { firebaseLastError = 'Firestore chưa khởi tạo'; updateCustomWordsFirebaseStatus('Firestore chưa khởi tạo; từ vẫn lưu trên thiết bị.', false); return false; }
     var author = getFirebaseAuthorLabel();
     updateCustomWordsFirebaseStatus('Đang lưu từ lên Cloud Firestore…', true);
     try {
@@ -10140,7 +10144,8 @@ async function saveCustomWordsToFirebase(words) {
         return true;
     } catch (error) {
         console.warn('Không ghi được Firestore:', error);
-        updateCustomWordsFirebaseStatus('Firestore từ chối ghi. Kiểm tra Rules; từ vẫn còn trên thiết bị.', false);
+        firebaseLastError = error.code || error.message || 'lỗi không rõ';
+        updateCustomWordsFirebaseStatus(`Firestore từ chối ghi (${firebaseLastError}). Từ vẫn còn trên thiết bị.`, false);
         return false;
     }
 }
