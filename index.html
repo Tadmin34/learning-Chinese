@@ -3276,6 +3276,8 @@
                     <select id="hskOverlapMatchMode" class="jump-select" onchange="filterHskOverlapList()">
                         <option value="all">Tất cả mục HSK</option>
                         <option value="full">Trùng nguyên từ</option>
+                        <option value="pinyin">Trùng pinyin (bỏ dấu cách)</option>
+                        <option value="partial">Trùng một phần từ</option>
                         <option value="not-full">Không trùng nguyên từ</option>
                         <option value="chars">Chỉ chung ký tự Hán</option>
                         <option value="none">Không chung từ hoặc ký tự</option>
@@ -6831,12 +6833,25 @@ Trả về JSON theo đúng cấu trúc:
             return [...characters];
         }
 
+        function normalizePinyinForMatch(value) {
+            return String(value || '').toLowerCase().normalize('NFC').replace(/[\s'’·.-]/g, '');
+        }
+
         function renderHskOverlapReport() {
             const dictionaryWords = (db.words || []).filter(word => /^bai-\d+$/.test(word.lesson || ''));
             const dictionaryByTerm = new Map();
+            const dictionaryByPinyin = new Map();
             const dictionaryByCharacter = new Map();
+            const dictionaryTerms = [];
             dictionaryWords.forEach(word => {
+                const pinyinKey = normalizePinyinForMatch(word.pinyin);
+                if (pinyinKey) {
+                    const pinyinMatches = dictionaryByPinyin.get(pinyinKey) || [];
+                    pinyinMatches.push(word);
+                    dictionaryByPinyin.set(pinyinKey, pinyinMatches);
+                }
                 hskTermForms(word.hanzi).forEach(term => {
+                    dictionaryTerms.push({ word, term });
                     const matches = dictionaryByTerm.get(term) || [];
                     matches.push(word);
                     dictionaryByTerm.set(term, matches);
@@ -6852,8 +6867,27 @@ Trả về JSON theo đúng cấu trúc:
                 const forms = hskTermForms(word.hanzi);
                 const matches = [...new Set(forms.flatMap(term => dictionaryByTerm.get(term) || []))];
                 const matchedForms = [...new Set(forms.filter(term => dictionaryByTerm.has(term)))];
+                const pinyinKey = normalizePinyinForMatch(word.pinyin);
+                const pinyinMatches = matches.length || !pinyinKey ? [] : [...new Set(dictionaryByPinyin.get(pinyinKey) || [])];
+                const partialWordMap = new Map();
+                if (!matches.length && !pinyinMatches.length) {
+                    forms.forEach(hskTerm => dictionaryTerms.forEach(item => {
+                        if (hskTerm !== item.term && (hskTerm.includes(item.term) || item.term.includes(hskTerm))) {
+                            let related = partialWordMap.get(item.word);
+                            if (!related) {
+                                related = { word: item.word, overlaps: new Set() };
+                                partialWordMap.set(item.word, related);
+                            }
+                            related.overlaps.add(hskTerm + ' ↔ ' + item.term);
+                        }
+                    }));
+                }
+                const partialWordMatches = [...partialWordMap.values()].map(item => ({
+                    word: item.word,
+                    overlaps: [...item.overlaps]
+                }));
                 const partialMap = new Map();
-                if (!matches.length) {
+                if (!matches.length && !pinyinMatches.length && !partialWordMatches.length) {
                     forms.forEach(form => getHskHanziCharacters(form).forEach(character => {
                         (dictionaryByCharacter.get(character) || []).forEach(related => {
                             let item = partialMap.get(related.word);
@@ -6871,17 +6905,21 @@ Trả về JSON theo đúng cấu trúc:
                     sharedCharacters: [...item.sharedCharacters],
                     terms: [...item.terms]
                 }));
-                return { word, matches, matchedForms, partialMatches, levelNumber: Number(String(word.level).replace(/\D/g, '')) };
+                return { word, matches, matchedForms, pinyinMatches, partialWordMatches, partialMatches, levelNumber: Number(String(word.level).replace(/\D/g, '')) };
             });
             hskOverlapMatches = hskOverlapEntries.filter(entry => entry.matches.length);
 
             const allHskWords = getHskWords();
             const uniqueMatchedForms = new Set(hskOverlapMatches.flatMap(entry => entry.matchedForms));
-            const characterOnlyCount = hskOverlapEntries.filter(entry => !entry.matches.length && entry.partialMatches.length).length;
-            const noCharacterMatchCount = hskOverlapEntries.filter(entry => !entry.matches.length && !entry.partialMatches.length).length;
+            const pinyinOnlyCount = hskOverlapEntries.filter(entry => !entry.matches.length && entry.pinyinMatches.length).length;
+            const partialWordCount = hskOverlapEntries.filter(entry => !entry.matches.length && !entry.pinyinMatches.length && entry.partialWordMatches.length).length;
+            const characterOnlyCount = hskOverlapEntries.filter(entry => !entry.matches.length && !entry.pinyinMatches.length && !entry.partialWordMatches.length && entry.partialMatches.length).length;
+            const noCharacterMatchCount = hskOverlapEntries.filter(entry => !entry.matches.length && !entry.pinyinMatches.length && !entry.partialWordMatches.length && !entry.partialMatches.length).length;
             const metrics = [
                 { value: allHskWords.length, label: 'Tổng mục từ HSK 1–3' },
-                { value: hskOverlapMatches.length, label: 'Trùng nguyên từ' },
+                { value: hskOverlapMatches.length, label: 'Trùng nguyên từ Hán tự' },
+                { value: pinyinOnlyCount, label: 'Trùng pinyin sau khi bỏ dấu cách' },
+                { value: partialWordCount, label: 'Trùng một phần từ' },
                 { value: characterOnlyCount, label: 'Chỉ chung ký tự Hán' },
                 { value: noCharacterMatchCount, label: 'Không chung từ hoặc ký tự' },
                 { value: uniqueMatchedForms.size, label: 'Từ trùng nguyên từ duy nhất' }
@@ -6893,21 +6931,25 @@ Trả về JSON theo đúng cấu trúc:
             const byLevel = [1, 2, 3].map(levelNumber => {
                 const words = allHskWords.filter(word => word.level === 'HSK ' + levelNumber);
                 const matches = hskOverlapMatches.filter(entry => entry.levelNumber === levelNumber);
-                const charMatches = hskOverlapEntries.filter(entry => entry.levelNumber === levelNumber && !entry.matches.length && entry.partialMatches.length);
-                const noMatches = hskOverlapEntries.filter(entry => entry.levelNumber === levelNumber && !entry.matches.length && !entry.partialMatches.length);
+                const pinyinMatches = hskOverlapEntries.filter(entry => entry.levelNumber === levelNumber && !entry.matches.length && entry.pinyinMatches.length);
+                const wordPartMatches = hskOverlapEntries.filter(entry => entry.levelNumber === levelNumber && !entry.matches.length && !entry.pinyinMatches.length && entry.partialWordMatches.length);
+                const charMatches = hskOverlapEntries.filter(entry => entry.levelNumber === levelNumber && !entry.matches.length && !entry.pinyinMatches.length && !entry.partialWordMatches.length && entry.partialMatches.length);
+                const noMatches = hskOverlapEntries.filter(entry => entry.levelNumber === levelNumber && !entry.matches.length && !entry.pinyinMatches.length && !entry.partialWordMatches.length && !entry.partialMatches.length);
                 return {
                     levelNumber,
                     total: words.length,
                     entries: matches.length,
                     terms: new Set(matches.flatMap(entry => entry.matchedForms)).size,
+                    pinyinEntries: pinyinMatches.length,
+                    wordPartEntries: wordPartMatches.length,
                     charEntries: charMatches.length,
                     noEntries: noMatches.length
                 };
             });
             document.getElementById('hskOverlapLevelSummary').innerHTML =
                 '<div class="hsk-table-wrap"><table class="hsk-table">' +
-                '<thead><tr><th>Cấp</th><th>Tổng mục</th><th>Trùng nguyên từ</th><th>Chỉ chung ký tự</th><th>Không chung</th><th>Từ trùng duy nhất</th></tr></thead><tbody>' +
-                byLevel.map(row => '<tr><td>HSK ' + row.levelNumber + '</td><td>' + row.total.toLocaleString('vi-VN') + '</td><td>' + row.entries.toLocaleString('vi-VN') + '</td><td>' + row.charEntries.toLocaleString('vi-VN') + '</td><td>' + row.noEntries.toLocaleString('vi-VN') + '</td><td>' + row.terms.toLocaleString('vi-VN') + '</td></tr>').join('') +
+                '<thead><tr><th>Cấp</th><th>Tổng mục</th><th>Trùng Hán tự</th><th>Trùng pinyin</th><th>Trùng một phần</th><th>Chỉ chung ký tự</th><th>Không chung</th><th>Từ trùng duy nhất</th></tr></thead><tbody>' +
+                byLevel.map(row => '<tr><td>HSK ' + row.levelNumber + '</td><td>' + row.total.toLocaleString('vi-VN') + '</td><td>' + row.entries.toLocaleString('vi-VN') + '</td><td>' + row.pinyinEntries.toLocaleString('vi-VN') + '</td><td>' + row.wordPartEntries.toLocaleString('vi-VN') + '</td><td>' + row.charEntries.toLocaleString('vi-VN') + '</td><td>' + row.noEntries.toLocaleString('vi-VN') + '</td><td>' + row.terms.toLocaleString('vi-VN') + '</td></tr>').join('') +
                 '</tbody></table></div>';
 
             const lesson22 = dictionaryWords.filter(word => word.lesson === 'bai-22');
@@ -6945,14 +6987,19 @@ Trả về JSON theo đúng cấu trúc:
             const pinyinQuery = normalizePinyinSearch(rawQuery);
             hskOverlapFiltered = hskOverlapEntries.filter(entry => {
                 if (level !== 'all' && entry.levelNumber !== Number(level)) return false;
-                const isFullMatch = entry.matches.length > 0;
-                const isCharacterOnly = !isFullMatch && entry.partialMatches.length > 0;
-                if (matchMode === 'full' && !isFullMatch) return false;
-                if (matchMode === 'not-full' && isFullMatch) return false;
-                if (matchMode === 'chars' && !isCharacterOnly) return false;
-                if (matchMode === 'none' && (isFullMatch || isCharacterOnly)) return false;
-                const relatedWords = entry.matches.map(word => word.hanzi).concat(entry.partialMatches.flatMap(item => item.terms));
+                const matchType = entry.matches.length ? 'full'
+                    : entry.pinyinMatches.length ? 'pinyin'
+                        : entry.partialWordMatches.length ? 'partial'
+                            : entry.partialMatches.length ? 'chars' : 'none';
+                if (matchMode !== 'all' && matchMode !== 'not-full' && matchMode !== matchType) return false;
+                if (matchMode === 'not-full' && matchType === 'full') return false;
+                const relatedWords = entry.matches.map(word => word.hanzi)
+                    .concat(entry.pinyinMatches.map(word => word.hanzi))
+                    .concat(entry.partialWordMatches.flatMap(item => item.overlaps))
+                    .concat(entry.partialMatches.flatMap(item => item.terms));
                 const lessonNames = entry.matches.map(word => lessonMapLabel(word.lesson))
+                    .concat(entry.pinyinMatches.map(word => lessonMapLabel(word.lesson)))
+                    .concat(entry.partialWordMatches.map(item => lessonMapLabel(item.word.lesson)))
                     .concat(entry.partialMatches.map(item => lessonMapLabel(item.word.lesson))).join(' ');
                 const haystack = removeAccents([entry.word.level, entry.word.hanzi, entry.word.meaning, relatedWords.join(' '), lessonNames].join(' ').toLowerCase());
                 const pinyinHaystack = normalizePinyinSearch(entry.word.pinyin);
@@ -6973,6 +7020,15 @@ Trả về JSON theo đúng cấu trúc:
                 if (entry.matches.length) {
                     matchType = 'Trùng nguyên từ';
                     relatedHtml = [...new Set(entry.matches.map(word => word.hanzi + ' (' + lessonMapLabel(word.lesson) + ')'))].map(escapeHtml).join('<br>');
+                } else if (entry.pinyinMatches.length) {
+                    matchType = 'Trùng pinyin (dấu cách đã bỏ, thanh điệu giữ nguyên)';
+                    relatedHtml = [...new Set(entry.pinyinMatches.map(word => word.hanzi + ' — ' + word.pinyin + ' (' + lessonMapLabel(word.lesson) + ')'))].map(escapeHtml).join('<br>');
+                } else if (entry.partialWordMatches.length) {
+                    matchType = 'Trùng một phần từ';
+                    relatedHtml = entry.partialWordMatches.slice(0, 5).map(item =>
+                        escapeHtml(item.overlaps.join(', ') + ' (' + lessonMapLabel(item.word.lesson) + ')')
+                    ).join('<br>');
+                    if (entry.partialWordMatches.length > 5) relatedHtml += '<br><span class="hsk-example-meaning">+' + (entry.partialWordMatches.length - 5) + ' từ liên quan</span>';
                 } else if (entry.partialMatches.length) {
                     matchType = 'Chỉ chung ký tự: ' + [...new Set(entry.partialMatches.flatMap(item => item.sharedCharacters))].join(' ');
                     const related = entry.partialMatches.slice(0, 5).map(item =>
