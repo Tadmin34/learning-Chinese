@@ -710,6 +710,24 @@
         .hsk-example-pinyin, .hsk-example-meaning { display: block; color: #64748b; font-size: 12px; margin-top: 3px; }
         .hsk-pagination { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 14px; }
         .hsk-empty { padding: 24px; text-align: center; color: #64748b; }
+        .hsk-character-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 10px; }
+        .hsk-character-group { align-self: start; overflow: hidden; border: 1px solid #ddd6fe; border-radius: 12px; background: #fff; box-shadow: 0 2px 7px rgba(76, 29, 149, .05); }
+        .hsk-character-group > summary { display: flex; align-items: center; gap: 10px; padding: 11px 13px; cursor: pointer; list-style: none; background: #faf8ff; }
+        .hsk-character-group > summary::-webkit-details-marker { display: none; }
+        .hsk-character-group > summary::after { content: '＋'; margin-left: auto; color: #7c3aed; font-weight: 800; }
+        .hsk-character-group[open] > summary::after { content: '−'; }
+        .hsk-character-badge { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 11px; background: #ede9fe; color: #4c1d95; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 25px; font-weight: 800; }
+        .hsk-character-group-title { color: #334155; font-size: 13px; line-height: 1.4; }
+        .hsk-character-group-title strong { display: block; color: #5b21b6; font-size: 14px; }
+        .hsk-character-word-list { display: grid; gap: 6px; padding: 10px; }
+        .hsk-character-word { display: grid; grid-template-columns: auto minmax(82px, .75fr) minmax(100px, 1.5fr) auto; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid #ede9fe; border-radius: 8px; background: #fff; }
+        .hsk-character-word-hanzi { color: #1e3a8a; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 19px; font-weight: 800; white-space: nowrap; }
+        .hsk-shared-character-mark { padding: 0 1px; border-radius: 4px; background: #fde68a; color: #92400e; }
+        .hsk-character-word-pinyin { color: #7c3aed; font-size: 12px; font-weight: 700; }
+        .hsk-character-word-meaning { color: #475569; font-size: 12px; line-height: 1.4; }
+        .hsk-character-word-level { padding: 2px 6px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 10px; font-weight: 800; white-space: nowrap; }
+        .hsk-character-more > summary { padding: 4px 2px; color: #6d28d9; cursor: pointer; font-size: 12px; font-weight: 700; text-align: center; }
+        @media (max-width: 540px) { .hsk-character-word { grid-template-columns: auto 1fr auto; } .hsk-character-word-meaning { grid-column: 2 / 4; } }
         .hsk-audit-note { margin: 18px 0 10px; padding: 12px 14px; border: 1px solid #fcd34d; border-radius: 9px; background: #fffbeb; color: #78350f; line-height: 1.55; }
         .hsk-overlap-panel { margin: 10px 0 22px; padding: 12px; border: 1px solid #c4b5fd; border-radius: 10px; background: #fff; }
         .hsk-overlap-panel > summary { cursor: pointer; color: #5b21b6; font-size: 16px; font-weight: 800; }
@@ -3241,19 +3259,21 @@
                     <option value="browse">📖 Xem bảng từ</option>
                     <option value="zh-vi">🀄 Thấy tiếng Trung, điền nghĩa Việt</option>
                     <option value="vi-zh">🇻🇳 Thấy nghĩa Việt, điền tiếng Trung</option>
+                    <option value="shared-char">🧩 Nhóm từ chung chữ Hán</option>
                 </select>
                 <input id="hskSearchInput" class="search-input" type="search" placeholder="Tìm chữ Hán, pinyin, nghĩa, ví dụ..." oninput="filterHskWords()">
                 <button type="button" class="btn-icon" id="hskRestartBtn" onclick="restartHskPractice()" style="display:none;">↻ Làm lại</button>
                 <span id="hskCountInfo" class="stat-pill" aria-live="polite"></span>
             </div>
-            <div class="hsk-table-wrap">
+            <div id="hskTableWrap" class="hsk-table-wrap">
                 <table class="hsk-table">
                     <thead id="hskTableHead"></thead>
                     <tbody id="hskWordsBody"></tbody>
                 </table>
             </div>
+            <div id="hskCharacterGroups" class="hsk-character-groups" style="display:none;"></div>
             <div id="hskEmptyState" class="hsk-empty hidden-section"></div>
-            <div class="hsk-pagination no-print">
+            <div id="hskPagination" class="hsk-pagination no-print">
                 <button class="btn-icon" id="hskPrevPage" onclick="changeHskPage(-1)">← Trước</button>
                 <span id="hskPageInfo"></span>
                 <button class="btn-icon" id="hskNextPage" onclick="changeHskPage(1)">Sau →</button>
@@ -6679,12 +6699,26 @@ Trả về JSON theo đúng cấu trúc:
                 return !query || haystack.includes(query) || pinyinMatch;
             });
 
+            const groupMode = mode === 'shared-char';
+            document.getElementById('hskTableWrap').style.display = groupMode ? 'none' : '';
+            document.getElementById('hskCharacterGroups').style.display = groupMode ? '' : 'none';
+            document.getElementById('hskPagination').style.display = groupMode || hskFilteredWords.length ? '' : 'none';
+            if (groupMode) {
+                document.getElementById('hskRestartBtn').style.display = 'none';
+                document.getElementById('hskPrevPage').textContent = '← Nhóm trước';
+                document.getElementById('hskNextPage').textContent = 'Nhóm sau →';
+                renderHskCharacterGroups(hskFilteredWords);
+                return;
+            }
+            document.getElementById('hskPrevPage').textContent = '← Trước';
+            document.getElementById('hskNextPage').textContent = 'Sau →';
+
             const totalPages = Math.max(1, Math.ceil(hskFilteredWords.length / HSK_PAGE_SIZE));
             hskCurrentPage = Math.min(Math.max(1, hskCurrentPage), totalPages);
             const start = (hskCurrentPage - 1) * HSK_PAGE_SIZE;
             const pageWords = hskFilteredWords.slice(start, start + HSK_PAGE_SIZE);
             const head = document.getElementById('hskTableHead');
-            const practiceMode = mode !== 'browse';
+            const practiceMode = mode === 'zh-vi' || mode === 'vi-zh';
             const restartBtn = document.getElementById('hskRestartBtn');
             restartBtn.style.display = practiceMode ? '' : 'none';
 
@@ -6719,6 +6753,68 @@ Trả về JSON theo đúng cấu trúc:
             document.getElementById('hskPageInfo').textContent = `Trang ${hskCurrentPage} / ${totalPages}`;
             document.getElementById('hskPrevPage').disabled = hskCurrentPage <= 1;
             document.getElementById('hskNextPage').disabled = hskCurrentPage >= totalPages;
+        }
+
+        function renderHskCharacterGroups(words) {
+            const groupMap = new Map();
+            words.forEach(word => {
+                getHskHanziCharacters(word.hanzi).forEach(character => {
+                    let members = groupMap.get(character);
+                    if (!members) {
+                        members = new Map();
+                        groupMap.set(character, members);
+                    }
+                    members.set(word.id, word);
+                });
+            });
+            const groups = [...groupMap.entries()]
+                .filter(([, members]) => members.size > 1)
+                .map(([character, members]) => ({ character, words: [...members.values()] }))
+                .sort((a, b) => b.words.length - a.words.length || a.character.localeCompare(b.character, 'zh-Hans-CN'));
+            const pageSize = 20;
+            const pageCount = Math.max(1, Math.ceil(groups.length / pageSize));
+            hskCurrentPage = Math.min(Math.max(1, hskCurrentPage), pageCount);
+            const start = (hskCurrentPage - 1) * pageSize;
+            const pageGroups = groups.slice(start, start + pageSize);
+            const groupContainer = document.getElementById('hskCharacterGroups');
+            groupContainer.innerHTML = pageGroups.map(group => {
+                const entries = group.words.sort((a, b) => String(a.hanzi).localeCompare(String(b.hanzi), 'zh-Hans-CN'));
+                const visibleEntries = entries.slice(0, 18);
+                const remainingEntries = entries.slice(18);
+                const renderEntry = word => '<div class="hsk-character-word">' +
+                    '<span class="hsk-character-word-hanzi">' + renderHskSharedCharacter(word.hanzi, group.character) + '</span>' +
+                    '<span class="hsk-character-word-pinyin">' + escapeHtml(word.pinyin) + '</span>' +
+                    '<span class="hsk-character-word-meaning">' + escapeHtml(word.meaning) + '</span>' +
+                    '<span class="hsk-character-word-level">' + escapeHtml(word.level) + '</span></div>';
+                const levels = [...new Set(entries.map(word => word.level))].join(' · ');
+                return '<details class="hsk-character-group"><summary><span class="hsk-character-badge">' + escapeHtml(group.character) +
+                    '</span><span class="hsk-character-group-title"><strong>Nhóm chữ “' + escapeHtml(group.character) + '”</strong>' +
+                    entries.length + ' từ · ' + escapeHtml(levels) + '</span></summary><div class="hsk-character-word-list">' +
+                    visibleEntries.map(renderEntry).join('') +
+                    (remainingEntries.length ? '<details class="hsk-character-more"><summary>Xem thêm ' + remainingEntries.length + ' từ</summary>' +
+                        '<div class="hsk-character-word-list">' + remainingEntries.map(renderEntry).join('') + '</div></details>' : '') +
+                    '</div></details>';
+            }).join('');
+
+            const empty = document.getElementById('hskEmptyState');
+            empty.textContent = words.length
+                ? 'Các từ đang lọc chưa tạo thành nhóm có chữ Hán chung. Hãy thử xóa bớt từ khóa hoặc chọn cấp HSK khác.'
+                : 'Không tìm thấy từ phù hợp.';
+            empty.classList.toggle('hidden-section', pageGroups.length > 0);
+            document.getElementById('hskCountInfo').textContent = groups.length
+                ? groups.length.toLocaleString('vi-VN') + ' nhóm chữ chung · ' + words.length.toLocaleString('vi-VN') + ' từ phù hợp (một từ có thể nằm ở nhiều nhóm)'
+                : 'Chưa có nhóm chữ chung phù hợp';
+            document.getElementById('hskPageInfo').textContent = groups.length
+                ? 'Nhóm ' + hskCurrentPage + ' / ' + pageCount
+                : 'Không có nhóm';
+            document.getElementById('hskPrevPage').disabled = hskCurrentPage <= 1 || !groups.length;
+            document.getElementById('hskNextPage').disabled = hskCurrentPage >= pageCount || !groups.length;
+        }
+
+        function renderHskSharedCharacter(value, sharedCharacter) {
+            return Array.from(String(value || '')).map(character => character === sharedCharacter
+                ? '<mark class="hsk-shared-character-mark">' + escapeHtml(character) + '</mark>'
+                : escapeHtml(character)).join('');
         }
 
         function renderHskPracticeRow(word, rowIndex, filteredIndex, mode) {
