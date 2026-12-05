@@ -7732,7 +7732,7 @@ async function saveCustomWordsToFirebase(words) {
     const updates = {};
     for (const word of customWords) {
         const key = String(word.id);
-        if (/[.#$\\[\\]\\/\\u0000-\\u001f]/.test(key)) {
+        if ([...key].some(ch => '.#$[]/'.includes(ch) || ch.charCodeAt(0) < 32)) {
             updateCustomWordsFirebaseStatus('Không thể đồng bộ: mã từ có ký tự Firebase không hỗ trợ.', false);
             return false;
         }
