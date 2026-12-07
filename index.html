@@ -10043,13 +10043,14 @@ try { textbookWritingRecords = JSON.parse(localStorage.getItem(TEXTBOOK_WRITING_
 Object.entries(textbookWritingRecords).forEach(([oldId, oldRecord]) => {
     const lessonNumber = Number(oldRecord.lessonNumber) || Number(String(oldRecord.lessonId || '').replace('bai-', '')) || 1;
     const textNumber = Number(oldRecord.textNumber) || 1;
-    const id = `bai_${lessonNumber}_khoa_${textNumber}`;
-    textbookWritingRecords[id] = {
-        id, lessonNumber, textNumber,
+    const draftKey = `draft_bai_${lessonNumber}_khoa_${textNumber}`;
+    textbookWritingRecords[draftKey] = {
+        draftKey, lessonNumber, textNumber,
         content: String(oldRecord.content ?? oldRecord.practiceText ?? ''),
+        firebaseId: oldRecord.firebaseId || (oldRecord.synced === true && /^bai_\d+_khoa_\d+$/.test(oldId) ? oldId : ''),
         synced: oldRecord.synced !== false
     };
-    if (oldId !== id) delete textbookWritingRecords[oldId];
+    if (oldId !== draftKey) delete textbookWritingRecords[oldId];
 });
 let textbookRecordsLoaded = false;
 let textbookRecordsLoading = false;
@@ -10058,9 +10059,8 @@ let textbookSelectedNumber = 1;
 let textbookContent = '';
 let textbookWritingStatus = 'Chọn bài học và bài khóa, rồi viết hoặc dán đoạn của bạn.';
 
-function getTextbookRecordId(lessonId, number) {
-    const lessonNumber = Number(String(lessonId || '').replace('bai-', '')) || 1;
-    return `bai_${lessonNumber}_khoa_${Number(number) || 1}`;
+function getTextbookDraftKey(lessonNumber, number) {
+    return `draft_bai_${Math.max(1, Math.floor(Number(lessonNumber) || 1))}_khoa_${Math.max(1, Math.floor(Number(number) || 1))}`;
 }
 
 function persistTextbookWritingRecords() {
@@ -10080,17 +10080,20 @@ async function loadTextbookWritingRecords(force = false) {
         if (!fbFirestore) throw new Error('Firestore chưa kết nối');
         const snapshot = await fbFirestore.collection('textbookWritings').get();
         snapshot.forEach(doc => {
-            const localRecord = textbookWritingRecords[doc.id];
-            if (localRecord?.synced !== false) {
-                const data = doc.data() || {};
-                const lessonNumber = Number(data.lessonNumber) || Number(String(data.lessonId || '').replace('bai-', '')) || 1;
-                const textNumber = Number(data.textNumber) || 1;
-                const id = getTextbookRecordId(`bai-${lessonNumber}`, textNumber);
-                textbookWritingRecords[id] = {
-                    id,
+            const data = doc.data() || {};
+            const lessonNumber = Number(data.lessonNumber) || Number(String(data.lessonId || '').replace('bai-', '')) || 1;
+            const textNumber = Number(data.textNumber) || 1;
+            const draftKey = getTextbookDraftKey(lessonNumber, textNumber);
+            const localRecord = textbookWritingRecords[draftKey];
+            if (localRecord?.synced === false) {
+                localRecord.firebaseId = localRecord.firebaseId || doc.id;
+            } else {
+                textbookWritingRecords[draftKey] = {
+                    draftKey,
                     lessonNumber,
                     textNumber,
                     content: String(data.content ?? data.practiceText ?? ''),
+                    firebaseId: doc.id,
                     synced: true
                 };
             }
@@ -10111,10 +10114,10 @@ function updateTextbookDraft(value) {
     textbookContent = value;
 }
 
-function editTextbookWriting(recordId) {
-    const record = textbookWritingRecords[recordId];
+function editTextbookWriting(draftKey) {
+    const record = textbookWritingRecords[draftKey];
     if (!record) return;
-    textbookSelectedLesson = `bai-${Number(record.lessonNumber) || Number(String(record.lessonId || '').replace('bai-', '')) || 1}`;
+    textbookSelectedLesson = `bai-${Number(record.lessonNumber) || 1}`;
     textbookSelectedNumber = Number(record.textNumber) || 1;
     textbookContent = String(record.content ?? record.practiceText ?? '');
     textbookWritingStatus = 'Đã mở bài đã lưu. Bạn có thể sửa rồi lưu lại.';
@@ -10122,59 +10125,57 @@ function editTextbookWriting(recordId) {
 }
 
 async function saveTextbookWriting() {
-    const lessonId = document.getElementById('textbookLessonSelect')?.value || textbookSelectedLesson;
+    const lessonNumber = Math.max(1, Math.floor(Number(document.getElementById('textbookLessonNumber')?.value || String(textbookSelectedLesson).replace('bai-', '')) || 1));
     const number = Number(document.getElementById('textbookNumberSelect')?.value || textbookSelectedNumber);
     const content = document.getElementById('textbookContentInput')?.value.trim() || '';
-    if (!lessonId) return alert('Bạn hãy chọn bài học trước nhé.');
     if (!content) return alert('Bạn hãy nhập nội dung bài khóa trước khi lưu nhé.');
 
-    textbookSelectedLesson = lessonId;
+    textbookSelectedLesson = `bai-${lessonNumber}`;
     textbookSelectedNumber = number;
-    const id = getTextbookRecordId(lessonId, number);
+    const draftKey = getTextbookDraftKey(lessonNumber, number);
+    const previous = textbookWritingRecords[draftKey] || {};
     const record = {
-        id,
-        lessonNumber: Number(String(lessonId).replace('bai-', '')),
+        draftKey,
         textNumber: number,
+        lessonNumber,
         content,
+        firebaseId: previous.firebaseId || '',
         synced: false
     };
-    textbookWritingRecords[id] = record;
+    textbookWritingRecords[draftKey] = record;
     textbookContent = content;
     persistTextbookWritingRecords();
-    textbookWritingStatus = `Đã lưu nháp trên thiết bị: Bài ${record.lessonNumber} · Bài khóa ${number}. Chỉ bấm Gửi thì nội dung mới lên Firebase.`;
+    textbookWritingStatus = `Đã lưu nháp trên thiết bị: Bài ${lessonNumber} · Bài khóa ${number}. Chỉ bấm Gửi thì nội dung mới lên Firebase.`;
     renderQuizCard();
 }
 
 async function sendTextbookWritingToFirebase() {
-    const lessonId = document.getElementById('textbookLessonSelect')?.value || textbookSelectedLesson;
+    const lessonNumber = Math.max(1, Math.floor(Number(document.getElementById('textbookLessonNumber')?.value || String(textbookSelectedLesson).replace('bai-', '')) || 1));
     const number = Number(document.getElementById('textbookNumberSelect')?.value || textbookSelectedNumber);
     const content = document.getElementById('textbookContentInput')?.value.trim() || '';
-    if (!lessonId || !content) return alert('Chọn bài học và nhập nội dung trước khi gửi nhé.');
+    if (!content) return alert('Nhập nội dung trước khi gửi nhé.');
     if (!fbFirestore) {
         textbookWritingStatus = 'Firebase chưa kết nối. Bài vẫn có thể được lưu nháp trên thiết bị.';
         renderQuizCard();
         return;
     }
 
-    const id = getTextbookRecordId(lessonId, number);
-    const lessonNumber = Number(String(lessonId).replace('bai-', ''));
-    const record = {
-        id,
-        lessonNumber,
-        textNumber: number,
-        content
-    };
-    textbookWritingRecords[id] = { ...record, synced: false };
-    textbookSelectedLesson = lessonId;
+    const draftKey = getTextbookDraftKey(lessonNumber, number);
+    const previous = textbookWritingRecords[draftKey] || {};
+    const record = { lessonNumber, textNumber: number, content };
+    textbookWritingRecords[draftKey] = { ...record, draftKey, firebaseId: previous.firebaseId || '', synced: false };
+    textbookSelectedLesson = `bai-${lessonNumber}`;
     textbookSelectedNumber = number;
     textbookContent = content;
     persistTextbookWritingRecords();
     textbookWritingStatus = 'Đang gửi bài khóa lên Firebase…';
     renderQuizCard();
     try {
-        await fbFirestore.collection('textbookWritings').doc(id).set(record);
-        textbookWritingRecords[id] = { ...record, synced: true };
-        textbookSelectedLesson = lessonId;
+        const collection = fbFirestore.collection('textbookWritings');
+        const docRef = previous.firebaseId ? collection.doc(previous.firebaseId) : collection.doc();
+        await docRef.set(record);
+        textbookWritingRecords[draftKey] = { ...record, draftKey, firebaseId: docRef.id, synced: true };
+        textbookSelectedLesson = `bai-${lessonNumber}`;
         textbookSelectedNumber = number;
         textbookContent = content;
         persistTextbookWritingRecords();
@@ -10186,11 +10187,9 @@ async function sendTextbookWritingToFirebase() {
 }
 
 function renderTextbookWritingStage(box) {
-    const lessonByNumber = new Map(db.lessons.filter(item => item.id !== 'bai-extra').map(item => [Number(String(item.id).replace('bai-', '')), item]));
-    const lessonNumbers = Array.from({ length: 23 }, (_, index) => index + 1);
-    const lessons = lessonNumbers.map(number => lessonByNumber.get(number) || { id: `bai-${number}`, short: `Bài ${number}`, title: `Bài ${number}` });
     if (!textbookSelectedLesson) textbookSelectedLesson = 'bai-1';
-    const selectedId = getTextbookRecordId(textbookSelectedLesson, textbookSelectedNumber);
+    const selectedLessonNumber = Math.max(1, Math.floor(Number(String(textbookSelectedLesson).replace('bai-', '')) || 1));
+    const selectedDraftKey = getTextbookDraftKey(selectedLessonNumber, textbookSelectedNumber);
     const records = Object.values(textbookWritingRecords).sort((a, b) =>
         ((Number(a.lessonNumber) || 0) - (Number(b.lessonNumber) || 0)) ||
         ((Number(a.textNumber) || 0) - (Number(b.textNumber) || 0))
@@ -10201,21 +10200,19 @@ function renderTextbookWritingStage(box) {
             <div class="reading-controls">
                 <div>
                     <strong style="font-size:15px;color:#5b21b6;">📚 CHÉP VÀ ÔN BÀI KHÓA</strong>
-                    <p style="font-size:12px;color:var(--text-muted);margin-top:3px;">Bản ghi gồm mã bài, số bài học, số bài khóa và nội dung. Lưu nháp ở máy trước; chỉ bấm Gửi thì mới ghi lên Firebase.</p>
+                    <p style="font-size:12px;color:var(--text-muted);margin-top:3px;">Chọn số bài học (có thể thêm bài mới bất kỳ), chọn Bài khóa 1–3, rồi nhập nội dung. Firebase tự tạo mã tài liệu khi gửi.</p>
                 </div>
                 <button type="button" class="btn-icon btn-json" onclick="loadTextbookWritingRecords(true)" ${textbookRecordsLoading ? 'disabled' : ''}>🔄 Đọc lại Firebase</button>
             </div>
 
             <div class="form-row" style="margin:10px 0;">
                 <div class="form-group">
-                    <label for="textbookLessonSelect">Bài học</label>
-                    <select id="textbookLessonSelect" class="form-control" onchange="textbookSelectedLesson=this.value;const r=textbookWritingRecords[getTextbookRecordId(textbookSelectedLesson,textbookSelectedNumber)];textbookContent=r?.content||r?.practiceText||'';renderQuizCard();">
-                        ${lessons.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === textbookSelectedLesson ? 'selected' : ''}>${escapeHtml(item.short)} · ${escapeHtml(item.title.replace(/^BÀI \d+:?\s*/i, ''))}</option>`).join('')}
-                    </select>
+                    <label for="textbookLessonNumber">Số bài học</label>
+                    <input id="textbookLessonNumber" class="form-control" type="number" min="1" step="1" value="${selectedLessonNumber}" onchange="const n=Math.max(1,Math.floor(Number(this.value)||1));this.value=n;textbookSelectedLesson='bai-'+n;const r=textbookWritingRecords[getTextbookDraftKey(n,textbookSelectedNumber)];textbookContent=r?.content||'';renderQuizCard();">
                 </div>
                 <div class="form-group">
                     <label for="textbookNumberSelect">Số bài khóa</label>
-                    <select id="textbookNumberSelect" class="form-control" onchange="textbookSelectedNumber=Number(this.value);const r=textbookWritingRecords[getTextbookRecordId(textbookSelectedLesson,textbookSelectedNumber)];textbookContent=r?.content||r?.practiceText||'';renderQuizCard();">
+                    <select id="textbookNumberSelect" class="form-control" onchange="textbookSelectedNumber=Number(this.value);const r=textbookWritingRecords[getTextbookDraftKey(Number(textbookSelectedLesson.replace('bai-','')),textbookSelectedNumber)];textbookContent=r?.content||'';renderQuizCard();">
                         ${[1,2,3].map(number => `<option value="${number}" ${number === textbookSelectedNumber ? 'selected' : ''}>Bài khóa ${number}</option>`).join('')}
                     </select>
                 </div>
@@ -10234,8 +10231,8 @@ function renderTextbookWritingStage(box) {
             <div style="margin-top:16px;border-top:1px solid #e2e8f0;padding-top:12px;">
                 <strong style="font-size:13.5px;color:#334155;">🗂️ Bài đã lưu (${records.length})</strong>
                 ${records.length ? `<div style="display:grid;gap:7px;margin-top:8px;">${records.map(record => `
-                    <button type="button" class="btn-icon" onclick="editTextbookWriting('${escapeHtml(record.id)}')" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:9px 11px;${record.id === selectedId ? 'background:#f5f3ff;border-color:#c4b5fd;' : ''}">
-                        <span><b>Bài ${Number(record.lessonNumber) || Number(String(record.lessonId || '').replace('bai-', '')) || 1} · Bài khóa ${Number(record.textNumber) || 1}</b><small style="display:block;color:#64748b;margin-top:2px;"><code>${escapeHtml(record.id)}</code> · ${escapeHtml(String(record.content ?? record.practiceText ?? '').slice(0,85))}${String(record.content ?? record.practiceText ?? '').length > 85 ? '…' : ''}</small></span>
+                    <button type="button" class="btn-icon" onclick="editTextbookWriting('${escapeHtml(record.draftKey)}')" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:9px 11px;${record.draftKey === selectedDraftKey ? 'background:#f5f3ff;border-color:#c4b5fd;' : ''}">
+                        <span><b>Bài ${Number(record.lessonNumber) || 1} · Bài khóa ${Number(record.textNumber) || 1}</b><small style="display:block;color:#64748b;margin-top:2px;">${escapeHtml(String(record.content || '').slice(0,85))}${String(record.content || '').length > 85 ? '…' : ''}</small></span>
                         <span style="white-space:nowrap;font-size:11px;">${record.synced ? '☁️ Đồng bộ' : '📱 Trên máy'}</span>
                     </button>`).join('')}</div>` : `<p style="font-size:12px;color:#64748b;margin-top:7px;">Chưa có bài khóa nào được lưu.</p>`}
             </div>
