@@ -3016,6 +3016,7 @@
                     <button type="button" class="psub-btn" id="psub-sentence" onclick="switchPracticeType('sentence')" style="border-color:#2563eb;color:#1e3a8a;">💬 Đặt Câu (Từ Đã Biết)</button>
                     <button type="button" class="psub-btn" id="psub-scramble" onclick="switchPracticeType('scramble')" style="border-color:#7c3aed;color:#5b21b6;">🧩 Sắp Xếp Câu</button>
                     <button type="button" class="psub-btn" id="psub-dictation" onclick="switchPracticeType('dictation')" style="border-color:#0891b2;color:#155e75;">🎧 Nghe Chép Chính Tả</button>
+                    <button type="button" class="psub-btn" id="psub-textbook" onclick="switchPracticeType('textbook')" style="border-color:#7c3aed;color:#5b21b6;">📚 Chép Bài Khóa</button>
                     <button type="button" class="psub-btn" style="border-color:#f59e0b;color:#b45309;background:#fffbeb;" onclick="openLinkedWordsPractice()">🕸️ Ôn Từ Liên Kết</button>
                 </div>
 
@@ -3503,7 +3504,7 @@
                 <div class="form-group" style="background:var(--secondary-light);border:1px solid #bfdbfe;padding:12px;border-radius:8px;">
                     <label style="color:var(--secondary);font-size:13.5px;">🔗 Cơ chế lấy dữ liệu từ file <code>tu_dien_tieng_trung.json</code></label>
                     <p style="font-size:12px;color:#1e3a8a;margin-bottom:8px;">
-                        Khi đặt file HTML và file <code>tu_dien_tieng_trung.json</code> cùng thư mục, trang web sẽ tự động nạp từ điển từ file JSON. Bạn cũng có thể bấm nút bên dưới để nạp hoặc lưu trực tiếp ra file <code>.json</code> bất kỳ lúc nào:
+                        Từ điển gốc được nạp từ file <code>tu_dien_tieng_trung.json</code>. Từ mới thêm trên trang sẽ được lưu trên thiết bị và đồng bộ lên Firebase; bạn vẫn có thể xuất file JSON để lưu thành một bản từ điển đầy đủ.
                     </p>
                     <div class="form-row">
                         <button class="btn-icon btn-add" onclick="exportJSON()" style="width:100%;padding:9px;">💾 Xuất / Tải file .JSON mới</button>
@@ -4808,10 +4809,12 @@ Trả về JSON đúng mẫu:
             const pos = document.getElementById('inpPos').value.trim() || 'Từ vựng';
             const lesson = document.getElementById('inpLesson').value;
             const cat = document.getElementById('inpCategory').value;
+
             if (!hanzi || !meaning) {
                 alert('Vui lòng nhập đầy đủ Chữ Hán và Nghĩa tiếng Việt!');
                 return;
             }
+
             let savedWord = null;
             if (editId) {
                 const idx = db.words.findIndex(w => w.id === editId);
@@ -4820,15 +4823,26 @@ Trả về JSON đúng mẫu:
                     savedWord = db.words[idx];
                 }
             } else {
-                savedWord = { id: 'w_custom_' + Date.now(), lesson, cat, pos, hanzi, pinyin: pinyin || '—', meaning, custom: true };
+                savedWord = {
+                    id: 'w_custom_' + Date.now(),
+                    lesson,
+                    cat,
+                    pos,
+                    hanzi,
+                    pinyin: pinyin || '—',
+                    meaning,
+                    custom: true
+                };
                 db.words.push(savedWord);
             }
+
             saveDbToLocal();
             renderAll();
             closeModal();
             if (savedWord && !(await saveCustomWordsToFirebase([savedWord]))) {
                 alert(`Từ đã lưu trên thiết bị này nhưng chưa lên Firestore. Lỗi: ${firebaseLastError || 'hãy kiểm tra Firestore Rules và kết nối'}.`);
             }
+
             const targetEl = document.getElementById(lesson);
             if (targetEl && currentMode !== 'dict') {
                 targetEl.classList.remove('collapsed');
@@ -4845,7 +4859,8 @@ Trả về JSON đúng mẫu:
                 alert('Vui lòng nhập danh sách từ cần thêm!');
                 return;
             }
-            const lines = raw.split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);
+
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             let added = 0;
             const addedWords = [];
             lines.forEach((line, idx) => {
@@ -4855,18 +4870,28 @@ Trả về JSON đúng mẫu:
                     const pinyin = parts.length >= 3 ? convertNumberedPinyin(parts[1].trim()) : '—';
                     const meaning = (parts.length >= 3 ? parts.slice(2).join(' - ') : parts[1]).trim();
                     if (hanzi && meaning) {
-                        const word = { id: 'w_bulk_' + Date.now() + '_' + idx, lesson, cat,
-                            pos: catObj ? catObj.pos : 'Từ vựng', hanzi, pinyin, meaning, custom: true };
+                        const word = {
+                            id: 'w_bulk_' + Date.now() + '_' + idx,
+                            lesson,
+                            cat,
+                            pos: catObj ? catObj.pos : 'Từ vựng',
+                            hanzi,
+                            pinyin,
+                            meaning,
+                            custom: true
+                        };
                         db.words.push(word);
                         addedWords.push(word);
                         added++;
                     }
                 }
             });
+
             if (added === 0) {
                 alert('Không nhận diện được dòng hợp lệ. Hãy nhập theo cú pháp: Chữ Hán | Pinyin | Nghĩa');
                 return;
             }
+
             document.getElementById('bulkText').value = '';
             saveDbToLocal();
             renderAll();
@@ -7743,10 +7768,13 @@ async function saveCustomWordsToFirebase(words) {
     }
     updateCustomWordsFirebaseStatus('Đang lưu từ mới lên Firebase…', true);
     try {
-        if (fbDatabase) await fbDatabase.ref('custom_words').update(updates);
-        else {
+        if (fbDatabase) {
+            await fbDatabase.ref('custom_words').update(updates);
+        } else {
             const response = await fetch(`${FB_DB_URL}/custom_words.json`, {
-                method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates)
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updates)
             });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
         }
@@ -7767,17 +7795,22 @@ async function syncCustomWordsToFirebase() {
         return;
     }
     const synced = await saveCustomWordsToFirebase(words);
-    alert(synced ? `Đã đồng bộ ${words.length} từ tự thêm lên Firebase.` :
-        'Firebase chưa nhận được dữ liệu. Từ vẫn còn trên thiết bị này; kiểm tra kết nối hoặc quyền ghi.');
+    alert(synced
+        ? `Đã đồng bộ ${words.length} từ tự thêm lên Firebase.`
+        : 'Firebase chưa nhận được dữ liệu. Từ vẫn còn trên thiết bị này; kiểm tra kết nối hoặc quyền ghi.');
 }
 
 function initFirebaseRealtimeSync() {
     try {
         if (typeof firebase !== 'undefined') {
-            if (!firebase.apps.length) fbApp = firebase.initializeApp(firebaseConfig);
-            else fbApp = firebase.app();
+            if (!firebase.apps.length) {
+                fbApp = firebase.initializeApp(firebaseConfig);
+            } else {
+                fbApp = firebase.app();
+            }
             fbDatabase = firebase.database();
 
+            // 1. Lắng nghe trực tiếp nhánh /mistakes trên Firebase Realtime Database
             fbDatabase.ref('mistakes').on('value', (snapshot) => {
                 const val = snapshot.val() || {};
                 const list = Object.values(val).filter(item => item && item.wordId);
@@ -7786,13 +7819,19 @@ function initFirebaseRealtimeSync() {
                 updateFirebaseStatusBadge(`Đã đồng bộ Firebase (${list.length} từ sai)`, true);
                 populateMistakeFilterDropdowns();
                 renderMistakeZoneTable();
-                if (document.getElementById('pracSource') && document.getElementById('pracSource').value === 'mistakes') buildPracticeDeck();
+                if (document.getElementById('pracSource') && document.getElementById('pracSource').value === 'mistakes') {
+                    buildPracticeDeck();
+                }
             }, (err) => {
                 console.warn('Firebase SDK listener fallback to REST:', err);
                 pullMistakesFromFirebase(false);
             });
 
-            fbDatabase.ref('custom_words').on('value', snapshot => mergeFirebaseCustomWords(snapshot.val() || {}));
+            // 2. Tự động đọc các từ vựng/bài học đã tải lên Firebase (nhánh /custom_words)
+            fbDatabase.ref('custom_words').on('value', (snapshot) => {
+                const val = snapshot.val() || {};
+                mergeFirebaseCustomWords(val);
+            });
             return;
         }
     } catch (e) {
@@ -9997,13 +10036,232 @@ function renderDictationPracticeStage(box, w, lesShort) {
     }, 40);
 }
 
+// --- SỔ CHÉP BÀI KHÓA: nháp cục bộ, chỉ gửi Firebase khi người dùng bấm Gửi ---
+const TEXTBOOK_WRITING_STORAGE_KEY = 'hanyu_textbook_writings_v1';
+let textbookWritingRecords = {};
+try { textbookWritingRecords = JSON.parse(localStorage.getItem(TEXTBOOK_WRITING_STORAGE_KEY) || '{}') || {}; } catch (_) { textbookWritingRecords = {}; }
+let textbookRecordsLoaded = false;
+let textbookRecordsLoading = false;
+let textbookSelectedLesson = '';
+let textbookSelectedNumber = 1;
+let textbookSourceText = '';
+let textbookPracticeText = '';
+let textbookWritingStatus = 'Chọn bài học và bài khóa, rồi viết hoặc dán đoạn của bạn.';
+
+function getTextbookRecordId(lessonId, number) {
+    return `${lessonId}_text_${number}`;
+}
+
+function persistTextbookWritingRecords() {
+    try {
+        localStorage.setItem(TEXTBOOK_WRITING_STORAGE_KEY, JSON.stringify(textbookWritingRecords));
+    } catch (error) {
+        console.warn('Không lưu được sổ bài khóa trên thiết bị:', error);
+    }
+}
+
+async function loadTextbookWritingRecords(force = false) {
+    if (textbookRecordsLoading || (textbookRecordsLoaded && !force)) return;
+    textbookRecordsLoading = true;
+    textbookWritingStatus = 'Đang tải sổ bài khóa…';
+    renderQuizCard();
+    try {
+        if (!fbFirestore) throw new Error('Firestore chưa kết nối');
+        const snapshot = await fbFirestore.collection('textbookWritings').get();
+        snapshot.forEach(doc => {
+            const localRecord = textbookWritingRecords[doc.id];
+            if (localRecord?.synced !== false) {
+                textbookWritingRecords[doc.id] = { id: doc.id, ...doc.data(), synced: true };
+            }
+        });
+        textbookRecordsLoaded = true;
+        textbookWritingStatus = `Đã đọc ${snapshot.size} bài đã gửi từ Firebase. Bản nháp trên máy vẫn được giữ riêng.`;
+        persistTextbookWritingRecords();
+    } catch (error) {
+        textbookWritingStatus = 'Chưa đọc được Firebase; đang hiển thị các bài đã lưu trên thiết bị.';
+        console.warn('Không tải được sổ bài khóa từ Firestore:', error);
+    } finally {
+        textbookRecordsLoading = false;
+        renderQuizCard();
+    }
+}
+
+function updateTextbookDraft(field, value) {
+    if (field === 'source') textbookSourceText = value;
+    else textbookPracticeText = value;
+}
+
+function editTextbookWriting(recordId) {
+    const record = textbookWritingRecords[recordId];
+    if (!record) return;
+    textbookSelectedLesson = record.lessonId;
+    textbookSelectedNumber = Number(record.textNumber) || 1;
+    textbookSourceText = record.sourceText || '';
+    textbookPracticeText = record.practiceText || '';
+    textbookWritingStatus = 'Đã mở bài đã lưu. Bạn có thể sửa rồi lưu lại.';
+    renderQuizCard();
+}
+
+async function saveTextbookWriting() {
+    const lessonId = document.getElementById('textbookLessonSelect')?.value || textbookSelectedLesson;
+    const number = Number(document.getElementById('textbookNumberSelect')?.value || textbookSelectedNumber);
+    const sourceText = document.getElementById('textbookSourceInput')?.value.trim() || '';
+    const practiceText = document.getElementById('textbookPracticeInput')?.value.trim() || '';
+    if (!lessonId) return alert('Bạn hãy chọn bài học trước nhé.');
+    if (!practiceText) return alert('Bạn hãy viết lại đoạn bài khóa trước khi lưu nhé.');
+
+    textbookSelectedLesson = lessonId;
+    textbookSelectedNumber = number;
+    textbookSourceText = sourceText;
+    textbookPracticeText = practiceText;
+    const id = getTextbookRecordId(lessonId, number);
+    const previous = textbookWritingRecords[id] || {};
+    const record = {
+        id, lessonId, lessonLabel: db.lessons.find(item => item.id === lessonId)?.short || lessonId,
+        textNumber: number, sourceText, practiceText,
+        createdAtLocal: previous.createdAtLocal || new Date().toISOString(),
+        updatedAtLocal: new Date().toISOString(),
+        updatedByLabel: getFirebaseAuthorLabel(), synced: false
+    };
+    textbookWritingRecords[id] = record;
+    persistTextbookWritingRecords();
+    textbookWritingStatus = `Đã lưu nháp ${record.lessonLabel} · Bài khóa ${number} trên thiết bị. Chỉ gửi lên Firebase khi bạn bấm nút Gửi.`;
+    renderQuizCard();
+}
+
+async function sendTextbookWritingToFirebase() {
+    const lessonId = document.getElementById('textbookLessonSelect')?.value || textbookSelectedLesson;
+    const number = Number(document.getElementById('textbookNumberSelect')?.value || textbookSelectedNumber);
+    const sourceText = document.getElementById('textbookSourceInput')?.value.trim() || '';
+    const practiceText = document.getElementById('textbookPracticeInput')?.value.trim() || '';
+    if (!lessonId || !practiceText) return alert('Chọn bài học và viết bài khóa trước khi gửi nhé.');
+    if (!fbFirestore) {
+        textbookWritingStatus = 'Firebase chưa kết nối. Bài vẫn có thể được lưu nháp trên thiết bị.';
+        renderQuizCard();
+        return;
+    }
+
+    const id = getTextbookRecordId(lessonId, number);
+    const previous = textbookWritingRecords[id] || {};
+    const record = {
+        id, lessonId,
+        lessonLabel: db.lessons.find(item => item.id === lessonId)?.short || `Bài ${lessonId.replace('bai-', '')}`,
+        textNumber: number, sourceText, practiceText,
+        createdAtLocal: previous.createdAtLocal || new Date().toISOString(),
+        updatedAtLocal: new Date().toISOString(),
+        updatedByLabel: getFirebaseAuthorLabel(), synced: true
+    };
+    textbookWritingStatus = 'Đang gửi bài khóa lên Firebase…';
+    renderQuizCard();
+    try {
+        await fbFirestore.collection('textbookWritings').doc(id).set({
+            ...record,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        textbookWritingRecords[id] = record;
+        textbookSelectedLesson = lessonId;
+        textbookSelectedNumber = number;
+        textbookSourceText = sourceText;
+        textbookPracticeText = practiceText;
+        persistTextbookWritingRecords();
+        textbookWritingStatus = `Đã gửi ${record.lessonLabel} · Bài khóa ${number} lên Firebase.`;
+    } catch (error) {
+        textbookWritingStatus = `Gửi Firebase thất bại: ${error.message}. Bản nháp vẫn còn trên thiết bị.`;
+    }
+    renderQuizCard();
+}
+
+function exportTextbookWritingPdf() {
+    const lessonId = document.getElementById('textbookLessonSelect')?.value || textbookSelectedLesson;
+    const number = Number(document.getElementById('textbookNumberSelect')?.value || textbookSelectedNumber);
+    const sourceText = document.getElementById('textbookSourceInput')?.value.trim() || '';
+    const practiceText = document.getElementById('textbookPracticeInput')?.value.trim() || '';
+    if (!practiceText) return alert('Bạn hãy viết bài khóa trước khi tạo PDF nhé.');
+
+    const lessonLabel = db.lessons.find(item => item.id === lessonId)?.short || `Bài ${lessonId.replace('bai-', '')}`;
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return alert('Trình duyệt đang chặn cửa sổ PDF. Hãy cho phép mở cửa sổ bật lên rồi thử lại.');
+    printWindow.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${escapeHtml(lessonLabel)} - Bài khóa ${number}</title>
+        <style>body{font-family:"Microsoft YaHei","Noto Sans CJK SC","Arial Unicode MS",sans-serif;max-width:800px;margin:36px auto;padding:0 24px;color:#172033;line-height:1.8}h1{font-size:22px;border-bottom:2px solid #7c3aed;padding-bottom:10px}.label{font-weight:bold;color:#5b21b6;margin-top:24px}.text{white-space:pre-wrap;font-size:17px;border:1px solid #ddd;border-radius:8px;padding:14px;min-height:80px}@media print{body{margin:15mm auto;padding:0}}</style></head><body>
+        <h1>${escapeHtml(lessonLabel)} · Bài khóa ${number}</h1>
+        ${sourceText ? `<div class="label">Đoạn gốc</div><div class="text">${escapeHtml(sourceText)}</div>` : ''}
+        <div class="label">Bài viết lại</div><div class="text">${escapeHtml(practiceText)}</div>
+        </body></html>`);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => printWindow.print(), 300);
+}
+
+function renderTextbookWritingStage(box) {
+    const lessonByNumber = new Map(db.lessons.filter(item => item.id !== 'bai-extra').map(item => [Number(String(item.id).replace('bai-', '')), item]));
+    const lessonNumbers = Array.from({ length: 23 }, (_, index) => index + 1);
+    const lessons = lessonNumbers.map(number => lessonByNumber.get(number) || { id: `bai-${number}`, short: `Bài ${number}`, title: `Bài ${number}` });
+    if (!textbookSelectedLesson) textbookSelectedLesson = 'bai-1';
+    const selectedId = getTextbookRecordId(textbookSelectedLesson, textbookSelectedNumber);
+    const records = Object.values(textbookWritingRecords).sort((a, b) =>
+        (String(a.lessonLabel || '').localeCompare(String(b.lessonLabel || ''), 'vi', { numeric: true })) ||
+        ((a.textNumber || 0) - (b.textNumber || 0))
+    );
+
+    box.innerHTML = `
+        <div class="reading-box">
+            <div class="reading-controls">
+                <div>
+                    <strong style="font-size:15px;color:#5b21b6;">📚 CHÉP VÀ ÔN BÀI KHÓA</strong>
+                    <p style="font-size:12px;color:var(--text-muted);margin-top:3px;">Mỗi bài học có Bài khóa 1, 2, 3. Nháp chỉ lưu trên thiết bị; chỉ nội dung bạn chủ động gửi mới được ghi lên Firebase.</p>
+                </div>
+                <button type="button" class="btn-icon btn-json" onclick="loadTextbookWritingRecords(true)" ${textbookRecordsLoading ? 'disabled' : ''}>🔄 Đọc lại Firebase</button>
+            </div>
+
+            <div class="form-row" style="margin:10px 0;">
+                <div class="form-group">
+                    <label for="textbookLessonSelect">Bài học</label>
+                    <select id="textbookLessonSelect" class="form-control" onchange="textbookSelectedLesson=this.value;const r=textbookWritingRecords[getTextbookRecordId(textbookSelectedLesson,textbookSelectedNumber)];textbookSourceText=r?.sourceText||'';textbookPracticeText=r?.practiceText||'';renderQuizCard();">
+                        ${lessons.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === textbookSelectedLesson ? 'selected' : ''}>${escapeHtml(item.short)} · ${escapeHtml(item.title.replace(/^BÀI \d+:?\s*/i, ''))}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="textbookNumberSelect">Số bài khóa</label>
+                    <select id="textbookNumberSelect" class="form-control" onchange="textbookSelectedNumber=Number(this.value);const r=textbookWritingRecords[getTextbookRecordId(textbookSelectedLesson,textbookSelectedNumber)];textbookSourceText=r?.sourceText||'';textbookPracticeText=r?.practiceText||'';renderQuizCard();">
+                        ${[1,2,3].map(number => `<option value="${number}" ${number === textbookSelectedNumber ? 'selected' : ''}>Bài khóa ${number}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:10px;">
+                <label for="textbookSourceInput">Đoạn gốc (không bắt buộc — có thể dán từ sách)</label>
+                <textarea id="textbookSourceInput" class="compose-editor" style="min-height:100px;" oninput="updateTextbookDraft('source',this.value)" placeholder="Dán hoặc gõ bài khóa gốc ở đây nếu bạn muốn giữ để đối chiếu…">${escapeHtml(textbookSourceText)}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="textbookPracticeInput">Bài bạn viết lại</label>
+                <textarea id="textbookPracticeInput" class="compose-editor" style="min-height:180px;" oninput="updateTextbookDraft('practice',this.value)" placeholder="Tự viết lại bài khóa tại đây…">${escapeHtml(textbookPracticeText)}</textarea>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;">
+                <span role="status" style="font-size:12px;color:#475569;">${escapeHtml(textbookWritingStatus)}</span>
+                <button type="button" class="btn-icon btn-add" onclick="saveTextbookWriting()">💾 Lưu bài khóa</button>
+                <button type="button" class="btn-icon" onclick="exportTextbookWritingPdf()">📄 Tạo PDF</button>
+                <button type="button" class="btn-icon btn-add" onclick="sendTextbookWritingToFirebase()">☁️ Gửi lên Firebase</button>
+            </div>
+
+            <div style="margin-top:16px;border-top:1px solid #e2e8f0;padding-top:12px;">
+                <strong style="font-size:13.5px;color:#334155;">🗂️ Bài đã lưu (${records.length})</strong>
+                ${records.length ? `<div style="display:grid;gap:7px;margin-top:8px;">${records.map(record => `
+                    <button type="button" class="btn-icon" onclick="editTextbookWriting('${escapeHtml(record.id)}')" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:9px 11px;${record.id === selectedId ? 'background:#f5f3ff;border-color:#c4b5fd;' : ''}">
+                        <span><b>${escapeHtml(record.lessonLabel || record.lessonId)} · Bài khóa ${Number(record.textNumber) || 1}</b><small style="display:block;color:#64748b;margin-top:2px;">${escapeHtml((record.practiceText || '').slice(0,85))}${(record.practiceText || '').length > 85 ? '…' : ''}</small></span>
+                        <span style="white-space:nowrap;font-size:11px;">${record.synced ? '☁️ Đồng bộ' : '📱 Trên máy'}</span>
+                    </button>`).join('')}</div>` : `<p style="font-size:12px;color:#64748b;margin-top:7px;">Chưa có bài khóa nào được lưu.</p>`}
+            </div>
+        </div>`;
+}
+
 const _origSwitchPracticeType = switchPracticeType;
 switchPracticeType = function(type) {
     _origSwitchPracticeType(type);
-    ['compose', 'sentence', 'scramble', 'dictation'].forEach(k => {
+    ['compose', 'sentence', 'scramble', 'dictation', 'textbook'].forEach(k => {
         const btn = document.getElementById('psub-' + k);
         if (btn) btn.classList.toggle('active', type === k);
     });
+    if (type === 'textbook') loadTextbookWritingRecords();
     if (type === 'dictation') {
         dictAnswered = false;
         dictLastFeedback = null;
@@ -10019,6 +10277,10 @@ switchPracticeType = function(type) {
 const _origRenderQuizCard = renderQuizCard;
 renderQuizCard = function() {
     const box = document.getElementById('quizStageBox');
+    if (box && pracType === 'textbook') {
+        renderTextbookWritingStage(box);
+        return;
+    }
     if (box && pracType === 'compose') {
         renderComposePracticeStage(box);
         return;
@@ -10066,177 +10328,240 @@ setViewMode = function(mode) {
 };
 
 function getFirebaseAuthorLabel() {
-    var select = document.getElementById('firebaseAuthorLabel');
-    var saved = localStorage.getItem('hanyu_firebase_author_label');
+    const select = document.getElementById('firebaseAuthorLabel');
+    const saved = localStorage.getItem('hanyu_firebase_author_label');
     if (select && saved && ['Tôi', 'Giáo viên'].includes(saved)) select.value = saved;
     return select && ['Tôi', 'Giáo viên'].includes(select.value) ? select.value : 'Tôi';
 }
+
 function mergeFirebaseCustomWords(value) {
-    if (!appDatabaseReady) { pendingFirebaseCustomWords = value || {}; return; }
-    var entries = Object.entries(value || {}).filter(function(pair) { return pair[1] && pair[1].hanzi; });
-    var nextIds = new Set(entries.map(function(pair) { return String(pair[1].id || pair[0]); }));
-    var changed = false;
-    firebaseKnownCustomWordIds.forEach(function(id) {
+    if (!appDatabaseReady) {
+        pendingFirebaseCustomWords = value || {};
+        return;
+    }
+    const entries = Object.entries(value || {}).filter(([, word]) => word && word.hanzi);
+    const nextIds = new Set(entries.map(([key, word]) => String(word.id || key)));
+    let changed = false;
+    firebaseKnownCustomWordIds.forEach(id => {
         if (nextIds.has(id)) return;
-        var idx = db.words.findIndex(function(w) { return String(w.id) === id && w.custom; });
+        const idx = db.words.findIndex(word => String(word.id) === id && word.custom);
         if (idx < 0) return;
-        var base = baseWordsById.get(id);
-        if (base) db.words[idx] = Object.assign({}, base); else db.words.splice(idx, 1);
+        const baseWord = baseWordsById.get(id);
+        if (baseWord) db.words[idx] = { ...baseWord };
+        else db.words.splice(idx, 1);
         changed = true;
     });
-    entries.forEach(function(pair) {
-        var key = pair[0], word = pair[1];
-        var cloudWord = Object.assign({}, word, { id: String(word.id || key), custom: true });
-        var idx = db.words.findIndex(function(w) { return String(w.id) === cloudWord.id; });
-        if (idx < 0) db.words.push(cloudWord); else db.words[idx] = Object.assign({}, db.words[idx], cloudWord);
+    entries.forEach(([key, word]) => {
+        const cloudWord = { ...word, id: String(word.id || key), custom: true };
+        const idx = db.words.findIndex(item => String(item.id) === cloudWord.id);
+        if (idx < 0) db.words.push(cloudWord);
+        else db.words[idx] = { ...db.words[idx], ...cloudWord };
         changed = true;
     });
     firebaseKnownCustomWordIds = nextIds;
     if (changed) {
-        syncAndSortLessons(); saveDbToLocal(); renderAll();
-        updateCustomWordsFirebaseStatus('Đã tải ' + entries.length + ' từ chung từ Cloud Firestore.', true);
+        syncAndSortLessons();
+        saveDbToLocal();
+        renderAll();
+        updateCustomWordsFirebaseStatus(`Đã tải ${entries.length} từ chung từ Cloud Firestore.`, true);
     }
 }
-async function loadCustomWordsFromFirestore(showAlert) {
+
+async function loadCustomWordsFromFirestore(showAlert = false) {
     if (!fbFirestore || !appDatabaseReady || firestoreCustomWordsLoaded) return;
     firestoreCustomWordsLoaded = true;
     try {
-        var snapshot = await fbFirestore.collection('custom_words').get(), words = {};
-        snapshot.forEach(function(doc) { words[doc.id] = Object.assign({}, doc.data(), { id: doc.id, custom: true }); });
+        const snapshot = await fbFirestore.collection('custom_words').get();
+        const words = {};
+        snapshot.forEach(doc => { words[doc.id] = { ...doc.data(), id: doc.id, custom: true }; });
         mergeFirebaseCustomWords(words);
-        if (!snapshot.size) updateCustomWordsFirebaseStatus('Firestore sẵn sàng; chưa có từ tùy chỉnh.', true);
-        if (showAlert) alert('Đã tải ' + snapshot.size + ' từ từ Cloud Firestore.');
+        if (!snapshot.size) updateCustomWordsFirebaseStatus('Cloud Firestore đã sẵn sàng; chưa có từ tùy chỉnh.', true);
+        if (showAlert) alert(`Đã tải ${snapshot.size} từ từ Cloud Firestore.`);
     } catch (error) {
         firestoreCustomWordsLoaded = false;
         firebaseLastError = error.code || error.message || 'lỗi không rõ';
-        console.warn('Không đọc được từ Firestore:', error);
+        console.warn('Không đọc được từ từ Cloud Firestore:', error);
         updateCustomWordsFirebaseStatus(`Chưa đọc được Firestore (${firebaseLastError}).`, false);
         if (showAlert) alert(`Không đọc được từ Firestore: ${firebaseLastError}.`);
     }
 }
+
 async function saveCustomWordsToFirebase(words) {
-    var list = (words || []).filter(function(w) { return w && w.id && w.hanzi && w.custom; });
-    if (!list.length) return true;
-    if (!fbFirestore) { firebaseLastError = 'Firestore chưa khởi tạo'; updateCustomWordsFirebaseStatus('Firestore chưa khởi tạo; từ vẫn lưu trên thiết bị.', false); return false; }
-    var author = getFirebaseAuthorLabel();
+    const customWords = (words || []).filter(word => word && word.id && word.hanzi && word.custom);
+    if (!customWords.length) return true;
+    if (!fbFirestore) {
+        firebaseLastError = 'Firebase Firestore chưa khởi tạo';
+        updateCustomWordsFirebaseStatus('Firebase Firestore chưa khởi tạo; từ vẫn được lưu trên thiết bị.', false);
+        return false;
+    }
+    const authorLabel = getFirebaseAuthorLabel();
     updateCustomWordsFirebaseStatus('Đang lưu từ lên Cloud Firestore…', true);
     try {
-        var records = await Promise.all(list.map(async function(word) {
-            var id = String(word.id);
-            if (id.includes('/')) throw new Error('ID từ không hợp lệ.');
-            var ref = fbFirestore.collection('custom_words').doc(id), snap = await ref.get();
-            var old = snap.exists ? snap.data() : {};
-            return { id: id, ref: ref, data: Object.assign({}, word, {
-                custom: true,
-                createdAt: old.createdAt || word.createdAt || firebase.firestore.FieldValue.serverTimestamp(),
-                createdByLabel: old.createdByLabel || word.createdByLabel || author,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                updatedByLabel: author
-            }) };
+        const records = await Promise.all(customWords.map(async word => {
+            const docId = String(word.id);
+            if (docId.includes('/')) throw new Error('ID từ không hợp lệ cho Firestore.');
+            const ref = fbFirestore.collection('custom_words').doc(docId);
+            const oldSnap = await ref.get();
+            const old = oldSnap.exists ? oldSnap.data() : {};
+            return {
+                docId,
+                ref,
+                data: {
+                    ...word,
+                    custom: true,
+                    createdAt: old.createdAt || word.createdAt || firebase.firestore.FieldValue.serverTimestamp(),
+                    createdByLabel: old.createdByLabel || word.createdByLabel || authorLabel,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedByLabel: authorLabel
+                }
+            };
         }));
-        for (var i = 0; i < records.length; i += 450) {
-            var batch = fbFirestore.batch();
-            records.slice(i, i + 450).forEach(function(record) { batch.set(record.ref, record.data, { merge: true }); });
+        for (let i = 0; i < records.length; i += 450) {
+            const batch = fbFirestore.batch();
+            records.slice(i, i + 450).forEach(record => batch.set(record.ref, record.data, { merge: true }));
             await batch.commit();
-            records.slice(i, i + 450).forEach(function(record) { firebaseKnownCustomWordIds.add(record.id); });
+            records.slice(i, i + 450).forEach(record => firebaseKnownCustomWordIds.add(record.docId));
         }
-        updateCustomWordsFirebaseStatus('Đã lưu ' + list.length + ' từ · người sửa: ' + author + '.', true);
+        updateCustomWordsFirebaseStatus(`Đã lưu ${customWords.length} từ lên Cloud Firestore · người sửa: ${authorLabel}.`, true);
         return true;
     } catch (error) {
-        console.warn('Không ghi được Firestore:', error);
+        console.warn('Không thể ghi từ lên Cloud Firestore:', error);
         firebaseLastError = error.code || error.message || 'lỗi không rõ';
         updateCustomWordsFirebaseStatus(`Firestore từ chối ghi (${firebaseLastError}). Từ vẫn còn trên thiết bị.`, false);
         return false;
     }
 }
+
 async function syncCustomWordsToFirebase() {
-    var words = db.words.filter(function(w) { return w && w.custom; });
+    const words = db.words.filter(word => word && word.custom);
     if (!words.length) return alert('Chưa có từ tự thêm để đồng bộ.');
-    var ok = await saveCustomWordsToFirebase(words);
-    alert(ok ? 'Đã đồng bộ ' + words.length + ' từ lên Firestore; nhãn ' + getFirebaseAuthorLabel() + '.'
-        : 'Chưa đồng bộ được. Kiểm tra Rules của Firestore.');
+    const synced = await saveCustomWordsToFirebase(words);
+    alert(synced
+        ? `Đã đồng bộ ${words.length} từ lên Firestore với tên người sửa “${getFirebaseAuthorLabel()}”.`
+        : 'Chưa đồng bộ được. Từ vẫn còn trên thiết bị; kiểm tra Rules của Firestore.');
 }
-async function pullMistakesFromFirebase(showAlert) {
+
+async function pullMistakesFromFirebase(showAlert = false) {
     if (!fbFirestore) return;
     try {
-        var snap = await fbFirestore.collection('mistakes').get();
-        db.mistakes = snap.docs.map(function(doc) { return Object.assign({}, doc.data(), { wordId: doc.id }); });
+        const snapshot = await fbFirestore.collection('mistakes').get();
+        db.mistakes = snapshot.docs.map(doc => ({ ...doc.data(), wordId: doc.id }));
         db.meta.totalMistakes = db.mistakes.length;
-        populateMistakeFilterDropdowns(); renderMistakeZoneTable();
-        updateFirebaseStatusBadge('Đã đọc ' + db.mistakes.length + ' câu sai từ Firestore', true);
-        if (document.getElementById('pracSource') && document.getElementById('pracSource').value === 'mistakes') buildPracticeDeck();
-        if (showAlert) alert('Đã tải ' + db.mistakes.length + ' câu sai từ Firestore.');
+        populateMistakeFilterDropdowns();
+        renderMistakeZoneTable();
+        updateFirebaseStatusBadge(`Đã đọc ${db.mistakes.length} câu sai từ Firestore`, true);
+        if (document.getElementById('pracSource')?.value === 'mistakes') buildPracticeDeck();
+        if (showAlert) alert(`Đã tải ${db.mistakes.length} câu sai từ Cloud Firestore.`);
     } catch (error) {
+        console.warn('Không đọc được câu sai từ Firestore:', error);
         updateFirebaseStatusBadge('Firestore chưa cho phép đọc kho câu sai', false);
-        if (showAlert) alert('Không đọc được kho câu sai. Kiểm tra Rules Firestore.');
+        if (showAlert) alert('Không đọc được kho câu sai từ Firestore. Kiểm tra Rules.');
     }
 }
+
 addWordToMistakeZone = async function(wordId) {
     ensureMistakeZone();
-    var word = db.words.find(function(w) { return w.id === wordId; }) || pracDeck.find(function(w) { return w.id === wordId; });
-    var entry = db.mistakes.find(function(m) { return m.wordId === wordId; }) || {
-        wordId: wordId, hanzi: word ? word.hanzi : '', pinyin: word ? word.pinyin : '',
-        meaning: word ? word.meaning : '', lesson: word ? word.lesson : 'bai-extra',
-        pos: word ? word.pos : 'Từ vựng', count: 0
+    const word = db.words.find(item => item.id === wordId) || pracDeck.find(item => item.id === wordId);
+    const entry = db.mistakes.find(item => item.wordId === wordId) || {
+        wordId, hanzi: word?.hanzi || '', pinyin: word?.pinyin || '', meaning: word?.meaning || '',
+        lesson: word?.lesson || 'bai-extra', pos: word?.pos || 'Từ vựng', count: 0
     };
-    entry.count = (entry.count || 0) + 1; entry.updatedAt = new Date().toISOString();
-    if (!db.mistakes.some(function(m) { return m.wordId === wordId; })) db.mistakes.push(entry);
-    db.meta.totalMistakes = db.mistakes.length; saveDbToLocal(); renderMistakeZoneTable();
-    try { await fbFirestore.collection('mistakes').doc(String(wordId)).set(Object.assign({}, entry, {
-        updatedByLabel: getFirebaseAuthorLabel(), updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }), { merge: true }); }
-    catch (error) { updateFirebaseStatusBadge('Chưa lưu câu sai lên Firestore', false); console.warn(error); }
+    entry.count = (entry.count || 0) + 1;
+    entry.updatedAt = new Date().toISOString();
+    if (!db.mistakes.some(item => item.wordId === wordId)) db.mistakes.push(entry);
+    db.meta.totalMistakes = db.mistakes.length;
+    saveDbToLocal();
+    populateMistakeFilterDropdowns();
+    renderMistakeZoneTable();
+    try {
+        if (!fbFirestore) throw new Error('Firestore chưa kết nối');
+        await fbFirestore.collection('mistakes').doc(String(wordId)).set({
+            ...entry, updatedByLabel: getFirebaseAuthorLabel(), updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+    } catch (error) {
+        updateFirebaseStatusBadge('Chưa lưu được câu sai lên Firestore', false);
+        console.warn(error);
+    }
 };
+
 removeWordFromMistakeZone = async function(wordId) {
-    ensureMistakeZone(); db.mistakes = db.mistakes.filter(function(m) { return m.wordId !== wordId; });
-    db.meta.totalMistakes = db.mistakes.length; saveDbToLocal(); renderMistakeZoneTable();
-    try { await fbFirestore.collection('mistakes').doc(String(wordId)).delete(); }
-    catch (error) { updateFirebaseStatusBadge('Chưa xóa câu sai trên Firestore', false); console.warn(error); }
+    ensureMistakeZone();
+    db.mistakes = db.mistakes.filter(item => item.wordId !== wordId);
+    db.meta.totalMistakes = db.mistakes.length;
+    saveDbToLocal();
+    populateMistakeFilterDropdowns();
+    renderMistakeZoneTable();
+    try {
+        if (!fbFirestore) throw new Error('Firestore chưa kết nối');
+        await fbFirestore.collection('mistakes').doc(String(wordId)).delete();
+    } catch (error) {
+        updateFirebaseStatusBadge('Chưa xóa được câu sai trên Firestore', false);
+        console.warn(error);
+    }
 };
+
 clearMistakeZone = async function() {
     ensureMistakeZone();
-    if (!db.mistakes.length || !confirm('Xóa toàn bộ câu sai trên Cloud Firestore?')) return;
+    if (!db.mistakes.length || !confirm('Xóa toàn bộ câu sai đã lưu trên Cloud Firestore?')) return;
     try {
-        var snap = await fbFirestore.collection('mistakes').get();
-        for (var i = 0; i < snap.docs.length; i += 450) {
-            var batch = fbFirestore.batch();
-            snap.docs.slice(i, i + 450).forEach(function(doc) { batch.delete(doc.ref); });
+        if (!fbFirestore) throw new Error('Firestore chưa kết nối');
+        const snapshot = await fbFirestore.collection('mistakes').get();
+        for (let i = 0; i < snapshot.docs.length; i += 450) {
+            const batch = fbFirestore.batch();
+            snapshot.docs.slice(i, i + 450).forEach(doc => batch.delete(doc.ref));
             await batch.commit();
         }
-        db.mistakes = []; db.meta.totalMistakes = 0; saveDbToLocal(); renderMistakeZoneTable();
-        if (document.getElementById('pracSource') && document.getElementById('pracSource').value === 'mistakes') buildPracticeDeck();
+        db.mistakes = [];
+        db.meta.totalMistakes = 0;
+        saveDbToLocal();
+        renderMistakeZoneTable();
+        if (document.getElementById('pracSource')?.value === 'mistakes') buildPracticeDeck();
         updateFirebaseStatusBadge('Đã xóa kho câu sai trên Firestore', true);
-    } catch (error) { updateFirebaseStatusBadge('Không xóa được kho câu sai trên Firestore', false); alert(error.message); }
+    } catch (error) {
+        updateFirebaseStatusBadge('Không xóa được kho câu sai trên Firestore', false);
+        alert('Không xóa được dữ liệu: ' + error.message);
+    }
 };
-async function syncLessonsToFirebaseCloud(lessonId, showSuccessAlert) {
-    lessonId = lessonId || 'all';
-    if (showSuccessAlert === undefined) showSuccessAlert = true;
+
+async function syncLessonsToFirebaseCloud(lessonId = 'all', showSuccessAlert = true) {
     try {
-        var lessons = lessonId === 'all' ? db.lessons : db.lessons.filter(function(l) { return l.id === lessonId; });
-        var batch = fbFirestore.batch();
-        lessons.forEach(function(lesson) {
-            var words = db.words.filter(function(w) { return w.lesson === lesson.id; });
+        if (!fbFirestore) throw new Error('Firestore chưa kết nối');
+        const lessons = lessonId === 'all' ? db.lessons : db.lessons.filter(item => item.id === lessonId);
+        const batch = fbFirestore.batch();
+        lessons.forEach(lesson => {
+            const words = db.words.filter(word => word.lesson === lesson.id);
             batch.set(fbFirestore.collection('lessons').doc(String(lesson.id)), {
                 id: lesson.id, short: lesson.short, title: lesson.title,
-                order: getLessonNumericOrder(lesson.id), totalWords: words.length, words: words,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedByLabel: getFirebaseAuthorLabel()
+                order: getLessonNumericOrder(lesson.id), totalWords: words.length, words,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedByLabel: getFirebaseAuthorLabel()
             }, { merge: true });
         });
         await batch.commit();
         updateFirebaseStatusBadge('Đã lưu bài học lên Cloud Firestore', true);
-        if (showSuccessAlert) alert('Đã tải bài học lên Cloud Firestore thành công.');
-    } catch (error) { updateFirebaseStatusBadge('Không tải được bài học lên Firestore', false); alert(error.message); }
+        if (showSuccessAlert) alert('Đã tải dữ liệu bài học lên Cloud Firestore thành công.');
+    } catch (error) {
+        updateFirebaseStatusBadge('Không tải được bài học lên Firestore', false);
+        alert('Lỗi khi tải bài học lên Firestore: ' + error.message);
+    }
 }
+
 async function saveWritingToFirestore(evaluation) {
     if (!fbFirestore || !evaluation) return;
     try {
         await fbFirestore.collection('writings').add({
-            chinese: composeUserText, pinyin: evaluation.pinyin, vietnamese: evaluation.vietnamese,
-            score: evaluation.score, createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            chinese: composeUserText,
+            pinyin: evaluation.pinyin,
+            vietnamese: evaluation.vietnamese,
+            score: evaluation.score,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             createdByLabel: getFirebaseAuthorLabel()
         });
-    } catch (error) { console.warn('Không lưu được bài viết lên Firestore:', error); }
+    } catch (error) {
+        console.warn('Không lưu được bài viết lên Firestore:', error);
+    }
 }
+
 function initFirebaseRealtimeSync() {
     try {
         if (typeof firebase === 'undefined') throw new Error('Firebase SDK chưa tải.');
@@ -10249,14 +10574,13 @@ function initFirebaseRealtimeSync() {
     } catch (error) {
         console.error('Không khởi tạo được Firebase:', error);
         updateFirebaseStatusBadge('Firebase chưa kết nối', false);
-        updateCustomWordsFirebaseStatus('Không khởi tạo được Firebase. Kiểm tra cấu hình.', false);
+        updateCustomWordsFirebaseStatus('Không khởi tạo được Firebase. Kiểm tra SDK và cấu hình.', false);
     }
 }
 
-// Kết nối Firebase khi trang tải.
+// Kết nối Firebase ngay khi trang tải xong; từ tùy chỉnh được đọc một lần mỗi lượt mở trang.
 initFirebaseRealtimeSync();
 
 </script>
 </body>
 </html>
-
