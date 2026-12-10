@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "Từ Điển & Hệ Thống Từ Vựng Tiếng Trung",
-    "version": "7.8",
-    "updatedAt": "2026-12-09",
-    "totalLessons": 23,
-    "totalWords": 854,
+    "version": "7.9",
+    "updatedAt": "2026-12-10",
+    "totalLessons": 24,
+    "totalWords": 883,
     "totalSentences": 0,
     "totalMistakes": 0,
     "totalRadicals": 214
@@ -156,6 +156,13 @@
       "title": "BÀI 24: MẸ GỬI QUÀ CHO TÔI (妈妈给我寄来了礼物)",
       "desc": "Từ vựng về gửi quà, thư tín, bưu điện, liên lạc, lễ kỷ niệm, địa điểm, màu sắc, thời tiết và nghề nghiệp.",
       "wordCount": 44
+    },
+    {
+      "id": "bai-25",
+      "short": "Bài 25",
+      "title": "BÀI 25: TỪ ĐÂY ĐẾN ĐÓ BAO XA? (从这儿到那儿有多远？)",
+      "desc": "Từ vựng về giao thông, bệnh viện, chăm sóc và quan tâm, giao tiếp, kinh tế, phát triển và tiếng địa phương.",
+      "wordCount": 29
     }
   ],
   "categories": [
@@ -8666,6 +8673,267 @@
       "hanViet": "hoặc",
       "pos": "Liên từ",
       "meaning": "Hoặc"
+    },
+    {
+      "id": "w_855",
+      "lesson": "bai-25",
+      "hanzi": "懂",
+      "pinyin": "dǒng",
+      "hanViet": "đổng",
+      "pos": "Động từ",
+      "meaning": "Hiểu"
+    },
+    {
+      "id": "w_856",
+      "lesson": "bai-25",
+      "hanzi": "话",
+      "pinyin": "huà",
+      "hanViet": "thoại",
+      "pos": "Danh từ",
+      "meaning": "Lời nói"
+    },
+    {
+      "id": "w_857",
+      "lesson": "bai-25",
+      "hanzi": "摩托车",
+      "pinyin": "mó tuō chē",
+      "hanViet": "ma thác xa",
+      "pos": "Danh từ",
+      "meaning": "Xe máy"
+    },
+    {
+      "id": "w_858",
+      "lesson": "bai-25",
+      "hanzi": "司机",
+      "pinyin": "sī jī",
+      "hanViet": "tư cơ",
+      "pos": "Danh từ",
+      "meaning": "Lái xe, tài xế"
+    },
+    {
+      "id": "w_859",
+      "lesson": "bai-25",
+      "hanzi": "飞机",
+      "pinyin": "fēi jī",
+      "hanViet": "phi cơ",
+      "pos": "Danh từ",
+      "meaning": "Máy bay"
+    },
+    {
+      "id": "w_860",
+      "lesson": "bai-25",
+      "hanzi": "小心",
+      "pinyin": "xiǎo xīn",
+      "hanViet": "tiểu tâm",
+      "pos": "Động từ / Tính từ",
+      "meaning": "Cẩn thận"
+    },
+    {
+      "id": "w_861",
+      "lesson": "bai-25",
+      "hanzi": "虽然",
+      "pinyin": "suī rán",
+      "hanViet": "tuy nhiên",
+      "pos": "Liên từ",
+      "meaning": "Mặc dù"
+    },
+    {
+      "id": "w_862",
+      "lesson": "bai-25",
+      "hanzi": "住院",
+      "pinyin": "zhù yuàn",
+      "hanViet": "trú viện",
+      "pos": "Động từ",
+      "meaning": "Nằm viện"
+    },
+    {
+      "id": "w_863",
+      "lesson": "bai-25",
+      "hanzi": "出院",
+      "pinyin": "chū yuàn",
+      "hanViet": "xuất viện",
+      "pos": "Động từ",
+      "meaning": "Xuất viện"
+    },
+    {
+      "id": "w_864",
+      "lesson": "bai-25",
+      "hanzi": "一段",
+      "pinyin": "yī duàn",
+      "hanViet": "nhất đoạn",
+      "pos": "Lượng từ",
+      "meaning": "Một đoạn, khoảng"
+    },
+    {
+      "id": "w_865",
+      "lesson": "bai-25",
+      "hanzi": "护士",
+      "pinyin": "hù shi",
+      "hanViet": "hộ sĩ",
+      "pos": "Danh từ",
+      "meaning": "Y tá"
+    },
+    {
+      "id": "w_866",
+      "lesson": "bai-25",
+      "hanzi": "担心",
+      "pinyin": "dān xīn",
+      "hanViet": "đam tâm",
+      "pos": "Động từ",
+      "meaning": "Lo lắng"
+    },
+    {
+      "id": "w_867",
+      "lesson": "bai-25",
+      "hanzi": "机会",
+      "pinyin": "jī huì",
+      "hanViet": "cơ hội",
+      "pos": "Danh từ",
+      "meaning": "Cơ hội"
+    },
+    {
+      "id": "w_868",
+      "lesson": "bai-25",
+      "hanzi": "饱",
+      "pinyin": "bǎo",
+      "hanViet": "bão",
+      "pos": "Tính từ",
+      "meaning": "No"
+    },
+    {
+      "id": "w_869",
+      "lesson": "bai-25",
+      "hanzi": "抱",
+      "pinyin": "bào",
+      "hanViet": "bão",
+      "pos": "Động từ",
+      "meaning": "Ôm"
+    },
+    {
+      "id": "w_870",
+      "lesson": "bai-25",
+      "hanzi": "好好儿",
+      "pinyin": "hǎo hāor",
+      "hanViet": "hảo hảo nhi",
+      "pos": "Phó từ",
+      "meaning": "Tốt lành, hết sức"
+    },
+    {
+      "id": "w_871",
+      "lesson": "bai-25",
+      "hanzi": "关心",
+      "pinyin": "guān xīn",
+      "hanViet": "quan tâm",
+      "pos": "Động từ",
+      "meaning": "Quan tâm"
+    },
+    {
+      "id": "w_872",
+      "lesson": "bai-25",
+      "hanzi": "开关",
+      "pinyin": "kāi guān",
+      "hanViet": "khai quan",
+      "pos": "Danh từ",
+      "meaning": "Công tắc"
+    },
+    {
+      "id": "w_873",
+      "lesson": "bai-25",
+      "hanzi": "部分",
+      "pinyin": "bù fen",
+      "hanViet": "bộ phận",
+      "pos": "Danh từ",
+      "meaning": "Bộ phận"
+    },
+    {
+      "id": "w_874",
+      "lesson": "bai-25",
+      "hanzi": "谈",
+      "pinyin": "tán",
+      "hanViet": "đàm",
+      "pos": "Động từ",
+      "meaning": "Nói chuyện, bàn chuyện"
+    },
+    {
+      "id": "w_875",
+      "lesson": "bai-25",
+      "hanzi": "经济",
+      "pinyin": "jīng jì",
+      "hanViet": "kinh tế",
+      "pos": "Danh từ",
+      "meaning": "Kinh tế"
+    },
+    {
+      "id": "w_876",
+      "lesson": "bai-25",
+      "hanzi": "讨论",
+      "pinyin": "tǎo lùn",
+      "hanViet": "thảo luận",
+      "pos": "Động từ",
+      "meaning": "Thảo luận"
+    },
+    {
+      "id": "w_877",
+      "lesson": "bai-25",
+      "hanzi": "发展",
+      "pinyin": "fā zhǎn",
+      "hanViet": "phát triển",
+      "pos": "Động từ / Danh từ",
+      "meaning": "Phát triển"
+    },
+    {
+      "id": "w_878",
+      "lesson": "bai-25",
+      "hanzi": "光盘",
+      "pinyin": "guāng pán",
+      "hanViet": "quang bàn",
+      "pos": "Danh từ",
+      "meaning": "Đĩa CD"
+    },
+    {
+      "id": "w_879",
+      "lesson": "bai-25",
+      "hanzi": "比如",
+      "pinyin": "bǐ rú",
+      "hanViet": "thí như",
+      "pos": "Phó từ",
+      "meaning": "Ví dụ"
+    },
+    {
+      "id": "w_880",
+      "lesson": "bai-25",
+      "hanzi": "香",
+      "pinyin": "xiāng",
+      "hanViet": "hương",
+      "pos": "Tính từ",
+      "meaning": "Thơm"
+    },
+    {
+      "id": "w_881",
+      "lesson": "bai-25",
+      "hanzi": "普通",
+      "pinyin": "pǔ tōng",
+      "hanViet": "phổ thông",
+      "pos": "Tính từ",
+      "meaning": "Phổ thông, bình thường"
+    },
+    {
+      "id": "w_882",
+      "lesson": "bai-25",
+      "hanzi": "方言",
+      "pinyin": "fāng yán",
+      "hanViet": "phương ngôn",
+      "pos": "Danh từ",
+      "meaning": "Tiếng địa phương"
+    },
+    {
+      "id": "w_883",
+      "lesson": "bai-25",
+      "hanzi": "那样",
+      "pinyin": "nà yàng",
+      "hanViet": "na dạng",
+      "pos": "Đại từ",
+      "meaning": "Giống đó, giống ấy"
     }
   ],
   "sentences": [],
