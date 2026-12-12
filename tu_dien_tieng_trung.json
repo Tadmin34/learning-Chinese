@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "Từ Điển & Hệ Thống Từ Vựng Tiếng Trung",
-    "version": "7.9",
-    "updatedAt": "2026-12-10",
-    "totalLessons": 24,
-    "totalWords": 883,
+    "version": "8.0",
+    "updatedAt": "2026-12-12",
+    "totalLessons": 25,
+    "totalWords": 914,
     "totalSentences": 0,
     "totalMistakes": 0,
     "totalRadicals": 214
@@ -163,6 +163,13 @@
       "title": "BÀI 25: TỪ ĐÂY ĐẾN ĐÓ BAO XA? (从这儿到那儿有多远？)",
       "desc": "Từ vựng về giao thông, bệnh viện, chăm sóc và quan tâm, giao tiếp, kinh tế, phát triển và tiếng địa phương.",
       "wordCount": 29
+    },
+    {
+      "id": "bai-26",
+      "short": "Bài 26",
+      "title": "BÀI 26: GIÁNG SINH SẮP ĐẾN RỒI (圣诞节快要来了)",
+      "desc": "Từ vựng về Giáng sinh, kế hoạch, hoạt động, thị trường và cách miêu tả mức độ, thời gian.",
+      "wordCount": 31
     }
   ],
   "categories": [
@@ -7898,7 +7905,8 @@
       "pinyin": "běi fāng",
       "hanViet": "bắc phương",
       "pos": "Danh từ",
-      "meaning": "Phía Bắc"
+      "meaning": "Phía Bắc",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_769",
@@ -7907,7 +7915,8 @@
       "pinyin": "nán fāng",
       "hanViet": "nam phương",
       "pos": "Danh từ",
-      "meaning": "Phía Nam"
+      "meaning": "Phía Nam",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_770",
@@ -7916,7 +7925,8 @@
       "pinyin": "xī fāng",
       "hanViet": "tây phương",
       "pos": "Danh từ",
-      "meaning": "Phía Tây"
+      "meaning": "Phía Tây",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_771",
@@ -7925,7 +7935,8 @@
       "pinyin": "dōng fāng",
       "hanViet": "đông phương",
       "pos": "Danh từ",
-      "meaning": "Phương Đông"
+      "meaning": "Phương Đông",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_772",
@@ -7934,7 +7945,8 @@
       "pinyin": "dì qiú",
       "hanViet": "địa cầu",
       "pos": "Danh từ",
-      "meaning": "Địa cầu, Trái Đất"
+      "meaning": "Địa cầu, Trái Đất",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_773",
@@ -7943,7 +7955,8 @@
       "pinyin": "xià xuě",
       "hanViet": "hạ tuyết",
       "pos": "Động từ",
-      "meaning": "Tuyết rơi"
+      "meaning": "Tuyết rơi",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_774",
@@ -7952,7 +7965,8 @@
       "pinyin": "xuě",
       "hanViet": "tuyết",
       "pos": "Danh từ",
-      "meaning": "Tuyết"
+      "meaning": "Tuyết",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_775",
@@ -7961,7 +7975,8 @@
       "pinyin": "chǎng",
       "hanViet": "trường",
       "pos": "Lượng từ",
-      "meaning": "Cơn, trận"
+      "meaning": "Cơn, trận",
+      "cat": "cat-numbers-measures"
     },
     {
       "id": "w_776",
@@ -7970,7 +7985,8 @@
       "pinyin": "yǔ",
       "hanViet": "vũ",
       "pos": "Danh từ",
-      "meaning": "Mưa"
+      "meaning": "Mưa",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_777",
@@ -7979,7 +7995,8 @@
       "pinyin": "xià yǔ",
       "hanViet": "hạ vũ",
       "pos": "Động từ",
-      "meaning": "Đổ mưa"
+      "meaning": "Đổ mưa",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_778",
@@ -7988,7 +8005,8 @@
       "pinyin": "qì wēn",
       "hanViet": "khí ôn",
       "pos": "Danh từ",
-      "meaning": "Nhiệt độ"
+      "meaning": "Nhiệt độ",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_779",
@@ -7997,7 +8015,8 @@
       "pinyin": "dī",
       "hanViet": "đê",
       "pos": "Tính từ",
-      "meaning": "Thấp (dùng cho số liệu)"
+      "meaning": "Thấp (dùng cho số liệu)",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_780",
@@ -8006,7 +8025,8 @@
       "pinyin": "ǎi",
       "hanViet": "ải",
       "pos": "Tính từ",
-      "meaning": "Lùn, thấp"
+      "meaning": "Lùn, thấp",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_781",
@@ -8015,7 +8035,8 @@
       "pinyin": "nuǎn huo",
       "hanViet": "noãn hòa",
       "pos": "Tính từ",
-      "meaning": "Ấm áp"
+      "meaning": "Ấm áp",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_782",
@@ -8024,7 +8045,8 @@
       "pinyin": "líng xià",
       "hanViet": "linh hạ",
       "pos": "Danh từ / Tính từ",
-      "meaning": "Âm độ"
+      "meaning": "Âm độ",
+      "cat": "cat-numbers-measures"
     },
     {
       "id": "w_783",
@@ -8033,7 +8055,8 @@
       "pinyin": "dù",
       "hanViet": "độ",
       "pos": "Lượng từ",
-      "meaning": "Độ"
+      "meaning": "Độ",
+      "cat": "cat-numbers-measures"
     },
     {
       "id": "w_784",
@@ -8042,7 +8065,8 @@
       "pinyin": "zuǒ yòu",
       "hanViet": "tả hữu",
       "pos": "Phó từ",
-      "meaning": "Khoảng"
+      "meaning": "Khoảng",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_785",
@@ -8051,7 +8075,8 @@
       "pinyin": "dà gài",
       "hanViet": "đại khái",
       "pos": "Phó từ",
-      "meaning": "Khoảng"
+      "meaning": "Khoảng",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_786",
@@ -8060,7 +8085,8 @@
       "pinyin": "dà yuē",
       "hanViet": "đại ước",
       "pos": "Phó từ",
-      "meaning": "Khoảng"
+      "meaning": "Khoảng",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_787",
@@ -8069,7 +8095,8 @@
       "pinyin": "hán lěng",
       "hanViet": "hàn lãnh",
       "pos": "Tính từ",
-      "meaning": "Lạnh giá"
+      "meaning": "Lạnh giá",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_788",
@@ -8078,7 +8105,8 @@
       "pinyin": "qì hòu",
       "hanViet": "khí hậu",
       "pos": "Danh từ",
-      "meaning": "Khí hậu"
+      "meaning": "Khí hậu",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_789",
@@ -8087,7 +8115,8 @@
       "pinyin": "zhèng cháng",
       "hanViet": "chính thường",
       "pos": "Tính từ",
-      "meaning": "Bình thường"
+      "meaning": "Bình thường",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_790",
@@ -8096,7 +8125,8 @@
       "pinyin": "biǎo",
       "hanViet": "biểu",
       "pos": "Danh từ",
-      "meaning": "Đồng hồ, biểu"
+      "meaning": "Đồng hồ, biểu",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_791",
@@ -8105,7 +8135,8 @@
       "pinyin": "biǎo xiàn",
       "hanViet": "biểu hiện",
       "pos": "Danh từ / Động từ",
-      "meaning": "Biểu hiện"
+      "meaning": "Biểu hiện",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_792",
@@ -8114,7 +8145,8 @@
       "pinyin": "lǎo rén",
       "hanViet": "lão nhân",
       "pos": "Danh từ",
-      "meaning": "Người già"
+      "meaning": "Người già",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_793",
@@ -8123,7 +8155,8 @@
       "pinyin": "rén men",
       "hanViet": "nhân môn",
       "pos": "Danh từ",
-      "meaning": "Mọi người"
+      "meaning": "Mọi người",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_794",
@@ -8132,7 +8165,8 @@
       "pinyin": "biàn",
       "hanViet": "biến",
       "pos": "Động từ",
-      "meaning": "Thay đổi"
+      "meaning": "Thay đổi",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_795",
@@ -8141,7 +8175,8 @@
       "pinyin": "yún",
       "hanViet": "vân",
       "pos": "Danh từ",
-      "meaning": "Mây"
+      "meaning": "Mây",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_796",
@@ -8150,7 +8185,8 @@
       "pinyin": "biàn huà",
       "hanViet": "biến hóa",
       "pos": "Danh từ / Động từ",
-      "meaning": "Biến hóa"
+      "meaning": "Biến hóa",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_797",
@@ -8159,7 +8195,8 @@
       "pinyin": "gǎi biàn",
       "hanViet": "cải biến",
       "pos": "Động từ",
-      "meaning": "Thay đổi, sửa đổi"
+      "meaning": "Thay đổi, sửa đổi",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_798",
@@ -8168,7 +8205,8 @@
       "pinyin": "zhuān jiā",
       "hanViet": "chuyên gia",
       "pos": "Danh từ",
-      "meaning": "Chuyên gia"
+      "meaning": "Chuyên gia",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_799",
@@ -8177,7 +8215,8 @@
       "pinyin": "zhuān mén",
       "hanViet": "chuyên môn",
       "pos": "Phó từ / Tính từ",
-      "meaning": "Chuyên môn"
+      "meaning": "Chuyên môn",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_800",
@@ -8186,7 +8225,8 @@
       "pinyin": "ài",
       "hanViet": "ái",
       "pos": "Phó từ / Động từ",
-      "meaning": "Hay, thường xuyên; yêu"
+      "meaning": "Hay, thường xuyên; yêu",
+      "cat": "cat-verbs-modal-mental"
     },
     {
       "id": "w_801",
@@ -8195,7 +8235,8 @@
       "pinyin": "duàn liàn",
       "hanViet": "đoán luyện",
       "pos": "Động từ",
-      "meaning": "Luyện tập"
+      "meaning": "Luyện tập",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_802",
@@ -8204,7 +8245,8 @@
       "pinyin": "chū mén",
       "hanViet": "xuất môn",
       "pos": "Động từ",
-      "meaning": "Ra ngoài, rời nhà"
+      "meaning": "Ra ngoài, rời nhà",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_803",
@@ -8213,7 +8255,8 @@
       "pinyin": "jìn mén",
       "hanViet": "tiến môn",
       "pos": "Động từ",
-      "meaning": "Đi vào"
+      "meaning": "Đi vào",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_804",
@@ -8222,7 +8265,8 @@
       "pinyin": "tū rán",
       "hanViet": "đột nhiên",
       "pos": "Phó từ",
-      "meaning": "Bỗng nhiên"
+      "meaning": "Bỗng nhiên",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_805",
@@ -8231,7 +8275,8 @@
       "pinyin": "chà bu duō",
       "hanViet": "sai bất đa",
       "pos": "Tính từ / Phó từ",
-      "meaning": "Gần như"
+      "meaning": "Gần như",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_806",
@@ -8240,7 +8285,8 @@
       "pinyin": "jì jié",
       "hanViet": "quý tiết",
       "pos": "Danh từ",
-      "meaning": "Mùa"
+      "meaning": "Mùa",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_807",
@@ -8249,7 +8295,8 @@
       "pinyin": "chūn tiān",
       "hanViet": "xuân thiên",
       "pos": "Danh từ",
-      "meaning": "Mùa xuân"
+      "meaning": "Mùa xuân",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_808",
@@ -8258,7 +8305,8 @@
       "pinyin": "xià tiān",
       "hanViet": "hạ thiên",
       "pos": "Danh từ",
-      "meaning": "Mùa hè"
+      "meaning": "Mùa hè",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_809",
@@ -8267,7 +8315,8 @@
       "pinyin": "qiū tiān",
       "hanViet": "thu thiên",
       "pos": "Danh từ",
-      "meaning": "Mùa thu"
+      "meaning": "Mùa thu",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_810",
@@ -8276,7 +8325,8 @@
       "pinyin": "dōng tiān",
       "hanViet": "đông thiên",
       "pos": "Danh từ",
-      "meaning": "Mùa đông"
+      "meaning": "Mùa đông",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_811",
@@ -8285,7 +8335,8 @@
       "pinyin": "qīn ài",
       "hanViet": "thân ái",
       "pos": "Tính từ",
-      "meaning": "Thân yêu"
+      "meaning": "Thân yêu",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_812",
@@ -8294,7 +8345,8 @@
       "pinyin": "wèi le",
       "hanViet": "vị liễu",
       "pos": "Giới từ",
-      "meaning": "Để"
+      "meaning": "Để",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_813",
@@ -8303,7 +8355,8 @@
       "pinyin": "yīn wèi",
       "hanViet": "nhân vì",
       "pos": "Liên từ",
-      "meaning": "Bởi vì"
+      "meaning": "Bởi vì",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_814",
@@ -8312,7 +8365,8 @@
       "pinyin": "suǒ yǐ",
       "hanViet": "sở dĩ",
       "pos": "Liên từ",
-      "meaning": "Cho nên"
+      "meaning": "Cho nên",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_815",
@@ -8321,7 +8375,8 @@
       "pinyin": "tí",
       "hanViet": "đề",
       "pos": "Động từ",
-      "meaning": "Nâng"
+      "meaning": "Nâng",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_816",
@@ -8330,7 +8385,8 @@
       "pinyin": "tí gāo",
       "hanViet": "đề cao",
       "pos": "Động từ",
-      "meaning": "Nâng cao"
+      "meaning": "Nâng cao",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_817",
@@ -8339,7 +8395,8 @@
       "pinyin": "dà shǐ guǎn",
       "hanViet": "đại sứ quán",
       "pos": "Danh từ",
-      "meaning": "Đại sứ quán"
+      "meaning": "Đại sứ quán",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_818",
@@ -8348,7 +8405,8 @@
       "pinyin": "jǔ xíng",
       "hanViet": "cử hành",
       "pos": "Động từ",
-      "meaning": "Tổ chức"
+      "meaning": "Tổ chức",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_819",
@@ -8357,7 +8415,8 @@
       "pinyin": "céng",
       "hanViet": "tầng",
       "pos": "Lượng từ",
-      "meaning": "Tầng"
+      "meaning": "Tầng",
+      "cat": "cat-numbers-measures"
     },
     {
       "id": "w_820",
@@ -8366,7 +8425,8 @@
       "pinyin": "wǎn huì",
       "hanViet": "vãn hội",
       "pos": "Danh từ",
-      "meaning": "Bữa tiệc"
+      "meaning": "Bữa tiệc",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_821",
@@ -8375,7 +8435,8 @@
       "pinyin": "huì",
       "hanViet": "hội",
       "pos": "Động từ",
-      "meaning": "Họp"
+      "meaning": "Họp",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_822",
@@ -8384,7 +8445,8 @@
       "pinyin": "dì zhǐ",
       "hanViet": "địa chỉ",
       "pos": "Danh từ",
-      "meaning": "Địa chỉ"
+      "meaning": "Địa chỉ",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_823",
@@ -8393,7 +8455,8 @@
       "pinyin": "dì diǎn",
       "hanViet": "địa điểm",
       "pos": "Danh từ",
-      "meaning": "Địa điểm"
+      "meaning": "Địa điểm",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_824",
@@ -8402,7 +8465,8 @@
       "pinyin": "lián xì",
       "hanViet": "liên hệ",
       "pos": "Động từ",
-      "meaning": "Liên lạc"
+      "meaning": "Liên lạc",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_825",
@@ -8411,7 +8475,8 @@
       "pinyin": "qìng zhù",
       "hanViet": "khánh chúc",
       "pos": "Động từ",
-      "meaning": "Chúc mừng, chào mừng"
+      "meaning": "Chúc mừng, chào mừng",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_826",
@@ -8420,7 +8485,8 @@
       "pinyin": "rú guǒ",
       "hanViet": "như quả",
       "pos": "Liên từ",
-      "meaning": "Nếu"
+      "meaning": "Nếu",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_827",
@@ -8429,7 +8495,8 @@
       "pinyin": "rú guǒ ... jiù",
       "hanViet": "như quả ... tựu",
       "pos": "Cấu trúc",
-      "meaning": "Nếu... thì"
+      "meaning": "Nếu... thì",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_828",
@@ -8438,7 +8505,8 @@
       "pinyin": "huó dòng",
       "hanViet": "hoạt động",
       "pos": "Danh từ / Động từ",
-      "meaning": "Hoạt động"
+      "meaning": "Hoạt động",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_829",
@@ -8447,7 +8515,8 @@
       "pinyin": "duǎn xìn",
       "hanViet": "đoản tín",
       "pos": "Danh từ",
-      "meaning": "Tin nhắn"
+      "meaning": "Tin nhắn",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_830",
@@ -8456,7 +8525,8 @@
       "pinyin": "wèi",
       "hanViet": "vị",
       "pos": "Thán từ",
-      "meaning": "Alo"
+      "meaning": "Alo",
+      "cat": "cat-social"
     },
     {
       "id": "w_831",
@@ -8465,7 +8535,8 @@
       "pinyin": "quán",
       "hanViet": "toàn",
       "pos": "Tính từ / Phó từ",
-      "meaning": "Toàn bộ"
+      "meaning": "Toàn bộ",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_832",
@@ -8474,7 +8545,8 @@
       "pinyin": "ràng",
       "hanViet": "nhượng",
       "pos": "Động từ",
-      "meaning": "Để"
+      "meaning": "Để",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_833",
@@ -8483,7 +8555,8 @@
       "pinyin": "guò",
       "hanViet": "quá",
       "pos": "Động từ / Trợ từ",
-      "meaning": "Qua"
+      "meaning": "Qua",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_834",
@@ -8492,7 +8565,8 @@
       "pinyin": "jì",
       "hanViet": "ký",
       "pos": "Động từ",
-      "meaning": "Gửi thư giấy"
+      "meaning": "Gửi thư giấy",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_835",
@@ -8501,7 +8575,8 @@
       "pinyin": "yóu jú",
       "hanViet": "bưu cục",
       "pos": "Danh từ",
-      "meaning": "Bưu điện"
+      "meaning": "Bưu điện",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_836",
@@ -8510,7 +8585,8 @@
       "pinyin": "huī sè",
       "hanViet": "hôi sắc",
       "pos": "Danh từ / Tính từ",
-      "meaning": "Màu xám"
+      "meaning": "Màu xám",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_837",
@@ -8519,7 +8595,8 @@
       "pinyin": "shēn",
       "hanViet": "thâm",
       "pos": "Tính từ",
-      "meaning": "Đậm, sâu"
+      "meaning": "Đậm, sâu",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_838",
@@ -8528,7 +8605,8 @@
       "pinyin": "qiǎn",
       "hanViet": "thiển",
       "pos": "Tính từ",
-      "meaning": "Nhạt, nông"
+      "meaning": "Nhạt, nông",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_839",
@@ -8537,7 +8615,8 @@
       "pinyin": "yóu yǒng",
       "hanViet": "du vịnh",
       "pos": "Động từ",
-      "meaning": "Bơi lội"
+      "meaning": "Bơi lội",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_840",
@@ -8546,7 +8625,8 @@
       "pinyin": "hù zhào",
       "hanViet": "hộ chiếu",
       "pos": "Danh từ",
-      "meaning": "Hộ chiếu"
+      "meaning": "Hộ chiếu",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_841",
@@ -8555,7 +8635,8 @@
       "pinyin": "wàng bu liǎo",
       "hanViet": "vong bất liễu",
       "pos": "Động từ",
-      "meaning": "Không quên được"
+      "meaning": "Không quên được",
+      "cat": "cat-verbs-modal-mental"
     },
     {
       "id": "w_842",
@@ -8564,7 +8645,8 @@
       "pinyin": "píng ān dà jiē",
       "hanViet": "bình an đại nhai",
       "pos": "Danh từ riêng",
-      "meaning": "Phố Bình An"
+      "meaning": "Phố Bình An",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_843",
@@ -8573,7 +8655,8 @@
       "pinyin": "gǎn ēn jié",
       "hanViet": "cảm ân tiết",
       "pos": "Danh từ riêng",
-      "meaning": "Lễ Tạ ơn"
+      "meaning": "Lễ Tạ ơn",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_844",
@@ -8582,7 +8665,8 @@
       "pinyin": "guó jì dà shà",
       "hanViet": "quốc tế đại hạ",
       "pos": "Danh từ riêng",
-      "meaning": "Tháp Quốc tế"
+      "meaning": "Tháp Quốc tế",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_845",
@@ -8591,7 +8675,8 @@
       "pinyin": "yǒu yì bīn guǎn",
       "hanViet": "hữu nghị tân quán",
       "pos": "Danh từ riêng",
-      "meaning": "Khách sạn Hữu Nghị"
+      "meaning": "Khách sạn Hữu Nghị",
+      "cat": "cat-nouns-places"
     },
     {
       "id": "w_846",
@@ -8600,7 +8685,8 @@
       "pinyin": "dì tiě",
       "hanViet": "địa thiết",
       "pos": "Danh từ",
-      "meaning": "Tàu điện"
+      "meaning": "Tàu điện",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_847",
@@ -8609,7 +8695,8 @@
       "pinyin": "yīn tiān",
       "hanViet": "âm thiên",
       "pos": "Danh từ",
-      "meaning": "Trời âm u"
+      "meaning": "Trời âm u",
+      "cat": "cat-nouns-time"
     },
     {
       "id": "w_848",
@@ -8618,7 +8705,8 @@
       "pinyin": "yǎn jing",
       "hanViet": "nhãn tình",
       "pos": "Danh từ",
-      "meaning": "Mắt"
+      "meaning": "Mắt",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_849",
@@ -8627,7 +8715,8 @@
       "pinyin": "qī zi",
       "hanViet": "thê tử",
       "pos": "Danh từ",
-      "meaning": "Vợ"
+      "meaning": "Vợ",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_850",
@@ -8636,7 +8725,8 @@
       "pinyin": "fū jūn",
       "hanViet": "phu quân",
       "pos": "Danh từ",
-      "meaning": "Phu quân, chồng"
+      "meaning": "Phu quân, chồng",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_851",
@@ -8645,7 +8735,8 @@
       "pinyin": "gōng chéng shī",
       "hanViet": "công trình sư",
       "pos": "Danh từ",
-      "meaning": "Kỹ sư"
+      "meaning": "Kỹ sư",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_852",
@@ -8654,7 +8745,8 @@
       "pinyin": "kuài jì",
       "hanViet": "kế toán",
       "pos": "Danh từ",
-      "meaning": "Kế toán"
+      "meaning": "Kế toán",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_853",
@@ -8663,7 +8755,8 @@
       "pinyin": "yǎng",
       "hanViet": "dưỡng",
       "pos": "Động từ",
-      "meaning": "Nuôi"
+      "meaning": "Nuôi",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_854",
@@ -8672,7 +8765,8 @@
       "pinyin": "huò",
       "hanViet": "hoặc",
       "pos": "Liên từ",
-      "meaning": "Hoặc"
+      "meaning": "Hoặc",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_855",
@@ -8681,7 +8775,8 @@
       "pinyin": "dǒng",
       "hanViet": "đổng",
       "pos": "Động từ",
-      "meaning": "Hiểu"
+      "meaning": "Hiểu",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_856",
@@ -8690,7 +8785,8 @@
       "pinyin": "huà",
       "hanViet": "thoại",
       "pos": "Danh từ",
-      "meaning": "Lời nói"
+      "meaning": "Lời nói",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_857",
@@ -8699,7 +8795,8 @@
       "pinyin": "mó tuō chē",
       "hanViet": "ma thác xa",
       "pos": "Danh từ",
-      "meaning": "Xe máy"
+      "meaning": "Xe máy",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_858",
@@ -8708,7 +8805,8 @@
       "pinyin": "sī jī",
       "hanViet": "tư cơ",
       "pos": "Danh từ",
-      "meaning": "Lái xe, tài xế"
+      "meaning": "Lái xe, tài xế",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_859",
@@ -8717,7 +8815,8 @@
       "pinyin": "fēi jī",
       "hanViet": "phi cơ",
       "pos": "Danh từ",
-      "meaning": "Máy bay"
+      "meaning": "Máy bay",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_860",
@@ -8726,7 +8825,8 @@
       "pinyin": "xiǎo xīn",
       "hanViet": "tiểu tâm",
       "pos": "Động từ / Tính từ",
-      "meaning": "Cẩn thận"
+      "meaning": "Cẩn thận",
+      "cat": "cat-verbs-modal-mental"
     },
     {
       "id": "w_861",
@@ -8735,7 +8835,8 @@
       "pinyin": "suī rán",
       "hanViet": "tuy nhiên",
       "pos": "Liên từ",
-      "meaning": "Mặc dù"
+      "meaning": "Mặc dù",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_862",
@@ -8744,7 +8845,8 @@
       "pinyin": "zhù yuàn",
       "hanViet": "trú viện",
       "pos": "Động từ",
-      "meaning": "Nằm viện"
+      "meaning": "Nằm viện",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_863",
@@ -8753,7 +8855,8 @@
       "pinyin": "chū yuàn",
       "hanViet": "xuất viện",
       "pos": "Động từ",
-      "meaning": "Xuất viện"
+      "meaning": "Xuất viện",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_864",
@@ -8762,7 +8865,8 @@
       "pinyin": "yī duàn",
       "hanViet": "nhất đoạn",
       "pos": "Lượng từ",
-      "meaning": "Một đoạn, khoảng"
+      "meaning": "Một đoạn, khoảng",
+      "cat": "cat-numbers-measures"
     },
     {
       "id": "w_865",
@@ -8771,7 +8875,8 @@
       "pinyin": "hù shi",
       "hanViet": "hộ sĩ",
       "pos": "Danh từ",
-      "meaning": "Y tá"
+      "meaning": "Y tá",
+      "cat": "cat-nouns-people"
     },
     {
       "id": "w_866",
@@ -8780,7 +8885,8 @@
       "pinyin": "dān xīn",
       "hanViet": "đam tâm",
       "pos": "Động từ",
-      "meaning": "Lo lắng"
+      "meaning": "Lo lắng",
+      "cat": "cat-verbs-modal-mental"
     },
     {
       "id": "w_867",
@@ -8789,7 +8895,8 @@
       "pinyin": "jī huì",
       "hanViet": "cơ hội",
       "pos": "Danh từ",
-      "meaning": "Cơ hội"
+      "meaning": "Cơ hội",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_868",
@@ -8798,7 +8905,8 @@
       "pinyin": "bǎo",
       "hanViet": "bão",
       "pos": "Tính từ",
-      "meaning": "No"
+      "meaning": "No",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_869",
@@ -8807,7 +8915,8 @@
       "pinyin": "bào",
       "hanViet": "bão",
       "pos": "Động từ",
-      "meaning": "Ôm"
+      "meaning": "Ôm",
+      "cat": "cat-verbs-daily-move"
     },
     {
       "id": "w_870",
@@ -8816,7 +8925,8 @@
       "pinyin": "hǎo hāor",
       "hanViet": "hảo hảo nhi",
       "pos": "Phó từ",
-      "meaning": "Tốt lành, hết sức"
+      "meaning": "Tốt lành, hết sức",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_871",
@@ -8825,7 +8935,8 @@
       "pinyin": "guān xīn",
       "hanViet": "quan tâm",
       "pos": "Động từ",
-      "meaning": "Quan tâm"
+      "meaning": "Quan tâm",
+      "cat": "cat-verbs-modal-mental"
     },
     {
       "id": "w_872",
@@ -8834,7 +8945,8 @@
       "pinyin": "kāi guān",
       "hanViet": "khai quan",
       "pos": "Danh từ",
-      "meaning": "Công tắc"
+      "meaning": "Công tắc",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_873",
@@ -8843,7 +8955,8 @@
       "pinyin": "bù fen",
       "hanViet": "bộ phận",
       "pos": "Danh từ",
-      "meaning": "Bộ phận"
+      "meaning": "Bộ phận",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_874",
@@ -8852,7 +8965,8 @@
       "pinyin": "tán",
       "hanViet": "đàm",
       "pos": "Động từ",
-      "meaning": "Nói chuyện, bàn chuyện"
+      "meaning": "Nói chuyện, bàn chuyện",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_875",
@@ -8861,7 +8975,8 @@
       "pinyin": "jīng jì",
       "hanViet": "kinh tế",
       "pos": "Danh từ",
-      "meaning": "Kinh tế"
+      "meaning": "Kinh tế",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_876",
@@ -8870,7 +8985,8 @@
       "pinyin": "tǎo lùn",
       "hanViet": "thảo luận",
       "pos": "Động từ",
-      "meaning": "Thảo luận"
+      "meaning": "Thảo luận",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_877",
@@ -8879,7 +8995,8 @@
       "pinyin": "fā zhǎn",
       "hanViet": "phát triển",
       "pos": "Động từ / Danh từ",
-      "meaning": "Phát triển"
+      "meaning": "Phát triển",
+      "cat": "cat-verbs-study-work"
     },
     {
       "id": "w_878",
@@ -8888,7 +9005,8 @@
       "pinyin": "guāng pán",
       "hanViet": "quang bàn",
       "pos": "Danh từ",
-      "meaning": "Đĩa CD"
+      "meaning": "Đĩa CD",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_879",
@@ -8897,7 +9015,8 @@
       "pinyin": "bǐ rú",
       "hanViet": "thí như",
       "pos": "Phó từ",
-      "meaning": "Ví dụ"
+      "meaning": "Ví dụ",
+      "cat": "cat-adverbs-conjunctions"
     },
     {
       "id": "w_880",
@@ -8906,7 +9025,8 @@
       "pinyin": "xiāng",
       "hanViet": "hương",
       "pos": "Tính từ",
-      "meaning": "Thơm"
+      "meaning": "Thơm",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_881",
@@ -8915,7 +9035,8 @@
       "pinyin": "pǔ tōng",
       "hanViet": "phổ thông",
       "pos": "Tính từ",
-      "meaning": "Phổ thông, bình thường"
+      "meaning": "Phổ thông, bình thường",
+      "cat": "cat-adjectives"
     },
     {
       "id": "w_882",
@@ -8924,7 +9045,8 @@
       "pinyin": "fāng yán",
       "hanViet": "phương ngôn",
       "pos": "Danh từ",
-      "meaning": "Tiếng địa phương"
+      "meaning": "Tiếng địa phương",
+      "cat": "cat-nouns-food-objects"
     },
     {
       "id": "w_883",
@@ -8933,7 +9055,349 @@
       "pinyin": "nà yàng",
       "hanViet": "na dạng",
       "pos": "Đại từ",
-      "meaning": "Giống đó, giống ấy"
+      "meaning": "Giống đó, giống ấy",
+      "cat": "cat-pronouns-questions"
+    },
+    {
+      "id": "w_884",
+      "lesson": "bai-26",
+      "hanzi": "圣诞节",
+      "pinyin": "shèng dàn jié",
+      "hanViet": "",
+      "cat": "cat-nouns-time",
+      "pos": "Danh từ",
+      "meaning": "Noel",
+      "custom": false
+    },
+    {
+      "id": "w_885",
+      "lesson": "bai-26",
+      "hanzi": "快要",
+      "pinyin": "kuài yào",
+      "hanViet": "",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Phó từ",
+      "meaning": "Sắp",
+      "custom": false
+    },
+    {
+      "id": "w_886",
+      "lesson": "bai-26",
+      "hanzi": "许多",
+      "pinyin": "xǔ duō",
+      "hanViet": "",
+      "cat": "cat-numbers-measures",
+      "pos": "Số/Lượng từ",
+      "meaning": "Rất nhiều",
+      "custom": false
+    },
+    {
+      "id": "w_887",
+      "lesson": "bai-26",
+      "hanzi": "丰富",
+      "pinyin": "fēng fù",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Phong phú",
+      "custom": false
+    },
+    {
+      "id": "w_888",
+      "lesson": "bai-26",
+      "hanzi": "没想到",
+      "pinyin": "méi xiǎng dào",
+      "hanViet": "",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động từ",
+      "meaning": "Không ngờ đến",
+      "custom": false
+    },
+    {
+      "id": "w_889",
+      "lesson": "bai-26",
+      "hanzi": "成功",
+      "pinyin": "chéng gōng",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ / Tính từ",
+      "meaning": "Thành công",
+      "custom": false
+    },
+    {
+      "id": "w_890",
+      "lesson": "bai-26",
+      "hanzi": "利用",
+      "pinyin": "lì yòng",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Lợi dụng",
+      "custom": false
+    },
+    {
+      "id": "w_891",
+      "lesson": "bai-26",
+      "hanzi": "不同",
+      "pinyin": "bù tóng",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Không đồng, khác biệt",
+      "custom": false
+    },
+    {
+      "id": "w_892",
+      "lesson": "bai-26",
+      "hanzi": "态度",
+      "pinyin": "tài dù",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Thái độ",
+      "custom": false
+    },
+    {
+      "id": "w_893",
+      "lesson": "bai-26",
+      "hanzi": "迎接",
+      "pinyin": "yíng jiē",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Đón tiếp",
+      "custom": false
+    },
+    {
+      "id": "w_894",
+      "lesson": "bai-26",
+      "hanzi": "各种",
+      "pinyin": "gè zhǒng",
+      "hanViet": "",
+      "cat": "cat-numbers-measures",
+      "pos": "Số/Lượng từ",
+      "meaning": "Nhiều loại",
+      "custom": false
+    },
+    {
+      "id": "w_895",
+      "lesson": "bai-26",
+      "hanzi": "各种各样",
+      "pinyin": "gè zhǒng gè yàng",
+      "hanViet": "",
+      "cat": "cat-numbers-measures",
+      "pos": "Tính từ",
+      "meaning": "Đa dạng",
+      "custom": false
+    },
+    {
+      "id": "w_896",
+      "lesson": "bai-26",
+      "hanzi": "市场",
+      "pinyin": "shì chǎng",
+      "hanViet": "",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "meaning": "Thị trường, chợ",
+      "custom": false
+    },
+    {
+      "id": "w_897",
+      "lesson": "bai-26",
+      "hanzi": "市场部",
+      "pinyin": "shì chǎng bù",
+      "hanViet": "",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "meaning": "Phòng marketing",
+      "custom": false
+    },
+    {
+      "id": "w_898",
+      "lesson": "bai-26",
+      "hanzi": "市场价",
+      "pinyin": "shì chǎng jià",
+      "hanViet": "",
+      "cat": "cat-numbers-measures",
+      "pos": "Danh từ",
+      "meaning": "Giá thị trường",
+      "custom": false
+    },
+    {
+      "id": "w_899",
+      "lesson": "bai-26",
+      "hanzi": "到处",
+      "pinyin": "dào chù",
+      "hanViet": "",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Phó từ",
+      "meaning": "Khắp nơi",
+      "custom": false
+    },
+    {
+      "id": "w_900",
+      "lesson": "bai-26",
+      "hanzi": "教堂",
+      "pinyin": "jiào táng",
+      "hanViet": "",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "meaning": "Nhà thờ",
+      "custom": false
+    },
+    {
+      "id": "w_901",
+      "lesson": "bai-26",
+      "hanzi": "首歌",
+      "pinyin": "shǒu gē",
+      "hanViet": "",
+      "cat": "cat-numbers-measures",
+      "pos": "Lượng từ",
+      "meaning": "Bài hát",
+      "custom": false
+    },
+    {
+      "id": "w_902",
+      "lesson": "bai-26",
+      "hanzi": "歌曲",
+      "pinyin": "gē qǔ",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Bản nhạc",
+      "custom": false
+    },
+    {
+      "id": "w_903",
+      "lesson": "bai-26",
+      "hanzi": "跳",
+      "pinyin": "tiào",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Nhảy",
+      "custom": false
+    },
+    {
+      "id": "w_904",
+      "lesson": "bai-26",
+      "hanzi": "孩子",
+      "pinyin": "hái zi",
+      "hanViet": "",
+      "cat": "cat-nouns-people",
+      "pos": "Danh từ",
+      "meaning": "Đứa trẻ",
+      "custom": false
+    },
+    {
+      "id": "w_905",
+      "lesson": "bai-26",
+      "hanzi": "打算",
+      "pinyin": "dǎ suàn",
+      "hanViet": "",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động từ",
+      "meaning": "Dự định, tính toán",
+      "custom": false
+    },
+    {
+      "id": "w_906",
+      "lesson": "bai-26",
+      "hanzi": "计划",
+      "pinyin": "jì huà",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ / Động từ",
+      "meaning": "Kế hoạch (trên giấy tờ)",
+      "custom": false
+    },
+    {
+      "id": "w_907",
+      "lesson": "bai-26",
+      "hanzi": "什么时候",
+      "pinyin": "shén me shí hou",
+      "hanViet": "",
+      "cat": "cat-pronouns-questions",
+      "pos": "Đại từ",
+      "meaning": "Khi nào, bao giờ",
+      "custom": false
+    },
+    {
+      "id": "w_908",
+      "lesson": "bai-26",
+      "hanzi": "外地",
+      "pinyin": "wài dì",
+      "hanViet": "",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "meaning": "Nơi khác",
+      "custom": false
+    },
+    {
+      "id": "w_909",
+      "lesson": "bai-26",
+      "hanzi": "附近",
+      "pinyin": "fù jìn",
+      "hanViet": "",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "meaning": "Lân cận",
+      "custom": false
+    },
+    {
+      "id": "w_910",
+      "lesson": "bai-26",
+      "hanzi": "认真",
+      "pinyin": "rèn zhēn",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Chăm chỉ",
+      "custom": false
+    },
+    {
+      "id": "w_911",
+      "lesson": "bai-26",
+      "hanzi": "没意思",
+      "pinyin": "méi yì si",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Chán",
+      "custom": false
+    },
+    {
+      "id": "w_912",
+      "lesson": "bai-26",
+      "hanzi": "无聊",
+      "pinyin": "wú liáo",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Vô vị, nhàm chán",
+      "custom": false
+    },
+    {
+      "id": "w_913",
+      "lesson": "bai-26",
+      "hanzi": "要是",
+      "pinyin": "yào shi",
+      "hanViet": "",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Liên từ",
+      "meaning": "Nếu",
+      "custom": false
+    },
+    {
+      "id": "w_914",
+      "lesson": "bai-26",
+      "hanzi": "极了",
+      "pinyin": "jí le",
+      "hanViet": "",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Phó từ",
+      "meaning": "Cực kì",
+      "custom": false
     }
   ],
   "sentences": [],
