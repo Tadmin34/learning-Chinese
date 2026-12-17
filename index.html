@@ -5061,6 +5061,7 @@ Trả về JSON đúng mẫu:
         let pracIdx = 0;
         let fcIsFlipped = false;
         let fcPromptLang = 'zh'; // 'zh' | 'vi'
+        let fcSpeakOnFlip = localStorage.getItem('hanyu_flashcard_speak_on_flip') === 'true';
         let pracAutoPinyin = false; // Công tắc tổng: false = Mặc định tắt Pinyin; true = Mặc định bật Pinyin
         let revealPinyinHint = false;
         let fcShowPinyin = false;
@@ -5102,6 +5103,21 @@ Trả về JSON đúng mẫu:
             fcShowPinyin = revealPinyinHint;
             if (typeof writeShowPinyin !== 'undefined') writeShowPinyin = revealPinyinHint;
             renderQuizCard();
+        }
+
+        function toggleFlashcardSpeakOnFlip(evt) {
+            if (evt) evt.stopPropagation();
+            fcSpeakOnFlip = !fcSpeakOnFlip;
+            try { localStorage.setItem('hanyu_flashcard_speak_on_flip', String(fcSpeakOnFlip)); } catch (error) {}
+            renderQuizCard();
+        }
+
+        function flipFlashcard() {
+            fcIsFlipped = !fcIsFlipped;
+            renderQuizCard();
+            if (fcIsFlipped && fcSpeakOnFlip && pracDeck[pracIdx]) {
+                speakChinese(pracDeck[pracIdx].hanzi);
+            }
         }
         let pracRight = 0;
         let pracWrong = 0;
@@ -5453,16 +5469,19 @@ Trả về JSON đúng mẫu:
                 box.innerHTML = `
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text-muted);flex-wrap:wrap;gap:4px;">
                         <span>Thẻ <b>${pracIdx + 1} / ${pracDeck.length}</b></span>
-                        <div style="display:flex;gap:6px;">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                             <button type="button" class="btn-icon" style="padding:2px 8px;font-size:11.5px;" onclick="toggleCardPinyin(event)">
                                 ${fcShowPinyin ? '🙈 Ẩn Pinyin' : '👁️ Hiện Pinyin'}
                             </button>
                             <button type="button" class="btn-icon" style="padding:2px 8px;font-size:11.5px;" onclick="fcPromptLang=(fcPromptLang==='zh'?'vi':'zh');renderQuizCard();">
                                 🔄 Mặt trước: ${fcPromptLang === 'zh' ? 'Chữ Hán' : 'Tiếng Việt'}
                             </button>
+                            <button type="button" class="btn-icon" style="padding:2px 8px;font-size:11.5px;${fcSpeakOnFlip ? 'background:#ecfdf5;border-color:#6ee7b7;color:#047857;' : ''}" aria-pressed="${fcSpeakOnFlip}" onclick="toggleFlashcardSpeakOnFlip(event)">
+                                ${fcSpeakOnFlip ? '🔊 Tự đọc: Bật' : '🔇 Tự đọc: Tắt'}
+                            </button>
                         </div>
                     </div>
-                    <div class="fc-card" onclick="fcIsFlipped=!fcIsFlipped;renderQuizCard();">
+                    <div class="fc-card" onclick="flipFlashcard()">
                         <div class="fc-top-left">
                             <span class="lesson-pill">${escapeHtml(lesShort)}</span>
                             <span class="pos-pill">${escapeHtml(w.pos || 'Từ vựng')}</span>
