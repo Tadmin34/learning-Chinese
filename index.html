@@ -6059,14 +6059,15 @@ Trả về JSON đúng mẫu:
         let aiReadingShowPinyin = false;
         let aiReadingShowAnswer = false;
         let aiReadingShowWordPinyin = false;
-        let aiReadingStyle = 'paragraph'; // 'paragraph' (Đoạn văn ngắn 3-4 câu) | 'dialogue' (Hội thoại 2 người)
+        let aiReadingStyle = 'paragraph'; // 'paragraph' (Đoạn văn ngắn 3-4 câu) | 'long_paragraph' (Đoạn văn dài 10-14 câu) | 'dialogue' (Hội thoại)
         let aiReadingUserTrans = '';
         let aiReadingEvalResult = '';
         let aiReadingEvalLoading = false;
 
         function sampleReadingWords() {
             const pool = pracDeck.length > 0 ? pracDeck : db.words;
-            const count = Math.min(6, pool.length);
+            const targetCount = aiReadingStyle === 'long_paragraph' ? 10 : 6;
+            const count = Math.min(targetCount, pool.length);
             aiReadingWords = shuffleList(pool).slice(0, count);
         }
 
@@ -6082,8 +6083,9 @@ Trả về JSON đúng mẫu:
                     <div class="reading-controls">
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                             <strong style="font-size:13.5px;color:var(--primary-dark);">🤖 AI Tạo Đoạn Văn Từ Kho Từ Vựng:</strong>
-                            <select id="aiReadingStyleSelect" class="jump-select" style="max-width:175px;" onchange="aiReadingStyle=this.value">
+                            <select id="aiReadingStyleSelect" class="jump-select" style="max-width:215px;" onchange="aiReadingStyle=this.value; sampleReadingWords(); renderQuizCard();">
                                 <option value="paragraph" ${aiReadingStyle === 'paragraph' ? 'selected' : ''}>📄 Đoạn văn ngắn (3–4 câu)</option>
+                                <option value="long_paragraph" ${aiReadingStyle === 'long_paragraph' ? 'selected' : ''}>📜 Đoạn văn dài (10–14 câu)</option>
                                 <option value="dialogue" ${aiReadingStyle === 'dialogue' ? 'selected' : ''}>💬 Hội thoại giao tiếp</option>
                             </select>
                             <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#065f46;background:#ecfdf5;border:1px solid #6ee7b7;padding:4px 8px;border-radius:7px;cursor:pointer;" title="Bắt buộc AI chỉ dùng các từ bạn đã học trong bộ lọc bài học hiện tại">
@@ -6217,15 +6219,41 @@ Trả về JSON đúng mẫu:
                         ` : ''}
                     `}
 
-                    <!-- Cấu hình Google Gemini API Key trực tiếp ngay tại đây -->
+                    <!-- Cấu hình Nguồn AI Miễn Phí trực tiếp ngay tại đây -->
                     <div style="margin-top:12px;background:#ffffff;padding:9px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;">
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-                            <span style="font-weight:700;color:var(--secondary);">🔑 Google Gemini API Key ${savedGeminiKey ? '<span style="color:#047857;">(✅ Đã lưu Key)</span>' : '<span style="color:#b45309;">(Khuyên dùng để gọi AI 100% thành công)</span>'}:</span>
-                            <div style="display:flex;gap:5px;flex:1;min-width:220px;max-width:380px;">
-                                <input type="password" id="geminiApiKeyInput" class="form-control" style="padding:4px 8px;font-size:12px;" placeholder="Dán mã AIzaSy... vào đây" value="${escapeHtml(savedGeminiKey)}">
-                                <button type="button" class="btn-icon btn-add" style="padding:4px 10px;font-size:11.5px;" onclick="const v=document.getElementById('geminiApiKeyInput').value.trim(); if(v){localStorage.setItem('hanyu_gemini_api_key',v); if(document.getElementById('inpGeminiKey'))document.getElementById('inpGeminiKey').value=v; alert('✅ Đã lưu Gemini API Key!'); renderQuizCard();} else {localStorage.removeItem('hanyu_gemini_api_key'); alert('🗑️ Đã xóa Key!'); renderQuizCard();}">💾 Lưu</button>
-                            </div>
-                        </div>
+                        ${(() => {
+                            const curProv = localStorage.getItem('hanyu_ai_provider') || 'auto';
+                            const keyMap = {
+                                gemini: { storage: 'hanyu_gemini_api_key', label: 'Google Gemini Key (aistudio.google.com)', placeholder: 'Dán mã AIzaSy... vào đây' },
+                                groq: { storage: 'hanyu_groq_api_key', label: 'Groq Key miễn phí (console.groq.com)', placeholder: 'Dán mã gsk_... vào đây' },
+                                openrouter: { storage: 'hanyu_openrouter_api_key', label: 'OpenRouter Key miễn phí (openrouter.ai)', placeholder: 'Dán mã sk-or-... vào đây' }
+                            };
+                            const keyInfo = keyMap[curProv] || (curProv === 'auto' ? keyMap.gemini : null);
+                            const curKeyVal = keyInfo ? (localStorage.getItem(keyInfo.storage) || '') : '';
+                            return `
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                        <span style="font-weight:700;color:var(--secondary);">🤖 Nguồn AI:</span>
+                                        <select class="jump-select" style="font-size:12px;padding:4px 8px;max-width:250px;" onchange="localStorage.setItem('hanyu_ai_provider', this.value); renderQuizCard();">
+                                            <option value="auto" ${curProv === 'auto' ? 'selected' : ''}>✨ Tự động (Miễn phí không cần Key)</option>
+                                            <option value="pollinations" ${curProv === 'pollinations' ? 'selected' : ''}>🆓 Pollinations AI (Không cần Key)</option>
+                                            <option value="gemini" ${curProv === 'gemini' ? 'selected' : ''}>🔑 Google Gemini (Key miễn phí)</option>
+                                            <option value="groq" ${curProv === 'groq' ? 'selected' : ''}>⚡ Groq Llama/Qwen (Key miễn phí)</option>
+                                            <option value="openrouter" ${curProv === 'openrouter' ? 'selected' : ''}>🌐 OpenRouter (:free)</option>
+                                        </select>
+                                        ${(curProv === 'pollinations' || (curProv === 'auto' && !savedGeminiKey))
+                                            ? '<span style="color:#047857;font-weight:700;">✅ Đang chạy miễn phí không cần Key</span>'
+                                            : (curKeyVal ? '<span style="color:#047857;font-weight:700;">✅ Đã lưu Key</span>' : '<span style="color:#b45309;">⚠️ Chưa có Key (sẽ tự fallback sang Pollinations miễn phí)</span>')}
+                                    </div>
+                                    ${keyInfo ? `
+                                        <div style="display:flex;gap:5px;flex:1;min-width:220px;max-width:380px;">
+                                            <input type="password" id="aiProviderKeyInput" class="form-control" style="padding:4px 8px;font-size:12px;" placeholder="${keyInfo.placeholder}" value="${escapeHtml(curKeyVal)}">
+                                            <button type="button" class="btn-icon btn-add" style="padding:4px 10px;font-size:11.5px;" onclick="const v=document.getElementById('aiProviderKeyInput').value.trim(); const st='${keyInfo.storage}'; if(v){localStorage.setItem(st,v); if(st==='hanyu_gemini_api_key' && document.getElementById('inpGeminiKey'))document.getElementById('inpGeminiKey').value=v; alert('✅ Đã lưu API Key!'); renderQuizCard();} else {localStorage.removeItem(st); alert('🗑️ Đã xóa Key!'); renderQuizCard();}">💾 Lưu</button>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        })()}
                     </div>
                 </div>
             `;
@@ -6290,41 +6318,12 @@ Trả về JSON đúng mẫu:
         }
 
         async function callAITextAPI(systemPrompt, userPrompt, expectJson = true) {
+            const provider = localStorage.getItem('hanyu_ai_provider') || 'auto';
             const geminiKey = (localStorage.getItem('hanyu_gemini_api_key') || '').trim();
+            const groqKey = (localStorage.getItem('hanyu_groq_api_key') || '').trim();
+            const openrouterKey = (localStorage.getItem('hanyu_openrouter_api_key') || '').trim();
 
-            // 1. Ưu tiên gọi trực tiếp Google Gemini nếu có Key (Nhanh, chuẩn JSON 100%)
-            if (geminiKey) {
-                const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-                let lastGemErr = null;
-                for (const m of models) {
-                    try {
-                        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-                        const body = {
-                            contents: [{ parts: [{ text: systemPrompt + "\n\n" + userPrompt }] }],
-                            generationConfig: expectJson ? { responseMimeType: "application/json" } : {}
-                        };
-                        const res = await fetch(geminiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(body)
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                            if (text) return text;
-                        } else {
-                            const errObj = await res.json().catch(() => ({}));
-                            lastGemErr = new Error(errObj?.error?.message || ('Gemini HTTP ' + res.status));
-                        }
-                    } catch (e) {
-                        lastGemErr = e;
-                    }
-                }
-                console.warn('Gemini API không thành công, thử chuyển sang API miễn phí:', lastGemErr);
-            }
-
-            // 2. Gọi API AI miễn phí (không cần Key) với giới hạn thời gian chờ 15s mỗi cổng
-            const fetchWithTimeout = async (url, options, timeoutMs = 15000) => {
+            const fetchWithTimeout = async (url, options, timeoutMs = 40000) => {
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), timeoutMs);
                 try {
@@ -6334,6 +6333,74 @@ Trả về JSON đúng mẫu:
                 }
             };
 
+            const callOpenAICompat = async (url, apiKey, models, extraHeaders = {}) => {
+                for (const m of models) {
+                    try {
+                        const headers = {
+                            'Content-Type': 'application/json',
+                            ...(apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {}),
+                            ...extraHeaders
+                        };
+                        const body = {
+                            model: m,
+                            messages: [
+                                { role: 'system', content: systemPrompt },
+                                { role: 'user', content: userPrompt }
+                            ],
+                            ...(expectJson ? { response_format: { type: 'json_object' } } : {})
+                        };
+                        const res = await fetchWithTimeout(url, { method: 'POST', headers, body: JSON.stringify(body) }, 40000);
+                        if (res.ok) {
+                            const data = await res.json();
+                            const text = data?.choices?.[0]?.message?.content;
+                            if (text) return text;
+                        }
+                    } catch (e) {
+                        console.warn(`API ${m} lỗi:`, e);
+                    }
+                }
+                return null;
+            };
+
+            // 1. Groq (Miễn phí, siêu nhanh nếu có Key)
+            if ((provider === 'groq' || (provider === 'auto' && !geminiKey)) && groqKey) {
+                const res = await callOpenAICompat('https://api.groq.com/openai/v1/chat/completions', groqKey, ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']);
+                if (res) return res;
+            }
+
+            // 2. OpenRouter (:free models nếu có Key)
+            if (provider === 'openrouter' && openrouterKey) {
+                const res = await callOpenAICompat('https://openrouter.ai/api/v1/chat/completions', openrouterKey, ['google/gemma-3-27b-it:free', 'meta-llama/llama-3.3-70b-instruct:free'], { 'HTTP-Referer': location.origin });
+                if (res) return res;
+            }
+
+            // 3. Google Gemini (nếu chọn Gemini hoặc chế độ Auto có Key)
+            if ((provider === 'gemini' || provider === 'auto') && geminiKey) {
+                const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+                for (const m of models) {
+                    try {
+                        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+                        const body = {
+                            contents: [{ parts: [{ text: systemPrompt + "\n\n" + userPrompt }] }],
+                            generationConfig: expectJson ? { responseMimeType: "application/json" } : {}
+                        };
+                        const res = await fetchWithTimeout(geminiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(body)
+                        }, 40000);
+                        if (res.ok) {
+                            const data = await res.json();
+                            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (text) return text;
+                        }
+                    } catch (e) {
+                        console.warn('Gemini API lỗi:', e);
+                    }
+                }
+            }
+
+            // 4. Pollinations AI (100% miễn phí, không cần API Key)
             const endpoints = [
                 {
                     url: 'https://text.pollinations.ai/openai',
@@ -6373,14 +6440,13 @@ Trả về JSON đúng mẫu:
                 }
             ];
 
-            let lastErr = null;
             for (const ep of endpoints) {
                 try {
                     const res = await fetchWithTimeout(ep.url, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(ep.body)
-                    }, 15000);
+                    }, 40000);
 
                     if (res.ok) {
                         const raw = await res.text();
@@ -6390,21 +6456,17 @@ Trả về JSON đúng mẫu:
                             const msg = parsed?.choices?.[0]?.message?.content;
                             if (msg) return msg;
                         } catch (_) {
-                            // Pollinations / trả về text trực tiếp
+                            // Pollinations trả về text trực tiếp
                         }
                         return raw;
-                    } else {
-                        lastErr = new Error('HTTP ' + res.status);
                     }
                 } catch (e) {
-                    lastErr = e;
+                    console.warn('Pollinations endpoint lỗi:', e);
                 }
             }
 
             throw new Error(
-                geminiKey
-                    ? 'Không gọi được cả Gemini API và máy chủ AI miễn phí. Vui lòng kiểm tra lại Gemini API Key hoặc kết nối mạng!'
-                    : 'Máy chủ AI miễn phí (Pollinations) đang quá tải hoặc chặn truy cập từ trình duyệt. Hãy dán Gemini API Key miễn phí (lấy tại aistudio.google.com) vào ô bên dưới để chạy mượt 100%!'
+                'Không gọi được API AI miễn phí (Pollinations) hoặc Key hiện tại đang lỗi/quá tải. Bạn có thể thử lại hoặc chuyển sang Groq / Google Gemini (miễn phí) ở mục Nguồn AI bên dưới!'
             );
         }
 
@@ -6424,8 +6486,13 @@ Trả về JSON đúng mẫu:
 
             const vocabListStr = aiReadingWords.map(w => `${w.hanzi} (${w.meaning})`).join(', ');
             const styleDesc = aiReadingStyle === 'dialogue'
-                ? 'một đoạn hội thoại ngắn (4 câu trao đổi qua lại giữa A và B)'
-                : 'một đoạn văn ngắn tự nhiên (3 đến 4 câu liên kết mạch lạc)';
+                ? 'một đoạn hội thoại ngắn (4 đến 6 câu trao đổi qua lại giữa A và B)'
+                : aiReadingStyle === 'long_paragraph'
+                    ? 'một bài văn/câu chuyện dài mạch lạc (10 đến 14 câu, khoảng 180 đến 280 chữ Hán, chia thành 2–3 đoạn rõ ràng bằng xuống dòng \\n\\n, có mở đầu, diễn biến và kết thúc tự nhiên)'
+                    : 'một đoạn văn ngắn tự nhiên (3 đến 4 câu liên kết mạch lạc)';
+            const minVocabCount = aiReadingStyle === 'long_paragraph'
+                ? Math.min(8, aiReadingWords.length)
+                : Math.min(4, aiReadingWords.length);
 
             let lockInstruction = '';
             if (aiReadingLockVocab) {
@@ -6443,7 +6510,7 @@ QUY TẮC BẮT BUỘC (KHÓA TỪ VỰNG ĐÃ HỌC):
 - Giữ câu văn ngắn gọn, tự nhiên, dễ hiểu đúng sát từ vựng học viên đã học.`;
             }
             const systemPrompt = `Bạn là giáo viên dạy tiếng Trung. Hãy sáng tác ${styleDesc} bằng chữ Hán giản thể. ${lockInstruction} Chỉ trả về đúng định dạng JSON hợp lệ, không thêm markdown.`;
-            const userPrompt = `Hãy tạo ${styleDesc} có sử dụng ít nhất 4 từ trong nhóm từ trọng tâm sau: ${vocabListStr}.${aiReadingLockVocab ? '\nLưu ý: Mọi từ khác trong đoạn văn cũng phải nằm trong danh sách từ đã học ở trên, tránh tối đa từ mới.' : ''}
+            const userPrompt = `Hãy tạo ${styleDesc} có sử dụng ít nhất ${minVocabCount} từ trong nhóm từ trọng tâm sau: ${vocabListStr}.${aiReadingLockVocab ? '\nLưu ý: Mọi từ khác trong đoạn văn cũng phải nằm trong danh sách từ đã học ở trên, tránh tối đa từ mới.' : ''}
 Trả về JSON theo đúng cấu trúc:
 {
   "title": "Tiêu đề ngắn bằng chữ Hán (kèm nghĩa Việt)",
