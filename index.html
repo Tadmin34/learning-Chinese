@@ -2894,6 +2894,7 @@
         <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="./bo_thu_214.js"></script>
+    <script src="./grammar_hsk_1_6.js"></script>
 </head>
 <body>
 
@@ -2907,7 +2908,7 @@
                 <button class="seg-btn" id="btn-show-p3" onclick="setViewMode('part3')">🧩 Phần 3 (214 Bộ Thủ)</button>
                 <button class="seg-btn" id="btn-show-network" onclick="setViewMode('network')" style="color:#047857;font-weight:700;">🕸️ Liên Kết Từ</button>
                 <button class="seg-btn" id="btn-show-dict" onclick="setViewMode('dict')">📖 Tra Từ Điển</button>
-                <button class="seg-btn" id="btn-show-hsk" onclick="setViewMode('hsk')" style="color:#7c3aed;font-weight:700;">🎓 HSK 1–3</button>
+                <button class="seg-btn" id="btn-show-hsk" onclick="setViewMode('hsk')" style="color:#7c3aed;font-weight:700;">🎓 HSK 1–6</button>
                 <button class="seg-btn" id="btn-show-practice" onclick="setViewMode('practice')">🎯 Luyện Tập</button>
                 <button class="seg-btn" id="btn-show-mistakes" onclick="openMistakeZone()" style="color:#b91c1c;">❌ Câu Sai (<span id="navMistakeBadge">0</span>)</button>
                 <button class="seg-btn" id="btn-show-custom" onclick="setViewMode('custom')">⭐ Từ mới thêm</button>
@@ -3239,14 +3240,20 @@
             <div id="part3-sections"></div>
         </div>
 
-        <!-- KHU RIÊNG: TỪ VỰNG HSK 1–3, ĐỌC TỪ FILE JS RIÊNG, KHÔNG GỘP VÀO TỪ ĐIỂN CHÍNH -->
+        <!-- KHU RIÊNG: TỪ VỰNG HSK 1–3 & NGỮ PHÁP HSK 1–6, ĐỌC TỪ FILE JS RIÊNG -->
         <section id="hsk-wrapper" class="hidden-section no-print" aria-labelledby="hsk-title">
             <div class="part-banner" style="background:linear-gradient(120deg,#6d28d9,#4f46e5);">
                 <div>
-                    <h2 id="hsk-title">🎓 TỪ VỰNG HSK 1–3 (HSK 3.0)</h2>
-                    <p>Khu học riêng lấy dữ liệu từ ba file HSK 1, HSK 2 và HSK 3 trong thư mục <code>words</code>. Dữ liệu này không nhập, sửa hoặc lưu cùng từ điển bài học.</p>
+                    <h2 id="hsk-title">🎓 HỌC &amp; LUYỆN HSK 1–6</h2>
+                    <p>Từ vựng HSK 1–3 và hệ thống Ngữ pháp + Bài tập HSK 1–6 (trích xuất từ <code>HSK 1-6 Grammar.pdf</code> vào <code>grammar_hsk_1_6.js</code>).</p>
                 </div>
             </div>
+            <div class="practice-subtabs no-print" style="margin-bottom:12px;">
+                <button type="button" class="psub-btn active" id="hskSubBtn-vocab" onclick="switchHskSubtab('vocab')">📘 Từ vựng HSK 1–3</button>
+                <button type="button" class="psub-btn" id="hskSubBtn-grammar" onclick="switchHskSubtab('grammar')" style="border-color:#7c3aed;color:#5b21b6;">📐 Ngữ pháp HSK 1–6</button>
+                <button type="button" class="psub-btn" id="hskSubBtn-quiz" onclick="switchHskSubtab('quiz')" style="border-color:#059669;color:#065f46;">📝 Bài tập Ngữ pháp HSK 1–6</button>
+            </div>
+            <div id="hskVocabSection">
             <div class="hsk-controls no-print">
                 <label for="hskLevelFilter">Cấp độ</label>
                 <select id="hskLevelFilter" class="jump-select" onchange="filterHskWords()">
@@ -3318,6 +3325,58 @@
                     <button class="btn-icon" id="hskOverlapNext" onclick="changeHskOverlapPage(1)">Sau →</button>
                 </div>
             </details>
+            </div>
+
+            <!-- SUBTAB 2: NGỮ PHÁP HSK 1–6 -->
+            <div id="hskGrammarSection" style="display:none;">
+                <div class="hsk-controls no-print">
+                    <label for="hskGrammarLevelFilter">Cấp độ</label>
+                    <select id="hskGrammarLevelFilter" class="jump-select" onchange="filterHskGrammar()">
+                        <option value="all">Tất cả HSK 1–6</option>
+                        <option value="1">HSK 1</option>
+                        <option value="2">HSK 2</option>
+                        <option value="3">HSK 3</option>
+                        <option value="4">HSK 4</option>
+                        <option value="5">HSK 5</option>
+                        <option value="6">HSK 6</option>
+                    </select>
+                    <input id="hskGrammarSearch" class="search-input" type="search" placeholder="🔍 Tìm cấu trúc, pinyin, nghĩa, ví dụ..." oninput="filterHskGrammar()">
+                    <span id="hskGrammarCount" class="stat-pill"></span>
+                </div>
+                <div class="hsk-table-wrap">
+                    <table class="hsk-table">
+                        <thead>
+                            <tr>
+                                <th style="width:72px;">HSK</th>
+                                <th style="width:180px;">Cấu trúc</th>
+                                <th style="width:140px;">Pinyin</th>
+                                <th>Ý nghĩa &amp; Cách dùng</th>
+                                <th style="width:320px;">Ví dụ (Chạm 🔊 để nghe)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hskGrammarBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUBTAB 3: BÀI TẬP NGỮ PHÁP HSK 1–6 -->
+            <div id="hskGrammarQuizSection" style="display:none;">
+                <div class="hsk-controls no-print">
+                    <label for="hskQuizLevelFilter">Cấp độ luyện</label>
+                    <select id="hskQuizLevelFilter" class="jump-select" onchange="startGrammarQuiz()">
+                        <option value="all">Tất cả HSK 1–6</option>
+                        <option value="1">HSK 1</option>
+                        <option value="2">HSK 2</option>
+                        <option value="3">HSK 3</option>
+                        <option value="4">HSK 4</option>
+                        <option value="5">HSK 5</option>
+                        <option value="6">HSK 6</option>
+                    </select>
+                    <button type="button" class="btn-icon btn-add" onclick="startGrammarQuiz()">🔀 Đề mới</button>
+                    <span class="stat-pill" id="hskQuizScorePill">✅ Đúng: 0 / 0</span>
+                </div>
+                <div id="hskGrammarQuizBox" class="practice-card" style="margin-top:10px;"></div>
+            </div>
         </section>
     </div>
 
@@ -7267,6 +7326,200 @@ Trả về JSON theo đúng cấu trúc:
         function changeHskOverlapPage(delta) {
             hskOverlapPage += delta;
             renderHskOverlapTable();
+        }
+
+        /* ==================== HSK 1-6 NGỮ PHÁP & BÀI TẬP ==================== */
+        let hskGrammarQuizState = { pool: [], idx: 0, right: 0, total: 0, answered: false };
+
+        function switchHskSubtab(tab) {
+            const vocabEl = document.getElementById('hskVocabSection');
+            const gramEl = document.getElementById('hskGrammarSection');
+            const quizEl = document.getElementById('hskGrammarQuizSection');
+            ['vocab', 'grammar', 'quiz'].forEach(k => {
+                const btn = document.getElementById('hskSubBtn-' + k);
+                if (btn) btn.classList.toggle('active', k === tab);
+            });
+            if (vocabEl) vocabEl.style.display = tab === 'vocab' ? '' : 'none';
+            if (gramEl) gramEl.style.display = tab === 'grammar' ? '' : 'none';
+            if (quizEl) quizEl.style.display = tab === 'quiz' ? '' : 'none';
+            if (tab === 'grammar') filterHskGrammar();
+            if (tab === 'quiz' && (!hskGrammarQuizState.pool || hskGrammarQuizState.pool.length === 0)) {
+                startGrammarQuiz();
+            }
+        }
+
+        function filterHskGrammar() {
+            const data = Array.isArray(window.HSK_GRAMMAR_1_6) ? window.HSK_GRAMMAR_1_6 : [];
+            const levelEl = document.getElementById('hskGrammarLevelFilter');
+            const searchEl = document.getElementById('hskGrammarSearch');
+            const bodyEl = document.getElementById('hskGrammarBody');
+            const countEl = document.getElementById('hskGrammarCount');
+            if (!bodyEl) return;
+
+            const lvl = levelEl ? levelEl.value : 'all';
+            const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+            const filtered = data.filter(item => {
+                if (lvl !== 'all' && String(item.hsk) !== lvl) return false;
+                if (!q) return true;
+                return (
+                    (item.s || '').toLowerCase().includes(q) ||
+                    (item.py || '').toLowerCase().includes(q) ||
+                    (item.m || '').toLowerCase().includes(q) ||
+                    (item.ex || '').toLowerCase().includes(q) ||
+                    (item.exVi || '').toLowerCase().includes(q) ||
+                    (item.code || '').toLowerCase().includes(q)
+                );
+            });
+
+            if (countEl) countEl.textContent = filtered.length + ' cấu trúc';
+            if (filtered.length === 0) {
+                bodyEl.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Không tìm thấy cấu trúc ngữ pháp phù hợp.</td></tr>';
+                return;
+            }
+
+            const levelColors = { 1: '#eab308', 2: '#0284c7', 3: '#ea580c', 4: '#dc2626', 5: '#1e3a8a', 6: '#6d28d9' };
+            bodyEl.innerHTML = filtered.map(item => `
+                <tr>
+                    <td>
+                        <span style="display:inline-block;padding:2px 8px;border-radius:999px;color:#fff;font-weight:700;font-size:11.5px;background:${levelColors[item.hsk] || '#475569'};">
+                            HSK ${item.hsk}
+                        </span>
+                        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(item.code || '')}</div>
+                    </td>
+                    <td class="hsk-hanzi" style="font-size:16.5px;font-weight:700;">${escapeHtml(item.s)}</td>
+                    <td style="font-size:13px;color:var(--primary);font-weight:600;">${escapeHtml(item.py)}</td>
+                    <td style="font-size:13px;">${escapeHtml(item.m)}</td>
+                    <td>
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;">
+                            <div>
+                                <div style="font-size:14.5px;font-weight:600;color:#0f172a;">${escapeHtml(item.ex)}</div>
+                                <div style="font-size:12px;color:#475569;">${escapeHtml(item.exPy)}</div>
+                                <div style="font-size:12.5px;color:#047857;">➔ ${escapeHtml(item.exVi)}</div>
+                            </div>
+                            <button type="button" class="btn-icon" style="padding:3px 7px;font-size:12px;flex-shrink:0;" onclick="speakChinese('${escapeHtml(item.ex)}', event)" title="Nghe ví dụ">🔊</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function startGrammarQuiz() {
+            const data = Array.isArray(window.HSK_GRAMMAR_1_6) ? window.HSK_GRAMMAR_1_6 : [];
+            const levelEl = document.getElementById('hskQuizLevelFilter');
+            const lvl = levelEl ? levelEl.value : 'all';
+            const pool = data.filter(item => lvl === 'all' || String(item.hsk) === lvl);
+            hskGrammarQuizState = {
+                pool: shuffleList(pool),
+                idx: 0,
+                right: 0,
+                total: 0,
+                answered: false
+            };
+            renderGrammarQuizCard();
+        }
+
+        function renderGrammarQuizCard() {
+            const box = document.getElementById('hskGrammarQuizBox');
+            const scorePill = document.getElementById('hskQuizScorePill');
+            if (!box) return;
+            if (scorePill) {
+                scorePill.textContent = `✅ Đúng: ${hskGrammarQuizState.right} / ${hskGrammarQuizState.total}`;
+            }
+
+            const pool = hskGrammarQuizState.pool;
+            if (!pool || pool.length < 4) {
+                box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">Chưa đủ dữ liệu ngữ pháp cho cấp độ này.</div>';
+                return;
+            }
+            if (hskGrammarQuizState.idx >= pool.length) {
+                box.innerHTML = `
+                    <div style="text-align:center;padding:24px;">
+                        <h3 style="margin-bottom:8px;">🎉 Hoàn thành vòng luyện tập!</h3>
+                        <p style="font-size:15px;margin-bottom:14px;">Bạn trả lời đúng <b>${hskGrammarQuizState.right} / ${hskGrammarQuizState.total}</b> câu.</p>
+                        <button type="button" class="btn-icon btn-add" onclick="startGrammarQuiz()">🔄 Luyện lại</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const cur = pool[hskGrammarQuizState.idx];
+            const allData = Array.isArray(window.HSK_GRAMMAR_1_6) ? window.HSK_GRAMMAR_1_6 : pool;
+            const distractors = shuffleList(allData.filter(x => x.s !== cur.s)).slice(0, 3);
+            const options = shuffleList([cur, ...distractors]);
+            hskGrammarQuizState.currentOptions = options;
+            hskGrammarQuizState.answered = false;
+
+            box.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                    <span class="lesson-pill">HSK ${cur.hsk} • Bài ${escapeHtml(cur.code || '')}</span>
+                    <span style="font-size:12px;color:var(--text-muted);">Câu ${hskGrammarQuizState.idx + 1} / ${pool.length}</span>
+                </div>
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-bottom:12px;">
+                    <div style="font-size:12.5px;color:#475569;margin-bottom:6px;font-weight:700;">❓ Chọn cấu trúc ngữ pháp phù hợp với câu ví dụ sau:</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <div style="font-size:20px;font-weight:800;color:#0f172a;">${escapeHtml(cur.ex)}</div>
+                        <button type="button" class="btn-icon" onclick="speakChinese('${escapeHtml(cur.ex)}', event)">🔊 Nghe</button>
+                    </div>
+                    <div style="font-size:13.5px;color:#047857;margin-top:6px;">➔ Nghĩa: <b>${escapeHtml(cur.exVi)}</b></div>
+                </div>
+                <div class="mc-options-grid" id="hskGrammarOptions">
+                    ${options.map((opt, i) => `
+                        <button type="button" class="mc-opt-btn" id="hskGramOpt-${i}" onclick="answerGrammarQuiz(${i})" style="text-align:left;padding:10px 12px;">
+                            <div style="font-size:15.5px;font-weight:700;color:#0f172a;">${escapeHtml(opt.s)}</div>
+                            <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(opt.py)} — ${escapeHtml(opt.m)}</div>
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="hskGrammarFeedback" style="margin-top:12px;"></div>
+            `;
+        }
+
+        function answerGrammarQuiz(optIdx) {
+            if (hskGrammarQuizState.answered) return;
+            hskGrammarQuizState.answered = true;
+            hskGrammarQuizState.total++;
+
+            const cur = hskGrammarQuizState.pool[hskGrammarQuizState.idx];
+            const chosen = hskGrammarQuizState.currentOptions[optIdx];
+            const isCorrect = chosen && chosen.s === cur.s;
+            if (isCorrect) hskGrammarQuizState.right++;
+
+            hskGrammarQuizState.currentOptions.forEach((opt, i) => {
+                const btn = document.getElementById('hskGramOpt-' + i);
+                if (!btn) return;
+                btn.disabled = true;
+                if (opt.s === cur.s) {
+                    btn.style.background = '#dcfce7';
+                    btn.style.borderColor = '#16a34a';
+                } else if (i === optIdx && !isCorrect) {
+                    btn.style.background = '#fee2e2';
+                    btn.style.borderColor = '#dc2626';
+                }
+            });
+
+            const scorePill = document.getElementById('hskQuizScorePill');
+            if (scorePill) {
+                scorePill.textContent = `✅ Đúng: ${hskGrammarQuizState.right} / ${hskGrammarQuizState.total}`;
+            }
+
+            const fb = document.getElementById('hskGrammarFeedback');
+            if (fb) {
+                fb.innerHTML = `
+                    <div class="quiz-msg ${isCorrect ? 'ok' : 'err'}" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <div>
+                            ${isCorrect ? '✅ <b>Chính xác!</b>' : `❌ <b>Chưa đúng.</b> Đáp án đúng là: <b>${escapeHtml(cur.s)}</b> (${escapeHtml(cur.py)})`}
+                            <div style="font-size:12.5px;margin-top:3px;">📌 ${escapeHtml(cur.m)} — <i>${escapeHtml(cur.exPy)}</i></div>
+                        </div>
+                        <button type="button" class="btn-icon btn-add" onclick="nextGrammarQuizQuestion()">Câu tiếp theo →</button>
+                    </div>
+                `;
+            }
+        }
+
+        function nextGrammarQuizQuestion() {
+            hskGrammarQuizState.idx++;
+            renderGrammarQuizCard();
         }
 
         /* ==================== VIEW MODES, FILTER & NAVIGATION ==================== */

@@ -1,0 +1,9 @@
+﻿*
+!.gitignore
+!index.html
+!tu_dien_tieng_trung.json
+!du_lieu_ke_thua_tieng_trung.json
+!bo_thu_214.js
+!grammar_hsk_1_6.js
+!words/
+!words/**
