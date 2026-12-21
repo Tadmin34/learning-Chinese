@@ -10760,7 +10760,8 @@ function vdPlayerHtml() {
     if (!vdVideoId) {
         return `<div class="vd-player-empty"><span class="vd-player-empty-icon">🎬</span><b>Dán link video YouTube rồi bấm “Mở video”</b><span>Hỗ trợ link watch?v=…, youtu.be/…, shorts/…, live/…</span></div>`;
     }
-    return `<div class="vd-player"><iframe src="https://www.youtube.com/embed/${vdVideoId}?rel=0" title="Video nghe chép chính tả" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+    const pageOrigin = window.location.origin && window.location.origin !== 'null' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
+    return `<div class="vd-player"><iframe src="https://www.youtube.com/embed/${vdVideoId}?rel=0${pageOrigin}" title="Video nghe chép chính tả" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
 }
 
 function vdVideoWatchUrl() {
