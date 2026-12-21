@@ -63,6 +63,8 @@
             --blue-300: #93c5fd;
             --blue-600: #2563eb;
             --blue-700: #1d4ed8;
+            --cyan-600: #0891b2;
+            --cyan-800: #155e75;
             --slate-50: #f8fafc;
             --slate-100: #f1f5f9;
             --slate-200: #e2e8f0;
@@ -2713,6 +2715,37 @@
             border-color: var(--secondary);
         }
 
+        /* ==================== NGHE CHÉP CHÍNH TẢ TỪ VIDEO (YOUTUBE) ==================== */
+        .vd-title { font-size: 16px; color: var(--cyan-600); }
+        /* Giai đoạn luyện tập gốc bị giới hạn 620px; chế độ này cần rộng để khung viết đủ to */
+        #quizStageBox.vd-wide { max-width: none; }
+        .vd-hint { margin-top: 3px; }
+        .vd-records-title { color: var(--slate-700); }
+        /* Cột trái: trình phát video nhỏ gọn — cột phải: khung viết chiếm phần lớn màn hình */
+        .vd-grid { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 4px; }
+        .vd-url-input { flex: 1 1 320px; }
+        .vd-player { position: relative; aspect-ratio: 16 / 9; background: #000000; border: 2px solid var(--slate-300); border-radius: 10px; overflow: hidden; }
+        .vd-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .vd-player-empty { aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; text-align: center; font-size: 13px; color: var(--text-muted); background: var(--slate-50); border: 2px dashed var(--slate-400); border-radius: 10px; }
+        .vd-player-empty-icon { font-size: 34px; line-height: 1; }
+        .vd-link { display: inline-block; font-size: 12px; font-weight: 700; color: var(--cyan-600); text-decoration: none; padding: 3px 9px; border: 1px solid var(--slate-300); border-radius: 999px; background: var(--slate-50); }
+        .vd-link:hover { background: var(--cyan-600); color: #ffffff; border-color: var(--cyan-600); }
+        .vd-textarea { min-height: 440px; font-size: 15px; font-weight: 500; line-height: 1.75; }
+        .vd-send-btn { padding: 9px 16px; font-size: 13.5px; }
+        .vd-records-wrap { margin-top: 16px; border-top: 1px solid var(--slate-200); padding-top: 12px; }
+        .vd-records { display: grid; gap: 6px; margin-top: 8px; }
+        .vd-record-row { display: flex; gap: 6px; align-items: stretch; }
+        .vd-record { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; text-align: left; padding: 8px 11px; white-space: normal; }
+        .vd-record-row .vd-link { align-self: center; white-space: nowrap; }
+        .vd-record-main { display: block; font-size: 12.5px; }
+        .vd-record-main small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--slate-500); }
+        .vd-records-note { margin-top: 7px; }
+        .vd-err { color: var(--red-800); margin-top: 7px; }
+        @media (max-width: 900px) {
+            .vd-grid { grid-template-columns: minmax(0, 1fr); }
+            .vd-textarea { min-height: 260px; }
+        }
+
         /* ==================== UTILITY CLASSES (thay inline style lặp lại) ====================
            Tiền tố :root tạo độ đặc hiệu (0,2,0) cao hơn rule component một class — ngang với
            mức ưu tiên mà inline style từng có. Cố ý KHÔNG dùng !important để JS vẫn ghi đè
@@ -3105,6 +3138,7 @@
                     <button type="button" class="psub-btn" id="psub-sentence" onclick="switchPracticeType('sentence')" style="border-color:#2563eb;color:#1e3a8a;">💬 Đặt Câu (Từ Đã Biết)</button>
                     <button type="button" class="psub-btn" id="psub-scramble" onclick="switchPracticeType('scramble')" style="border-color:#7c3aed;color:#5b21b6;">🧩 Sắp Xếp Câu</button>
                     <button type="button" class="psub-btn" id="psub-dictation" onclick="switchPracticeType('dictation')" style="border-color:#0891b2;color:#155e75;">🎧 Nghe Chép Chính Tả</button>
+                    <button type="button" class="psub-btn" id="psub-videodict" onclick="switchPracticeType('videodict')" style="border-color:#0891b2;color:#155e75;">🎬 Nghe Chép Từ Video</button>
                     <button type="button" class="psub-btn" id="psub-textbook" onclick="switchPracticeType('textbook')" style="border-color:#7c3aed;color:#5b21b6;">📚 Chép Bài Khóa</button>
                     <button type="button" class="psub-btn" style="border-color:#f59e0b;color:#b45309;background:#fffbeb;" onclick="openLinkedWordsPractice()">🕸️ Ôn Từ Liên Kết</button>
                 </div>
@@ -10655,14 +10689,298 @@ function renderTextbookWritingStage(box) {
         </div>`;
 }
 
+/* ==================== NGHE CHÉP CHÍNH TẢ TỪ VIDEO YOUTUBE (GỬI LÊN FIRESTORE) ==================== */
+const VIDEO_DICT_COLLECTION = 'videoDictations';
+const VIDEO_DICT_DRAFT_KEY = 'hanyu_video_dictation_draft';
+let vdVideoUrl = '';         // link đã dán (giữ trong bản nháp trên máy)
+let vdVideoId = '';          // mã video YouTube đang mở
+let vdText = '';             // đoạn văn đang chép (giữ trong bản nháp trên máy)
+let vdStatus = 'Bản nháp tự lưu trên máy. Chỉ bấm Gửi thì bài chép mới lên Firebase.';
+let vdSending = false;
+let vdRecords = [];          // các bài chép đã gửi, đọc từ Firestore
+let vdRecordsLoading = false;
+let vdRecordsError = '';
+let vdDraftTimer = null;
+
+// Nhận mã video 11 ký tự từ các dạng link YouTube (watch?v=, youtu.be/, shorts/, live/, embed/) hoặc từ chính mã video
+function vdParseYouTubeId(input) {
+    const raw = String(input || '').trim();
+    if (!raw) return '';
+    if (/^[\w-]{11}$/.test(raw)) return raw;
+    try {
+        const url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
+        const host = url.hostname.replace(/^(www|m|music)\./, '').toLowerCase();
+        const isId = value => (/^[\w-]{11}$/.test(value) ? value : '');
+        if (host === 'youtu.be') return isId((url.pathname.split('/')[1] || ''));
+        if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+            const path = url.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})/);
+            return path ? path[1] : isId(url.searchParams.get('v') || '');
+        }
+    } catch (error) {}
+    const loose = raw.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+    return loose ? loose[1] : '';
+}
+
+// Khôi phục bản nháp (link + đoạn văn) sau khi tải lại trang
+(function restoreVideoDictationDraft() {
+    try {
+        const draft = JSON.parse(localStorage.getItem(VIDEO_DICT_DRAFT_KEY) || 'null');
+        if (draft && typeof draft === 'object') {
+            vdVideoUrl = String(draft.url || '');
+            vdText = String(draft.text || '');
+            vdVideoId = vdParseYouTubeId(vdVideoUrl);
+        }
+    } catch (error) {
+        console.warn('Không đọc được bản nháp nghe chép:', error);
+    }
+})();
+
+function vdPersistDraft() {
+    if (vdDraftTimer) clearTimeout(vdDraftTimer);
+    vdDraftTimer = setTimeout(() => {
+        vdDraftTimer = null;
+        try {
+            localStorage.setItem(VIDEO_DICT_DRAFT_KEY, JSON.stringify({ url: vdVideoUrl, text: vdText }));
+        } catch (error) {
+            console.warn('Không lưu được bản nháp nghe chép:', error);
+        }
+    }, 400);
+}
+
+function vdFormatTime(value) {
+    try {
+        const date = value && typeof value.toDate === 'function' ? value.toDate() : (value ? new Date(value) : null);
+        return date && !isNaN(date.getTime()) ? date.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    } catch (error) {
+        return '';
+    }
+}
+
+function vdPlayerHtml() {
+    if (!vdVideoId) {
+        return `<div class="vd-player-empty"><span class="vd-player-empty-icon">🎬</span><b>Dán link video YouTube rồi bấm “Mở video”</b><span>Hỗ trợ link watch?v=…, youtu.be/…, shorts/…, live/…</span></div>`;
+    }
+    return `<div class="vd-player"><iframe src="https://www.youtube.com/embed/${vdVideoId}?rel=0" title="Video nghe chép chính tả" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+}
+
+function vdVideoWatchUrl() {
+    return vdVideoId ? 'https://www.youtube.com/watch?v=' + vdVideoId : '';
+}
+
+// Chỉ làm mới phần trình phát (không dựng lại cả giai đoạn)
+function vdMountPlayer() {
+    const player = document.getElementById('vdPlayer');
+    if (player) player.innerHTML = vdPlayerHtml();
+    const link = document.getElementById('vdVideoLink');
+    if (link) link.innerHTML = vdVideoId
+        ? `<a class="vd-link" href="${vdVideoWatchUrl()}" target="_blank" rel="noopener noreferrer">↗ Mở trên YouTube</a>`
+        : '';
+}
+
+function vdSetStatus(text) {
+    vdStatus = text;
+    const el = document.getElementById('vdStatus');
+    if (el) el.textContent = text;
+}
+
+function vdSetSending(flag) {
+    const btn = document.getElementById('vdSendBtn');
+    if (btn) btn.disabled = flag;
+}
+
+function vdOnTextChange() {
+    const count = document.getElementById('vdCount');
+    if (count) count.textContent = `${vdText.length} ký tự`;
+    vdPersistDraft();
+}
+
+function vdLoadVideo() {
+    const input = document.getElementById('vdUrlInput');
+    if (input) vdVideoUrl = input.value.trim();
+    const msg = document.getElementById('vdUrlMsg');
+    const id = vdParseYouTubeId(vdVideoUrl);
+    if (!id) {
+        if (msg) msg.textContent = '⚠️ Không nhận ra mã video từ link này.';
+        return;
+    }
+    vdVideoId = id;
+    if (msg) msg.textContent = '✅ Đã mở video.';
+    vdMountPlayer();
+    vdPersistDraft();
+}
+
+function vdClearText() {
+    if (vdText && !confirm('Xóa toàn bộ đoạn văn đang chép?')) return;
+    vdText = '';
+    const textarea = document.getElementById('vdTextInput');
+    if (textarea) textarea.value = '';
+    vdOnTextChange();
+    if (textarea) textarea.focus();
+}
+
+function vdRecordsHtml() {
+    if (vdRecordsLoading) return '<p class="u-fs12 u-muted vd-records-note">Đang tải các bài đã gửi…</p>';
+    if (vdRecordsError) return `<p class="u-fs12 vd-err">${escapeHtml(vdRecordsError)}</p>`;
+    if (!vdRecords.length) return '<p class="u-fs12 u-muted vd-records-note">Chưa có bài chép nào được gửi.</p>';
+    return vdRecords.map((record, index) => {
+        const preview = record.content.slice(0, 90) + (record.content.length > 90 ? '…' : '');
+        const time = vdFormatTime(record.createdAt);
+        const meta = [`#${index + 1}`, `${record.content.length} ký tự`, time, record.createdByLabel].filter(Boolean).join(' · ');
+        return `<div class="vd-record-row">
+            <button type="button" class="btn-icon vd-record" onclick="vdOpenRecord(${index})" title="Nạp lại bài chép này vào khung soạn">
+                <span class="vd-record-main">${escapeHtml(meta)}<small>${escapeHtml(preview)}</small></span>
+            </button>
+            ${record.videoId ? `<a class="vd-link" href="https://www.youtube.com/watch?v=${record.videoId}" target="_blank" rel="noopener noreferrer">▶ Video</a>` : ''}
+        </div>`;
+    }).join('');
+}
+
+function vdRenderRecords() {
+    const list = document.getElementById('vdRecords');
+    const count = document.getElementById('vdRecordsCount');
+    const refresh = document.getElementById('vdRefreshBtn');
+    if (count) count.textContent = `🗂️ Bài chép đã gửi (${vdRecords.length})`;
+    if (list) list.innerHTML = vdRecordsHtml();
+    if (refresh) refresh.disabled = vdRecordsLoading;
+}
+
+async function loadVideoDictationRecords(force = false) {
+    if (vdRecordsLoading || !fbFirestore) return;
+    vdRecordsLoading = true;
+    vdRecordsError = '';
+    vdRenderRecords();
+    try {
+        const snapshot = await fbFirestore.collection(VIDEO_DICT_COLLECTION).orderBy('createdAt', 'desc').limit(50).get();
+        vdRecords = snapshot.docs.map(doc => {
+            const data = doc.data() || {};
+            return {
+                id: doc.id,
+                content: String(data.content || ''),
+                videoId: String(data.videoId || ''),
+                createdAt: data.createdAt || null,
+                createdByLabel: String(data.createdByLabel || '')
+            };
+        });
+    } catch (error) {
+        vdRecordsError = 'Chưa đọc được danh sách bài chép từ Firebase.';
+        console.warn('Không tải được các bài chép đã gửi:', error);
+    } finally {
+        vdRecordsLoading = false;
+        vdRenderRecords();
+    }
+}
+
+function vdOpenRecord(index) {
+    const record = vdRecords[index];
+    if (!record) return;
+    if (vdText.trim() && vdText.trim() !== record.content && !confirm('Nạp bài chép này sẽ thay đoạn văn đang soạn. Tiếp tục?')) return;
+    vdText = record.content;
+    const textarea = document.getElementById('vdTextInput');
+    if (textarea) textarea.value = vdText;
+    vdOnTextChange();
+    if (record.videoId) {
+        vdVideoId = record.videoId;
+        vdVideoUrl = 'https://www.youtube.com/watch?v=' + record.videoId;
+        const input = document.getElementById('vdUrlInput');
+        if (input) input.value = vdVideoUrl;
+        vdMountPlayer();
+        vdPersistDraft();
+    }
+    vdSetStatus('Đã nạp bài chép đã gửi vào khung soạn. Bạn có thể sửa rồi gửi lại.');
+}
+
+// Nút Gửi riêng: lưu bài chép (kèm link video) lên Firestore. Bản nháp trên máy luôn được giữ.
+async function sendVideoDictationToFirebase() {
+    const content = String(vdText || '').trim();
+    if (!vdVideoId) return alert('Bạn hãy dán link video YouTube và bấm “Mở video” trước khi gửi nhé.');
+    if (!content) return alert('Bạn hãy chép đoạn văn nghe được vào khung soạn trước khi gửi nhé.');
+    if (vdSending) return;
+    if (!fbFirestore) {
+        vdSetStatus('Firebase chưa kết nối. Bản nháp vẫn được lưu trên thiết bị, bạn hãy gửi lại sau.');
+        return;
+    }
+
+    vdSending = true;
+    vdSetSending(true);
+    vdSetStatus('Đang gửi bài chép lên Firebase…');
+    try {
+        await fbFirestore.collection(VIDEO_DICT_COLLECTION).add({
+            videoId: vdVideoId,
+            videoUrl: vdVideoWatchUrl(),
+            content,
+            charCount: content.length,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            createdByLabel: getFirebaseAuthorLabel()
+        });
+        vdSetStatus(`Đã gửi bài chép (${content.length} ký tự) lên Firebase.`);
+        loadVideoDictationRecords(true);
+    } catch (error) {
+        vdSetStatus(`Gửi Firebase thất bại: ${error.message}. Bản nháp vẫn còn trên thiết bị.`);
+    }
+    vdSending = false;
+    vdSetSending(false);
+}
+
+function renderVideoDictationStage(box) {
+    // Giai đoạn này đã dựng rồi thì giữ nguyên: video đang phát và đoạn văn đang gõ không bị làm mới
+    // khi các nút khác (vd: Pinyin) gọi lại renderQuizCard()
+    if (box.querySelector('#vdRoot')) return;
+    box.innerHTML = `
+        <div class="reading-box" id="vdRoot">
+            <div class="reading-controls">
+                <div>
+                    <strong class="vd-title">🎧 NGHE CHÉP CHÍNH TẢ TỪ VIDEO</strong>
+                    <p class="u-fs12 u-muted vd-hint">Bước 1: dán link video YouTube → Bước 2: xem video và chép lại đoạn văn vào khung lớn → Bước 3: bấm <b>Gửi lên Firebase</b>.</p>
+                </div>
+                <button type="button" class="btn-icon btn-json" id="vdRefreshBtn" onclick="loadVideoDictationRecords(true)" ${vdRecordsLoading ? 'disabled' : ''}>🔄 Đọc lại Firebase</button>
+            </div>
+
+            <div class="form-group">
+                <label for="vdUrlInput">🔗 Link video YouTube cần nghe</label>
+                <div class="u-frow u-gap6">
+                    <input type="text" inputmode="url" id="vdUrlInput" class="form-control vd-url-input" placeholder="Dán link, vd: https://www.youtube.com/watch?v=…" value="${escapeHtml(vdVideoUrl)}" oninput="vdVideoUrl=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();vdLoadVideo();}">
+                    <button type="button" class="btn-icon btn-add" onclick="vdLoadVideo()">▶️ Mở video</button>
+                    <span id="vdUrlMsg" class="u-fs12 u-muted" role="status"></span>
+                </div>
+            </div>
+
+            <div class="vd-grid">
+                <div>
+                    <div id="vdPlayer">${vdPlayerHtml()}</div>
+                    <div id="vdVideoLink" class="u-flex u-gap6 u-mt10"></div>
+                </div>
+                <div class="form-group">
+                    <label for="vdTextInput">✍️ Khung chép đoạn văn (nghe gì ghi nấy)</label>
+                    <textarea id="vdTextInput" class="compose-editor vd-textarea" placeholder="Bấm phát video, nghe từng câu rồi gõ lại vào đây…" oninput="vdText=this.value;vdOnTextChange();">${escapeHtml(vdText)}</textarea>
+                    <div class="u-fbox u-between u-items-center u-gap6 u-mt10">
+                        <span id="vdCount" class="u-fs12 u-muted">${vdText.length} ký tự</span>
+                        <div class="u-flex u-gap6">
+                            <button type="button" class="btn-icon" onclick="vdClearText()">🗑️ Xóa trắng</button>
+                            <button type="button" class="btn-icon btn-add vd-send-btn" id="vdSendBtn" onclick="sendVideoDictationToFirebase()" ${vdSending ? 'disabled' : ''}>📤 Gửi lên Firebase</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vdStatus" class="u-fs12 u-muted vd-hint" role="status">${escapeHtml(vdStatus)}</div>
+
+            <div class="vd-records-wrap">
+                <strong class="u-fs125 vd-records-title" id="vdRecordsCount">🗂️ Bài chép đã gửi (${vdRecords.length})</strong>
+                <div id="vdRecords" class="vd-records">${vdRecordsHtml()}</div>
+            </div>
+        </div>`;
+    vdMountPlayer();
+}
+
 const _origSwitchPracticeType = switchPracticeType;
 switchPracticeType = function(type) {
     _origSwitchPracticeType(type);
-    ['compose', 'sentence', 'scramble', 'dictation', 'textbook'].forEach(k => {
+    ['compose', 'sentence', 'scramble', 'dictation', 'videodict', 'textbook'].forEach(k => {
         const btn = document.getElementById('psub-' + k);
         if (btn) btn.classList.toggle('active', type === k);
     });
     if (type === 'textbook') loadTextbookWritingRecords();
+    if (type === 'videodict') loadVideoDictationRecords();
     if (type === 'dictation') {
         dictAnswered = false;
         dictLastFeedback = null;
@@ -10678,6 +10996,12 @@ switchPracticeType = function(type) {
 const _origRenderQuizCard = renderQuizCard;
 renderQuizCard = function() {
     const box = document.getElementById('quizStageBox');
+    // Chế độ nghe chép từ video dùng khung luyện tập rộng (khung viết to); các chế độ khác giữ nguyên
+    if (box) box.classList.toggle('vd-wide', pracType === 'videodict');
+    if (box && pracType === 'videodict') {
+        renderVideoDictationStage(box);
+        return;
+    }
     if (box && pracType === 'textbook') {
         renderTextbookWritingStage(box);
         return;
