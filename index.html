@@ -11085,7 +11085,8 @@ function renderVideoDictationStage(box) {
                 </div>
                 <div class="form-group">
                     <label for="vdTextInput">✍️ Khung chép đoạn văn (nghe gì ghi nấy)</label>
-                    <textarea id="vdTextInput" class="compose-editor vd-textarea" placeholder="Bấm phát video, nghe từng câu rồi gõ lại vào đây…" oninput="vdText=this.value;vdOnTextChange();">${escapeHtml(vdText)}</textarea>
+                    <textarea id="vdTextInput" class="compose-editor vd-textarea" placeholder="Bấm phát video, nghe từng câu rồi gõ lại vào đây…" oninput="vdText=this.value;vdOnTextChange();" onkeydown="if((event.key==='-'||event.code==='NumpadSubtract')&&!event.ctrlKey&&!event.altKey&&!event.metaKey){event.preventDefault();vdTogglePlayback();}">${escapeHtml(vdText)}</textarea>
+                    <small class="u-fs12 u-muted">Phím tắt: nhấn <kbd>-</kbd> khi đang gõ để tạm dừng hoặc phát lại video.</small>
                     <div class="u-fbox u-between u-items-center u-gap6 u-mt10">
                         <span id="vdCount" class="u-fs12 u-muted">${vdText.length} ký tự</span>
                         <div class="u-flex u-gap6">
