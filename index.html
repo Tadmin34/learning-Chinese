@@ -10709,6 +10709,7 @@ let vdYouTubeApiPromise = null;
 let vdVideoTimeSeconds = 0;
 let vdResumeTimeSeconds = null;
 let vdVideoProgressTimer = null;
+let vdVideoTimeKnown = false;
 
 // Nhận mã video 11 ký tự từ các dạng link YouTube (watch?v=, youtu.be/, shorts/, live/, embed/) hoặc từ chính mã video
 function vdParseYouTubeId(input) {
@@ -10826,9 +10827,14 @@ function vdFormatVideoTime(seconds) {
 }
 
 function vdUpdateVideoTimeDisplay() {
-    if (vdYouTubePlayerReady) vdVideoTimeSeconds = Math.max(0, Math.floor(vdYouTubePlayer.getCurrentTime() || 0));
+    if (vdYouTubePlayerReady) {
+        vdVideoTimeSeconds = Math.max(0, Math.floor(vdYouTubePlayer.getCurrentTime() || 0));
+        vdVideoTimeKnown = true;
+    }
     const line = document.getElementById('vdPlayhead');
-    if (line) line.textContent = `⏱ Đang nghe tới ${vdFormatVideoTime(vdVideoTimeSeconds)} — mốc này sẽ được lưu khi gửi.`;
+    if (line) line.textContent = vdVideoTimeKnown
+        ? `⏱ Đang nghe tới ${vdFormatVideoTime(vdVideoTimeSeconds)} — mốc này sẽ được lưu khi gửi.`
+        : '⏱ Chưa đọc được mốc video; đang chờ trình phát sẵn sàng.';
 }
 
 function vdTrackVideoTime(isPlaying) {
@@ -10842,6 +10848,8 @@ async function vdAttachYouTubeControls() {
     const generation = ++vdYouTubePlayerGeneration;
     vdYouTubePlayerReady = false;
     vdYouTubeMuted = false;
+    if (vdVideoProgressTimer) clearInterval(vdVideoProgressTimer);
+    vdVideoProgressTimer = null;
     if (vdYouTubePlayer && typeof vdYouTubePlayer.destroy === 'function') vdYouTubePlayer.destroy();
     vdYouTubePlayer = null;
     vdUpdatePlayerButtons();
@@ -10946,6 +10954,7 @@ function vdLoadVideo() {
     vdVideoId = id;
     vdVideoTimeSeconds = 0;
     vdResumeTimeSeconds = null;
+    vdVideoTimeKnown = false;
     if (msg) msg.textContent = '✅ Đã mở video.';
     vdUpdateUidLine();
     vdMountPlayer();
@@ -10977,7 +10986,7 @@ function vdRecordsHtml() {
     return vdRecords.map((record, index) => {
         const preview = record.content.slice(0, 90) + (record.content.length > 90 ? '…' : '');
         const time = vdFormatTime(record.createdAt);
-        const videoTime = record.videoTimeLabel || vdFormatVideoTime(record.videoTimeSeconds);
+        const videoTime = record.videoTimeKnown ? (record.videoTimeLabel || vdFormatVideoTime(record.videoTimeSeconds)) : 'chưa rõ';
         const meta = [`#${index + 1}`, `${record.content.length} ký tự`, `video ${videoTime}`, time, record.createdByLabel].filter(Boolean).join(' · ');
         return `<div class="vd-record-row">
             <button type="button" class="btn-icon vd-record" onclick="vdOpenRecord(${index})" title="Nạp lại bài chép này vào khung soạn">
@@ -11013,6 +11022,7 @@ async function loadVideoDictationRecords(force = false) {
                 uid: doc.id,
                 videoTimeSeconds: Number(data.videoTimeSeconds) || 0,
                 videoTimeLabel: String(data.videoTimeLabel || ''),
+                videoTimeKnown: data.videoTimeKnown === true || typeof data.videoTimeSeconds === 'number',
                 createdAt: data.createdAt || null,
                 createdByLabel: String(data.createdByLabel || '')
             };
@@ -11037,7 +11047,8 @@ function vdOpenRecord(index) {
     if (record.videoId) {
         vdVideoId = record.videoId;
         vdVideoTimeSeconds = Number(record.videoTimeSeconds) || 0;
-        vdResumeTimeSeconds = vdVideoTimeSeconds;
+        vdVideoTimeKnown = record.videoTimeKnown === true;
+        vdResumeTimeSeconds = vdVideoTimeKnown ? vdVideoTimeSeconds : null;
         vdVideoUrl = 'https://www.youtube.com/watch?v=' + record.videoId;
         const input = document.getElementById('vdUrlInput');
         if (input) input.value = vdVideoUrl;
@@ -11067,14 +11078,17 @@ async function sendVideoDictationToFirebase() {
     try {
         const ref = fbFirestore.collection(VIDEO_DICT_COLLECTION).doc(vdVideoId);
         const existing = await ref.get();
+        const timeKnown = vdYouTubePlayerReady || vdVideoTimeKnown;
+        const videoTimeSeconds = Math.max(0, Math.floor(vdYouTubePlayerReady ? vdYouTubePlayer.getCurrentTime() : vdVideoTimeSeconds));
         const payload = {
             uid: vdVideoId,
             videoId: vdVideoId,
             videoUrl: vdVideoWatchUrl(),
             content,
             charCount: content.length,
-            videoTimeSeconds: Math.max(0, Math.floor(vdYouTubePlayerReady ? vdYouTubePlayer.getCurrentTime() : vdVideoTimeSeconds)),
-            videoTimeLabel: vdFormatVideoTime(vdYouTubePlayerReady ? vdYouTubePlayer.getCurrentTime() : vdVideoTimeSeconds),
+            videoTimeSeconds,
+            videoTimeLabel: timeKnown ? vdFormatVideoTime(videoTimeSeconds) : '',
+            videoTimeKnown: timeKnown,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
             createdByLabel: getFirebaseAuthorLabel()
         };
@@ -11124,7 +11138,7 @@ function renderVideoDictationStage(box) {
                         <button type="button" class="btn-icon" id="vdForward10Btn" onclick="vdSeekBy(10)" disabled title="Tiến 10 giây">10 giây ⏩</button>
                         <button type="button" class="btn-icon" id="vdMuteBtn" onclick="vdToggleMute()" disabled title="Tắt hoặc bật tiếng">🔊 Tắt tiếng</button>
                     </div>
-                    <div id="vdPlayhead" class="u-fs12 u-muted u-mt6">⏱ Đang nghe tới ${vdFormatVideoTime(vdVideoTimeSeconds)} — mốc này sẽ được lưu khi gửi.</div>
+                    <div id="vdPlayhead" class="u-fs12 u-muted u-mt6">${vdVideoTimeKnown ? `⏱ Đang nghe tới ${vdFormatVideoTime(vdVideoTimeSeconds)} — mốc này sẽ được lưu khi gửi.` : '⏱ Chưa đọc được mốc video; đang chờ trình phát sẵn sàng.'}</div>
                     <div id="vdVideoLink" class="u-flex u-gap6 u-mt10"></div>
                     <div id="vdUidLine" class="u-fs12 vd-hint" role="status"></div>
                 </div>
