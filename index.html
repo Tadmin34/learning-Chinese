@@ -10701,6 +10701,11 @@ let vdRecords = [];          // các bài chép đã gửi, đọc từ Firestor
 let vdRecordsLoading = false;
 let vdRecordsError = '';
 let vdDraftTimer = null;
+let vdYouTubePlayer = null;
+let vdYouTubePlayerReady = false;
+let vdYouTubePlayerGeneration = 0;
+let vdYouTubeMuted = false;
+let vdYouTubeApiPromise = null;
 
 // Nhận mã video 11 ký tự từ các dạng link YouTube (watch?v=, youtu.be/, shorts/, live/, embed/) hoặc từ chính mã video
 function vdParseYouTubeId(input) {
@@ -10761,8 +10766,106 @@ function vdPlayerHtml() {
         return `<div class="vd-player-empty"><span class="vd-player-empty-icon">🎬</span><b>Dán link video YouTube rồi bấm “Mở video”</b><span>Hỗ trợ link watch?v=…, youtu.be/…, shorts/…, live/…</span></div>`;
     }
     const pageOrigin = window.location.origin && window.location.origin !== 'null' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
-    return `<div class="vd-player"><iframe src="https://www.youtube.com/embed/${vdVideoId}?rel=0${pageOrigin}" title="Video nghe chép chính tả" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+    return `<div class="vd-player"><iframe src="https://www.youtube.com/embed/${vdVideoId}?rel=0&enablejsapi=1${pageOrigin}" title="Video nghe chép chính tả" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
 }
+
+function vdEnsureYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (vdYouTubeApiPromise) return vdYouTubeApiPromise;
+    vdYouTubeApiPromise = new Promise((resolve, reject) => {
+        const previousReady = window.onYouTubeIframeAPIReady;
+        const timer = setTimeout(() => {
+            vdYouTubeApiPromise = null;
+            reject(new Error('Không tải được bộ điều khiển YouTube.'));
+        }, 15000);
+        window.onYouTubeIframeAPIReady = () => {
+            if (typeof previousReady === 'function') previousReady();
+            clearTimeout(timer);
+            resolve(window.YT);
+        };
+        if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+            const script = document.createElement('script');
+            script.src = 'https://www.youtube.com/iframe_api';
+            script.onerror = () => {
+                clearTimeout(timer);
+                vdYouTubeApiPromise = null;
+                reject(new Error('Không tải được bộ điều khiển YouTube.'));
+            };
+            document.head.appendChild(script);
+        }
+    });
+    return vdYouTubeApiPromise;
+}
+
+function vdUpdatePlayerButtons() {
+    const playBtn = document.getElementById('vdPlayPauseBtn');
+    const muteBtn = document.getElementById('vdMuteBtn');
+    ['vdBack10Btn', 'vdPlayPauseBtn', 'vdForward10Btn', 'vdMuteBtn'].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.disabled = !vdYouTubePlayerReady;
+    });
+    if (playBtn) {
+        const state = vdYouTubePlayerReady ? vdYouTubePlayer.getPlayerState() : -1;
+        playBtn.textContent = state === 1 ? '⏸ Tạm dừng' : '▶️ Phát';
+        playBtn.setAttribute('aria-label', state === 1 ? 'Tạm dừng video' : 'Phát video');
+    }
+    if (muteBtn) muteBtn.textContent = vdYouTubeMuted ? '🔇 Bật tiếng' : '🔊 Tắt tiếng';
+}
+
+async function vdAttachYouTubeControls() {
+    const generation = ++vdYouTubePlayerGeneration;
+    vdYouTubePlayerReady = false;
+    vdYouTubeMuted = false;
+    if (vdYouTubePlayer && typeof vdYouTubePlayer.destroy === 'function') vdYouTubePlayer.destroy();
+    vdYouTubePlayer = null;
+    vdUpdatePlayerButtons();
+    const iframe = document.querySelector('#vdPlayer iframe');
+    if (!iframe || !vdVideoId) return;
+    try {
+        const api = await vdEnsureYouTubeApi();
+        if (generation !== vdYouTubePlayerGeneration) return;
+        vdYouTubePlayer = new api.Player(iframe, {
+            events: {
+                onReady(event) {
+                    if (generation !== vdYouTubePlayerGeneration) {
+                        event.target.destroy();
+                        return;
+                    }
+                    vdYouTubePlayer = event.target;
+                    vdYouTubePlayerReady = true;
+                    vdUpdatePlayerButtons();
+                },
+                onStateChange() {
+                    if (generation === vdYouTubePlayerGeneration) vdUpdatePlayerButtons();
+                }
+            }
+        });
+    } catch (error) {
+        vdSetStatus(`${error.message} Có thể vẫn điều khiển bằng các nút trên video.`);
+    }
+}
+
+function vdSeekBy(seconds) {
+    if (!vdYouTubePlayerReady) return;
+    const duration = vdYouTubePlayer.getDuration() || Infinity;
+    const target = Math.max(0, Math.min(duration, vdYouTubePlayer.getCurrentTime() + seconds));
+    vdYouTubePlayer.seekTo(target, true);
+}
+
+function vdTogglePlayback() {
+    if (!vdYouTubePlayerReady) return;
+    if (vdYouTubePlayer.getPlayerState() === 1) vdYouTubePlayer.pauseVideo();
+    else vdYouTubePlayer.playVideo();
+}
+
+function vdToggleMute() {
+    if (!vdYouTubePlayerReady) return;
+    vdYouTubeMuted = !vdYouTubeMuted;
+    if (vdYouTubeMuted) vdYouTubePlayer.mute();
+    else vdYouTubePlayer.unMute();
+    vdUpdatePlayerButtons();
+}
+
 
 function vdVideoWatchUrl() {
     return vdVideoId ? 'https://www.youtube.com/watch?v=' + vdVideoId : '';
@@ -10772,6 +10875,7 @@ function vdVideoWatchUrl() {
 function vdMountPlayer() {
     const player = document.getElementById('vdPlayer');
     if (player) player.innerHTML = vdPlayerHtml();
+    vdAttachYouTubeControls();
     const link = document.getElementById('vdVideoLink');
     if (link) link.innerHTML = vdVideoId
         ? `<a class="vd-link" href="${vdVideoWatchUrl()}" target="_blank" rel="noopener noreferrer">↗ Mở trên YouTube</a>`
@@ -10970,6 +11074,12 @@ function renderVideoDictationStage(box) {
             <div class="vd-grid">
                 <div>
                     <div id="vdPlayer">${vdPlayerHtml()}</div>
+                    <div class="u-flex u-gap6 u-mt10" style="flex-wrap:wrap;" aria-label="Điều khiển video">
+                        <button type="button" class="btn-icon" id="vdBack10Btn" onclick="vdSeekBy(-10)" disabled title="Lùi 10 giây">⏪ 10 giây</button>
+                        <button type="button" class="btn-icon" id="vdPlayPauseBtn" onclick="vdTogglePlayback()" disabled title="Phát hoặc tạm dừng">▶️ Phát</button>
+                        <button type="button" class="btn-icon" id="vdForward10Btn" onclick="vdSeekBy(10)" disabled title="Tiến 10 giây">10 giây ⏩</button>
+                        <button type="button" class="btn-icon" id="vdMuteBtn" onclick="vdToggleMute()" disabled title="Tắt hoặc bật tiếng">🔊 Tắt tiếng</button>
+                    </div>
                     <div id="vdVideoLink" class="u-flex u-gap6 u-mt10"></div>
                     <div id="vdUidLine" class="u-fs12 vd-hint" role="status"></div>
                 </div>
