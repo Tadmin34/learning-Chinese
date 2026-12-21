@@ -8602,4 +8602,3 @@ window.HSK1_WORDS = [
     "custom": false
   }
 ];
-

@@ -3,8 +3,8 @@
     "title": "Từ Điển & Hệ Thống Từ Vựng Tiếng Trung",
     "version": "8.1",
     "updatedAt": "2026-12-17",
-    "totalLessons": 27,
-    "totalWords": 1079,
+    "totalLessons": 28,
+    "totalWords": 1125,
     "totalSentences": 0,
     "totalMistakes": 0,
     "totalRadicals": 214
@@ -184,6 +184,27 @@
       "title": "BÀI 28: TRƯỜNG THÀNH DÀI TÁM NGHÌN TÁM TRĂM NĂM MƯƠI HƠN KILÔMÉT (长城有八千八百五十多公里)",
       "desc": "Từ vựng về Trường Thành, khoảng cách, giao thông, ngân hàng, sinh hoạt và ôn tập.",
       "wordCount": 52
+    },
+    {
+      "id": "bai-29",
+      "short": "Bài 29",
+      "title": "BÀI 29: BUỔI LIÊN HOAN ĐƯỢC TỔ CHỨC RẤT THÀNH CÔNG (晚会开得非常成功)",
+      "desc": "Từ vựng về biểu diễn, học tập, tiết kiệm và chi tiêu. Ngữ pháp: 的 đứng trước danh từ để biểu thị sở hữu hoặc định ngữ; 得 đứng sau động từ/tính từ để bổ nghĩa mức độ; 地 đứng trước động từ để bổ nghĩa cách thức.",
+      "grammarNotes": [
+        {
+          "title": "的 (de)",
+          "content": "Biểu thị sở hữu hoặc định ngữ bổ nghĩa; đứng trước danh từ."
+        },
+        {
+          "title": "得 (de)",
+          "content": "Miêu tả tính chất hoặc mức độ; đứng sau động từ hoặc tính từ. Ví dụ: 开得非常成功。"
+        },
+        {
+          "title": "地 (de)",
+          "content": "Miêu tả cách thức thực hiện hành động; đứng trước động từ."
+        }
+      ],
+      "wordCount": 46
     }
   ],
   "categories": [
@@ -11301,6 +11322,512 @@
       "pos": "Danh từ",
       "meaning": "Mùi mốc",
       "custom": true
+    },
+    {
+      "id": "w_1080",
+      "lesson": "bai-29",
+      "hanzi": "结束",
+      "pinyin": "jié shù",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Kết thúc",
+      "custom": false
+    },
+    {
+      "id": "w_1081",
+      "lesson": "bai-29",
+      "hanzi": "讨论",
+      "pinyin": "tǎo lùn",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Thảo luận",
+      "custom": false
+    },
+    {
+      "id": "w_1082",
+      "lesson": "bai-29",
+      "hanzi": "轻松",
+      "pinyin": "qīng sōng",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Thoải mái, thư giãn",
+      "custom": false
+    },
+    {
+      "id": "w_1083",
+      "lesson": "bai-29",
+      "hanzi": "聪明",
+      "pinyin": "cōng míng",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Thông minh",
+      "custom": false
+    },
+    {
+      "id": "w_1084",
+      "lesson": "bai-29",
+      "hanzi": "优秀",
+      "pinyin": "yōu xiù",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Xuất sắc, giỏi",
+      "custom": false
+    },
+    {
+      "id": "w_1085",
+      "lesson": "bai-29",
+      "hanzi": "痛快",
+      "pinyin": "tòng kuài",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Sảng khoái",
+      "custom": false
+    },
+    {
+      "id": "w_1086",
+      "lesson": "bai-29",
+      "hanzi": "饮料",
+      "pinyin": "yǐn liào",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Đồ uống",
+      "custom": false
+    },
+    {
+      "id": "w_1087",
+      "lesson": "bai-29",
+      "hanzi": "果汁",
+      "pinyin": "guǒ zhī",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Nước ép hoa quả",
+      "custom": false
+    },
+    {
+      "id": "w_1088",
+      "lesson": "bai-29",
+      "hanzi": "表演",
+      "pinyin": "biǎo yǎn",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Biểu diễn",
+      "custom": false
+    },
+    {
+      "id": "w_1089",
+      "lesson": "bai-29",
+      "hanzi": "演员",
+      "pinyin": "yǎn yuán",
+      "hanViet": "",
+      "cat": "cat-nouns-people",
+      "pos": "Danh từ",
+      "meaning": "Diễn viên",
+      "custom": false
+    },
+    {
+      "id": "w_1090",
+      "lesson": "bai-29",
+      "hanzi": "讲",
+      "pinyin": "jiǎng",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Nói, giảng",
+      "custom": false
+    },
+    {
+      "id": "w_1091",
+      "lesson": "bai-29",
+      "hanzi": "讲师",
+      "pinyin": "jiǎng shī",
+      "hanViet": "",
+      "cat": "cat-nouns-people",
+      "pos": "Danh từ",
+      "meaning": "Giảng viên",
+      "custom": false
+    },
+    {
+      "id": "w_1092",
+      "lesson": "bai-29",
+      "hanzi": "故事",
+      "pinyin": "gù shi",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Câu chuyện",
+      "custom": false
+    },
+    {
+      "id": "w_1093",
+      "lesson": "bai-29",
+      "hanzi": "历史",
+      "pinyin": "lì shǐ",
+      "hanViet": "",
+      "cat": "cat-nouns-time",
+      "pos": "Danh từ",
+      "meaning": "Lịch sử",
+      "custom": false
+    },
+    {
+      "id": "w_1094",
+      "lesson": "bai-29",
+      "hanzi": "小说",
+      "pinyin": "xiǎo shuō",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Tiểu thuyết",
+      "custom": false
+    },
+    {
+      "id": "w_1095",
+      "lesson": "bai-29",
+      "hanzi": "随便",
+      "pinyin": "suí biàn",
+      "hanViet": "",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Phó từ",
+      "meaning": "Tùy tiện, bừa",
+      "custom": false
+    },
+    {
+      "id": "w_1096",
+      "lesson": "bai-29",
+      "hanzi": "俩",
+      "pinyin": "liǎ",
+      "hanViet": "",
+      "cat": "cat-numbers-measures",
+      "pos": "Số từ",
+      "meaning": "Hai (khẩu ngữ, thường nói về hai người hoặc hai vật)",
+      "custom": false
+    },
+    {
+      "id": "w_1097",
+      "lesson": "bai-29",
+      "hanzi": "知识",
+      "pinyin": "zhī shi",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Tri thức, kiến thức",
+      "custom": false
+    },
+    {
+      "id": "w_1098",
+      "lesson": "bai-29",
+      "hanzi": "表扬",
+      "pinyin": "biǎo yáng",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Khen ngợi",
+      "custom": false
+    },
+    {
+      "id": "w_1099",
+      "lesson": "bai-29",
+      "hanzi": "文章",
+      "pinyin": "wén zhāng",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Bài văn, bài báo",
+      "custom": false
+    },
+    {
+      "id": "w_1100",
+      "lesson": "bai-29",
+      "hanzi": "篇",
+      "pinyin": "piān",
+      "hanViet": "",
+      "cat": "cat-numbers-measures",
+      "pos": "Lượng từ",
+      "meaning": "Lượng từ cho bài văn, bài báo, luận văn",
+      "custom": false
+    },
+    {
+      "id": "w_1101",
+      "lesson": "bai-29",
+      "hanzi": "句子",
+      "pinyin": "jù zi",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Câu",
+      "custom": false
+    },
+    {
+      "id": "w_1102",
+      "lesson": "bai-29",
+      "hanzi": "省",
+      "pinyin": "shěng",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Tiết kiệm (đối lập với 花)",
+      "custom": false
+    },
+    {
+      "id": "w_1103",
+      "lesson": "bai-29",
+      "hanzi": "花",
+      "pinyin": "huā",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Tiêu tiền (đối lập với 省)",
+      "custom": false
+    },
+    {
+      "id": "w_1104",
+      "lesson": "bai-29",
+      "hanzi": "包括",
+      "pinyin": "bāo kuò",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Bao gồm",
+      "custom": false
+    },
+    {
+      "id": "w_1105",
+      "lesson": "bai-29",
+      "hanzi": "加上",
+      "pinyin": "jiā shàng",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Thêm vào",
+      "custom": false
+    },
+    {
+      "id": "w_1106",
+      "lesson": "bai-29",
+      "hanzi": "零花钱",
+      "pinyin": "líng huā qián",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Tiền tiêu vặt",
+      "custom": false
+    },
+    {
+      "id": "w_1107",
+      "lesson": "bai-29",
+      "hanzi": "够",
+      "pinyin": "gòu",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ / Động từ",
+      "meaning": "Đủ",
+      "custom": false
+    },
+    {
+      "id": "w_1108",
+      "lesson": "bai-29",
+      "hanzi": "流利",
+      "pinyin": "liú lì",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Lưu loát",
+      "custom": false
+    },
+    {
+      "id": "w_1109",
+      "lesson": "bai-29",
+      "hanzi": "干净",
+      "pinyin": "gān jìng",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Sạch sẽ",
+      "custom": false
+    },
+    {
+      "id": "w_1110",
+      "lesson": "bai-29",
+      "hanzi": "精彩",
+      "pinyin": "jīng cǎi",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Sinh động, đặc sắc, xuất sắc",
+      "custom": false
+    },
+    {
+      "id": "w_1111",
+      "lesson": "bai-29",
+      "hanzi": "生动",
+      "pinyin": "shēng dòng",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Sinh động",
+      "custom": false
+    },
+    {
+      "id": "w_1112",
+      "lesson": "bai-29",
+      "hanzi": "杂志",
+      "pinyin": "zá zhì",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Tạp chí",
+      "custom": false
+    },
+    {
+      "id": "w_1113",
+      "lesson": "bai-29",
+      "hanzi": "博物馆",
+      "pinyin": "bó wù guǎn",
+      "hanViet": "",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "meaning": "Bảo tàng",
+      "custom": false
+    },
+    {
+      "id": "w_1114",
+      "lesson": "bai-29",
+      "hanzi": "派",
+      "pinyin": "pài",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Điều đi, cử đi, phái đi",
+      "custom": false
+    },
+    {
+      "id": "w_1115",
+      "lesson": "bai-29",
+      "hanzi": "导游",
+      "pinyin": "dǎo yóu",
+      "hanViet": "",
+      "cat": "cat-nouns-people",
+      "pos": "Danh từ",
+      "meaning": "Hướng dẫn viên du lịch",
+      "custom": false
+    },
+    {
+      "id": "w_1116",
+      "lesson": "bai-29",
+      "hanzi": "翻译",
+      "pinyin": "fān yì",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Phiên dịch",
+      "custom": false
+    },
+    {
+      "id": "w_1117",
+      "lesson": "bai-29",
+      "hanzi": "划",
+      "pinyin": "huá",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Chèo",
+      "custom": false
+    },
+    {
+      "id": "w_1118",
+      "lesson": "bai-29",
+      "hanzi": "划船",
+      "pinyin": "huá chuán",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Chèo thuyền",
+      "custom": false
+    },
+    {
+      "id": "w_1119",
+      "lesson": "bai-29",
+      "hanzi": "校长",
+      "pinyin": "xiào zhǎng",
+      "hanViet": "",
+      "cat": "cat-nouns-people",
+      "pos": "Danh từ",
+      "meaning": "Hiệu trưởng",
+      "custom": false
+    },
+    {
+      "id": "w_1120",
+      "lesson": "bai-29",
+      "hanzi": "疼",
+      "pinyin": "téng",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ / Động từ",
+      "meaning": "Đau",
+      "custom": false
+    },
+    {
+      "id": "w_1121",
+      "lesson": "bai-29",
+      "hanzi": "资料",
+      "pinyin": "zī liào",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Tài liệu",
+      "custom": false
+    },
+    {
+      "id": "w_1122",
+      "lesson": "bai-29",
+      "hanzi": "订",
+      "pinyin": "dìng",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Đặt mua; lập, ký kết, định ước",
+      "custom": false
+    },
+    {
+      "id": "w_1123",
+      "lesson": "bai-29",
+      "hanzi": "顺便",
+      "pinyin": "shùn biàn",
+      "hanViet": "",
+      "cat": "cat-adverbs-conjunctions",
+      "pos": "Phó từ",
+      "meaning": "Nhân tiện, tiện thể",
+      "custom": false
+    },
+    {
+      "id": "w_1124",
+      "lesson": "bai-29",
+      "hanzi": "钢笔",
+      "pinyin": "gāng bǐ",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Bút máy",
+      "custom": false
+    },
+    {
+      "id": "w_1125",
+      "lesson": "bai-29",
+      "hanzi": "封信",
+      "pinyin": "fēng xìn",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Cụm từ",
+      "meaning": "Phong thư (封 là lượng từ; 一封信 = một bức thư)",
+      "custom": false
     }
   ],
   "sentences": [],
