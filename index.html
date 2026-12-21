@@ -10706,6 +10706,9 @@ let vdYouTubePlayerReady = false;
 let vdYouTubePlayerGeneration = 0;
 let vdYouTubeMuted = false;
 let vdYouTubeApiPromise = null;
+let vdVideoTimeSeconds = 0;
+let vdResumeTimeSeconds = null;
+let vdVideoProgressTimer = null;
 
 // Nhận mã video 11 ký tự từ các dạng link YouTube (watch?v=, youtu.be/, shorts/, live/, embed/) hoặc từ chính mã video
 function vdParseYouTubeId(input) {
@@ -10812,6 +10815,29 @@ function vdUpdatePlayerButtons() {
     if (muteBtn) muteBtn.textContent = vdYouTubeMuted ? '🔇 Bật tiếng' : '🔊 Tắt tiếng';
 }
 
+function vdFormatVideoTime(seconds) {
+    const value = Math.max(0, Math.floor(Number(seconds) || 0));
+    const hours = Math.floor(value / 3600);
+    const minutes = Math.floor((value % 3600) / 60);
+    const remainder = value % 60;
+    return hours
+        ? `${hours}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
+        : `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
+}
+
+function vdUpdateVideoTimeDisplay() {
+    if (vdYouTubePlayerReady) vdVideoTimeSeconds = Math.max(0, Math.floor(vdYouTubePlayer.getCurrentTime() || 0));
+    const line = document.getElementById('vdPlayhead');
+    if (line) line.textContent = `⏱ Đang nghe tới ${vdFormatVideoTime(vdVideoTimeSeconds)} — mốc này sẽ được lưu khi gửi.`;
+}
+
+function vdTrackVideoTime(isPlaying) {
+    if (vdVideoProgressTimer) clearInterval(vdVideoProgressTimer);
+    vdVideoProgressTimer = null;
+    if (isPlaying) vdVideoProgressTimer = setInterval(vdUpdateVideoTimeDisplay, 500);
+    else vdUpdateVideoTimeDisplay();
+}
+
 async function vdAttachYouTubeControls() {
     const generation = ++vdYouTubePlayerGeneration;
     vdYouTubePlayerReady = false;
@@ -10833,10 +10859,19 @@ async function vdAttachYouTubeControls() {
                     }
                     vdYouTubePlayer = event.target;
                     vdYouTubePlayerReady = true;
+                    if (vdResumeTimeSeconds !== null) {
+                        vdYouTubePlayer.seekTo(vdResumeTimeSeconds, true);
+                        vdVideoTimeSeconds = vdResumeTimeSeconds;
+                        vdResumeTimeSeconds = null;
+                    }
                     vdUpdatePlayerButtons();
+                    vdUpdateVideoTimeDisplay();
                 },
-                onStateChange() {
-                    if (generation === vdYouTubePlayerGeneration) vdUpdatePlayerButtons();
+                onStateChange(event) {
+                    if (generation === vdYouTubePlayerGeneration) {
+                        vdTrackVideoTime(event.target.getPlayerState() === 1);
+                        vdUpdatePlayerButtons();
+                    }
                 }
             }
         });
@@ -10909,6 +10944,8 @@ function vdLoadVideo() {
         return;
     }
     vdVideoId = id;
+    vdVideoTimeSeconds = 0;
+    vdResumeTimeSeconds = null;
     if (msg) msg.textContent = '✅ Đã mở video.';
     vdUpdateUidLine();
     vdMountPlayer();
@@ -10940,7 +10977,8 @@ function vdRecordsHtml() {
     return vdRecords.map((record, index) => {
         const preview = record.content.slice(0, 90) + (record.content.length > 90 ? '…' : '');
         const time = vdFormatTime(record.createdAt);
-        const meta = [`#${index + 1}`, `${record.content.length} ký tự`, time, record.createdByLabel].filter(Boolean).join(' · ');
+        const videoTime = record.videoTimeLabel || vdFormatVideoTime(record.videoTimeSeconds);
+        const meta = [`#${index + 1}`, `${record.content.length} ký tự`, `video ${videoTime}`, time, record.createdByLabel].filter(Boolean).join(' · ');
         return `<div class="vd-record-row">
             <button type="button" class="btn-icon vd-record" onclick="vdOpenRecord(${index})" title="Nạp lại bài chép này vào khung soạn">
                 <span class="vd-record-main">${escapeHtml(meta)}<small>${escapeHtml(preview)}</small></span>
@@ -10973,6 +11011,8 @@ async function loadVideoDictationRecords(force = false) {
                 content: String(data.content || ''),
                 videoId: String(data.uid || data.videoId || doc.id),
                 uid: doc.id,
+                videoTimeSeconds: Number(data.videoTimeSeconds) || 0,
+                videoTimeLabel: String(data.videoTimeLabel || ''),
                 createdAt: data.createdAt || null,
                 createdByLabel: String(data.createdByLabel || '')
             };
@@ -10996,6 +11036,8 @@ function vdOpenRecord(index) {
     vdOnTextChange();
     if (record.videoId) {
         vdVideoId = record.videoId;
+        vdVideoTimeSeconds = Number(record.videoTimeSeconds) || 0;
+        vdResumeTimeSeconds = vdVideoTimeSeconds;
         vdVideoUrl = 'https://www.youtube.com/watch?v=' + record.videoId;
         const input = document.getElementById('vdUrlInput');
         if (input) input.value = vdVideoUrl;
@@ -11031,6 +11073,8 @@ async function sendVideoDictationToFirebase() {
             videoUrl: vdVideoWatchUrl(),
             content,
             charCount: content.length,
+            videoTimeSeconds: Math.max(0, Math.floor(vdYouTubePlayerReady ? vdYouTubePlayer.getCurrentTime() : vdVideoTimeSeconds)),
+            videoTimeLabel: vdFormatVideoTime(vdYouTubePlayerReady ? vdYouTubePlayer.getCurrentTime() : vdVideoTimeSeconds),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
             createdByLabel: getFirebaseAuthorLabel()
         };
@@ -11080,6 +11124,7 @@ function renderVideoDictationStage(box) {
                         <button type="button" class="btn-icon" id="vdForward10Btn" onclick="vdSeekBy(10)" disabled title="Tiến 10 giây">10 giây ⏩</button>
                         <button type="button" class="btn-icon" id="vdMuteBtn" onclick="vdToggleMute()" disabled title="Tắt hoặc bật tiếng">🔊 Tắt tiếng</button>
                     </div>
+                    <div id="vdPlayhead" class="u-fs12 u-muted u-mt6">⏱ Đang nghe tới ${vdFormatVideoTime(vdVideoTimeSeconds)} — mốc này sẽ được lưu khi gửi.</div>
                     <div id="vdVideoLink" class="u-flex u-gap6 u-mt10"></div>
                     <div id="vdUidLine" class="u-fs12 vd-hint" role="status"></div>
                 </div>
