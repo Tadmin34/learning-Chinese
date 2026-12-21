@@ -10693,7 +10693,7 @@ function renderTextbookWritingStage(box) {
 const VIDEO_DICT_COLLECTION = 'videoDictations';
 const VIDEO_DICT_DRAFT_KEY = 'hanyu_video_dictation_draft';
 let vdVideoUrl = '';         // link đã dán (giữ trong bản nháp trên máy)
-let vdVideoId = '';          // mã video YouTube đang mở
+let vdVideoId = '';          // YouTube video ID; cũng là Firestore document ID (UID)
 let vdText = '';             // đoạn văn đang chép (giữ trong bản nháp trên máy)
 let vdStatus = 'Bản nháp tự lưu trên máy. Chỉ bấm Gửi thì bài chép mới lên Firebase.';
 let vdSending = false;
@@ -10805,8 +10805,18 @@ function vdLoadVideo() {
     }
     vdVideoId = id;
     if (msg) msg.textContent = '✅ Đã mở video.';
+    vdUpdateUidLine();
     vdMountPlayer();
     vdPersistDraft();
+}
+
+// UID tài liệu Firestore và trường uid đều dùng mã video YouTube trích từ link.
+function vdUpdateUidLine() {
+    const line = document.getElementById('vdUidLine');
+    if (!line) return;
+    line.textContent = vdVideoId
+        ? `UID tài liệu Firebase = mã video YouTube: ${vdVideoId}`
+        : 'UID tài liệu Firebase sẽ lấy từ mã video trong link sau khi bấm “Mở video”.';
 }
 
 function vdClearText() {
@@ -10856,7 +10866,8 @@ async function loadVideoDictationRecords(force = false) {
             return {
                 id: doc.id,
                 content: String(data.content || ''),
-                videoId: String(data.videoId || ''),
+                videoId: String(data.uid || data.videoId || doc.id),
+                uid: doc.id,
                 createdAt: data.createdAt || null,
                 createdByLabel: String(data.createdByLabel || '')
             };
@@ -10886,6 +10897,7 @@ function vdOpenRecord(index) {
         vdMountPlayer();
         vdPersistDraft();
     }
+    vdUpdateUidLine();
     vdSetStatus('Đã nạp bài chép đã gửi vào khung soạn. Bạn có thể sửa rồi gửi lại.');
 }
 
@@ -10893,6 +10905,8 @@ function vdOpenRecord(index) {
 async function sendVideoDictationToFirebase() {
     const content = String(vdText || '').trim();
     if (!vdVideoId) return alert('Bạn hãy dán link video YouTube và bấm “Mở video” trước khi gửi nhé.');
+    const currentLinkId = vdParseYouTubeId(document.getElementById('vdUrlInput')?.value || vdVideoUrl);
+    if (!currentLinkId || currentLinkId !== vdVideoId) return alert('Link video vừa thay đổi hoặc chưa được mở. Hãy bấm “Mở video” để UID Firebase lấy đúng mã từ link trước khi gửi.');
     if (!content) return alert('Bạn hãy chép đoạn văn nghe được vào khung soạn trước khi gửi nhé.');
     if (vdSending) return;
     if (!fbFirestore) {
@@ -10904,15 +10918,23 @@ async function sendVideoDictationToFirebase() {
     vdSetSending(true);
     vdSetStatus('Đang gửi bài chép lên Firebase…');
     try {
-        await fbFirestore.collection(VIDEO_DICT_COLLECTION).add({
+        const ref = fbFirestore.collection(VIDEO_DICT_COLLECTION).doc(vdVideoId);
+        const existing = await ref.get();
+        const payload = {
+            uid: vdVideoId,
             videoId: vdVideoId,
             videoUrl: vdVideoWatchUrl(),
             content,
             charCount: content.length,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
             createdByLabel: getFirebaseAuthorLabel()
-        });
-        vdSetStatus(`Đã gửi bài chép (${content.length} ký tự) lên Firebase.`);
+        };
+        if (!existing.exists) payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        await ref.set(payload, { merge: true });
+        vdUpdateUidLine();
+        vdSetStatus(existing.exists
+            ? `Đã cập nhật bài chép cho video ${vdVideoId} (${content.length} ký tự).`
+            : `Đã tạo bài chép mới với UID Firebase bằng mã video ${vdVideoId}.`);
         loadVideoDictationRecords(true);
     } catch (error) {
         vdSetStatus(`Gửi Firebase thất bại: ${error.message}. Bản nháp vẫn còn trên thiết bị.`);
@@ -10930,7 +10952,7 @@ function renderVideoDictationStage(box) {
             <div class="reading-controls">
                 <div>
                     <strong class="vd-title">🎧 NGHE CHÉP CHÍNH TẢ TỪ VIDEO</strong>
-                    <p class="u-fs12 u-muted vd-hint">Bước 1: dán link video YouTube → Bước 2: xem video và chép lại đoạn văn vào khung lớn → Bước 3: bấm <b>Gửi lên Firebase</b>.</p>
+                    <p class="u-fs12 u-muted vd-hint">Dán link rồi bấm “Mở video”. UID tài liệu Firebase sẽ chính là mã video YouTube (11 ký tự) lấy từ link; cùng một video luôn dùng chung một tài liệu. Sau đó chép nội dung và bấm <b>Gửi lên Firebase</b>.</p>
                 </div>
                 <button type="button" class="btn-icon btn-json" id="vdRefreshBtn" onclick="loadVideoDictationRecords(true)" ${vdRecordsLoading ? 'disabled' : ''}>🔄 Đọc lại Firebase</button>
             </div>
@@ -10948,6 +10970,7 @@ function renderVideoDictationStage(box) {
                 <div>
                     <div id="vdPlayer">${vdPlayerHtml()}</div>
                     <div id="vdVideoLink" class="u-flex u-gap6 u-mt10"></div>
+                    <div id="vdUidLine" class="u-fs12 vd-hint" role="status"></div>
                 </div>
                 <div class="form-group">
                     <label for="vdTextInput">✍️ Khung chép đoạn văn (nghe gì ghi nấy)</label>
