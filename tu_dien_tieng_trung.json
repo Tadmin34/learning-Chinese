@@ -2,9 +2,9 @@
   "meta": {
     "title": "Từ Điển & Hệ Thống Từ Vựng Tiếng Trung",
     "version": "8.1",
-    "updatedAt": "2026-12-17",
-    "totalLessons": 28,
-    "totalWords": 1125,
+    "updatedAt": "2026-12-22",
+    "totalLessons": 30,
+    "totalWords": 1158,
     "totalSentences": 0,
     "totalMistakes": 0,
     "totalRadicals": 214
@@ -205,6 +205,13 @@
         }
       ],
       "wordCount": 46
+    },
+    {
+      "id": "bai-30",
+      "short": "Bài 30",
+      "title": "BÀI 30: TÔI ĐÃ TỪNG LÀ GIÁO VIÊN TIẾNG ANH (我当过英语老师)",
+      "desc": "Từ vựng về học tập, công việc, ngôn ngữ, trải nghiệm, nông thôn và văn hóa.",
+      "wordCount": 33
     }
   ],
   "categories": [
@@ -11827,6 +11834,369 @@
       "cat": "cat-nouns-food-objects",
       "pos": "Cụm từ",
       "meaning": "Phong thư (封 là lượng từ; 一封信 = một bức thư)",
+      "custom": false
+    },
+    {
+      "id": "w_1126",
+      "lesson": "bai-30",
+      "hanzi": "毕业",
+      "pinyin": "bì yè",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Tốt nghiệp",
+      "custom": false
+    },
+    {
+      "id": "w_1127",
+      "lesson": "bai-30",
+      "hanzi": "选择",
+      "pinyin": "xuǎn zé",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Lựa chọn",
+      "custom": false
+    },
+    {
+      "id": "w_1128",
+      "lesson": "bai-30",
+      "hanzi": "提出",
+      "pinyin": "tí chū",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Đưa ra",
+      "custom": false
+    },
+    {
+      "id": "w_1129",
+      "lesson": "bai-30",
+      "hanzi": "其他",
+      "pinyin": "qí tā",
+      "hanViet": "",
+      "cat": "cat-pronouns-questions",
+      "pos": "Đại từ",
+      "meaning": "Khác",
+      "custom": false
+    },
+    {
+      "id": "w_1130",
+      "lesson": "bai-30",
+      "hanzi": "熟悉",
+      "pinyin": "shú xi",
+      "hanViet": "",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động từ",
+      "meaning": "Quen thuộc (sau quá trình)",
+      "custom": false
+    },
+    {
+      "id": "w_1131",
+      "lesson": "bai-30",
+      "hanzi": "离开",
+      "pinyin": "lí kāi",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Rời đi",
+      "custom": false
+    },
+    {
+      "id": "w_1132",
+      "lesson": "bai-30",
+      "hanzi": "语言",
+      "pinyin": "yǔ yán",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Ngôn ngữ",
+      "custom": false
+    },
+    {
+      "id": "w_1133",
+      "lesson": "bai-30",
+      "hanzi": "最初",
+      "pinyin": "zuì chū",
+      "hanViet": "",
+      "cat": "cat-nouns-time",
+      "pos": "Danh từ",
+      "meaning": "Lúc ban đầu",
+      "custom": false
+    },
+    {
+      "id": "w_1134",
+      "lesson": "bai-30",
+      "hanzi": "初级",
+      "pinyin": "chū jí",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Sơ cấp",
+      "custom": false
+    },
+    {
+      "id": "w_1135",
+      "lesson": "bai-30",
+      "hanzi": "所",
+      "pinyin": "suǒ",
+      "hanViet": "",
+      "cat": "cat-numbers-measures",
+      "pos": "Lượng từ",
+      "meaning": "Lượng từ cho nhà, trường, cơ quan",
+      "custom": false
+    },
+    {
+      "id": "w_1136",
+      "lesson": "bai-30",
+      "hanzi": "交流",
+      "pinyin": "jiāo liú",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Giao lưu",
+      "custom": false
+    },
+    {
+      "id": "w_1137",
+      "lesson": "bai-30",
+      "hanzi": "困难",
+      "pinyin": "kùn nan",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Khó khăn",
+      "custom": false
+    },
+    {
+      "id": "w_1138",
+      "lesson": "bai-30",
+      "hanzi": "困",
+      "pinyin": "kùn",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Buồn ngủ",
+      "custom": false
+    },
+    {
+      "id": "w_1139",
+      "lesson": "bai-30",
+      "hanzi": "遇到",
+      "pinyin": "yù dào",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Gặp",
+      "custom": false
+    },
+    {
+      "id": "w_1140",
+      "lesson": "bai-30",
+      "hanzi": "哭 >< 笑",
+      "pinyin": "kū >< xiào",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Khóc >< cười",
+      "custom": false
+    },
+    {
+      "id": "w_1141",
+      "lesson": "bai-30",
+      "hanzi": "坚持",
+      "pinyin": "jiān chí",
+      "hanViet": "",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động từ",
+      "meaning": "Kiên trì",
+      "custom": false
+    },
+    {
+      "id": "w_1142",
+      "lesson": "bai-30",
+      "hanzi": "留",
+      "pinyin": "liú",
+      "hanViet": "",
+      "cat": "cat-verbs-daily-move",
+      "pos": "Động từ",
+      "meaning": "Lưu, ở lại",
+      "custom": false
+    },
+    {
+      "id": "w_1143",
+      "lesson": "bai-30",
+      "hanzi": "发现",
+      "pinyin": "fā xiàn",
+      "hanViet": "",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động từ",
+      "meaning": "Phát hiện",
+      "custom": false
+    },
+    {
+      "id": "w_1144",
+      "lesson": "bai-30",
+      "hanzi": "叶",
+      "pinyin": "yè",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Lá",
+      "custom": false
+    },
+    {
+      "id": "w_1145",
+      "lesson": "bai-30",
+      "hanzi": "奇怪",
+      "pinyin": "qí guài",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Kỳ quái",
+      "custom": false
+    },
+    {
+      "id": "w_1146",
+      "lesson": "bai-30",
+      "hanzi": "动物",
+      "pinyin": "dòng wù",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Động vật",
+      "custom": false
+    },
+    {
+      "id": "w_1147",
+      "lesson": "bai-30",
+      "hanzi": "植物",
+      "pinyin": "zhí wù",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Thực vật",
+      "custom": false
+    },
+    {
+      "id": "w_1148",
+      "lesson": "bai-30",
+      "hanzi": "秘密",
+      "pinyin": "mì mì",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Bí mật",
+      "custom": false
+    },
+    {
+      "id": "w_1149",
+      "lesson": "bai-30",
+      "hanzi": "意义",
+      "pinyin": "yì yì",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Ý nghĩa",
+      "custom": false
+    },
+    {
+      "id": "w_1150",
+      "lesson": "bai-30",
+      "hanzi": "决定",
+      "pinyin": "jué dìng",
+      "hanViet": "",
+      "cat": "cat-verbs-study-work",
+      "pos": "Động từ",
+      "meaning": "Quyết định",
+      "custom": false
+    },
+    {
+      "id": "w_1151",
+      "lesson": "bai-30",
+      "hanzi": "农村",
+      "pinyin": "nóng cūn",
+      "hanViet": "",
+      "cat": "cat-nouns-places",
+      "pos": "Danh từ",
+      "meaning": "Nông thôn",
+      "custom": false
+    },
+    {
+      "id": "w_1152",
+      "lesson": "bai-30",
+      "hanzi": "穷",
+      "pinyin": "qióng",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Nghèo",
+      "custom": false
+    },
+    {
+      "id": "w_1153",
+      "lesson": "bai-30",
+      "hanzi": "友好",
+      "pinyin": "yǒu hǎo",
+      "hanViet": "",
+      "cat": "cat-adjectives",
+      "pos": "Tính từ",
+      "meaning": "Hữu nghị, thân thiện",
+      "custom": false
+    },
+    {
+      "id": "w_1154",
+      "lesson": "bai-30",
+      "hanzi": "经验",
+      "pinyin": "jīng yàn",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Kinh nghiệm",
+      "custom": false
+    },
+    {
+      "id": "w_1155",
+      "lesson": "bai-30",
+      "hanzi": "经历",
+      "pinyin": "jīng lì",
+      "hanViet": "",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động từ",
+      "meaning": "Trải nghiệm",
+      "custom": false
+    },
+    {
+      "id": "w_1156",
+      "lesson": "bai-30",
+      "hanzi": "羡慕",
+      "pinyin": "xiàn mù",
+      "hanViet": "",
+      "cat": "cat-verbs-modal-mental",
+      "pos": "Động từ",
+      "meaning": "Ngưỡng mộ",
+      "custom": false
+    },
+    {
+      "id": "w_1157",
+      "lesson": "bai-30",
+      "hanzi": "京剧",
+      "pinyin": "jīng jù",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Kinh kịch",
+      "custom": false
+    },
+    {
+      "id": "w_1158",
+      "lesson": "bai-30",
+      "hanzi": "民歌",
+      "pinyin": "mín gē",
+      "hanViet": "",
+      "cat": "cat-nouns-food-objects",
+      "pos": "Danh từ",
+      "meaning": "Dân ca",
       "custom": false
     }
   ],
