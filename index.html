@@ -2742,11 +2742,17 @@
         /* ==================== NGHE CHÉP CHÍNH TẢ TỪ VIDEO (YOUTUBE) ==================== */
         .vd-title { font-size: 16px; color: var(--cyan-600); }
         /* Giai đoạn luyện tập gốc bị giới hạn 620px; chế độ này cần rộng để khung viết đủ to */
-        #quizStageBox.vd-wide { max-width: none; }
+        #quizStageBox.practice-wide { max-width: none; }
         .vd-hint { margin-top: 3px; }
         .vd-records-title { color: var(--slate-700); }
         /* Cột trái: trình phát video nhỏ gọn — cột phải: khung viết chiếm phần lớn màn hình */
         .vd-grid { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 4px; }
+        .dictation-wide-grid { display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr); gap: 14px; align-items: stretch; margin-top: 12px; text-align: left; }
+        .dictation-audio-panel, .dictation-answer-panel { min-width: 0; padding: 16px; border: 1px solid var(--slate-200); border-radius: 10px; background: #ffffff; }
+        .dictation-audio-panel { text-align: center; }
+        .dictation-local-audio { display: block; width: 100%; margin: 8px 0; }
+        .dictation-answer-panel .fill-input { min-height: 58px; font-size: 21px; }
+        .dictation-answer-panel .fill-input-row { align-items: stretch; }
         .vd-url-input { flex: 1 1 320px; }
         .vd-player { position: relative; aspect-ratio: 16 / 9; background: #000000; border: 2px solid var(--slate-300); border-radius: 10px; overflow: hidden; }
         .vd-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -2767,6 +2773,7 @@
         .vd-err { color: var(--red-800); margin-top: 7px; }
         @media (max-width: 900px) {
             .vd-grid { grid-template-columns: minmax(0, 1fr); }
+            .dictation-wide-grid { grid-template-columns: minmax(0, 1fr); }
             .vd-textarea { min-height: 260px; }
         }
 
@@ -10597,48 +10604,54 @@ function renderDictationPracticeStage(box, w, lesShort) {
                 </div>`}
             </div>
 
-            <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;margin-bottom:8px;border:1px solid var(--blue-200);border-radius:8px;background:#fff;color:var(--secondary);font-size:12px;font-weight:700;cursor:pointer;">
-                📁 Chọn file nghe từ máy
-                <input type="file" accept="audio/*" onchange="selectDictationLocalAudio(this)" style="max-width:210px;font-size:11px;">
-            </label>
-            ${hasLocalAudio ? `
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 auto 8px;max-width:460px;">
-                    <span class="u-fs12 u-muted" title="${escapeHtml(dictLocalAudioName)}">🎵 ${escapeHtml(dictLocalAudioName)}</span>
-                    <button type="button" class="btn-icon" style="padding:3px 8px;font-size:11px;" onclick="clearDictationLocalAudio();renderQuizCard();">Bỏ file</button>
-                </div>
-                <audio id="dictationLocalAudioPlayer" controls preload="metadata" src="${escapeHtml(dictLocalAudioUrl)}" style="display:block;width:min(100%,460px);margin:0 auto 8px;"></audio>
-            ` : `<div class="u-fs12 u-muted" style="margin-bottom:8px;">File chỉ dùng trên thiết bị này trong phiên hiện tại; cần chọn lại sau khi tải lại trang.</div>`}
-            <button type="button" class="dictation-speaker-btn" onclick="playDictationAudio(pracDeck[pracIdx])" title="${hasLocalAudio ? 'Bấm để nghe file đã chọn' : 'Bấm để nghe phát âm'}">${hasLocalAudio ? '▶️' : '🔊'}</button>
-            <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">
-                ${hasLocalAudio ? 'Bấm phát file đã chọn hoặc dùng thanh điều khiển bên trên; gõ lại ' : 'Bấm nút loa để nghe rồi gõ lại '}<strong>Chữ Hán</strong> hoặc <strong>Pinyin không dấu</strong>
-            </div>
+            <div class="dictation-wide-grid">
+                <section class="dictation-audio-panel">
+                    <strong style="display:block;font-size:14px;color:var(--secondary);margin-bottom:10px;">🎧 Nguồn nghe</strong>
+                    <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;margin-bottom:8px;border:1px solid var(--blue-200);border-radius:8px;background:#fff;color:var(--secondary);font-size:12px;font-weight:700;cursor:pointer;">
+                        📁 Chọn file nghe từ máy
+                        <input type="file" accept="audio/*" onchange="selectDictationLocalAudio(this)" style="max-width:210px;font-size:11px;">
+                    </label>
+                    ${hasLocalAudio ? `
+                        <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0;">
+                            <span class="u-fs12 u-muted" title="${escapeHtml(dictLocalAudioName)}">🎵 ${escapeHtml(dictLocalAudioName)}</span>
+                            <button type="button" class="btn-icon" style="padding:3px 8px;font-size:11px;" onclick="clearDictationLocalAudio();renderQuizCard();">Bỏ file</button>
+                        </div>
+                        <audio id="dictationLocalAudioPlayer" class="dictation-local-audio" controls preload="metadata" src="${escapeHtml(dictLocalAudioUrl)}"></audio>
+                    ` : `<div class="u-fs12 u-muted" style="margin:4px 0 8px;">File chỉ dùng trên thiết bị này trong phiên hiện tại; cần chọn lại sau khi tải lại trang.</div>`}
+                    <button type="button" class="dictation-speaker-btn" onclick="playDictationAudio(pracDeck[pracIdx])" title="${hasLocalAudio ? 'Bấm để nghe file đã chọn' : 'Bấm để nghe phát âm'}">${hasLocalAudio ? '▶️' : '🔊'}</button>
+                    <div class="u-fs12 u-muted" style="margin-bottom:12px;">
+                        ${hasLocalAudio ? 'Phát file đã chọn hoặc dùng thanh điều khiển bên trên.' : 'Bấm nút loa để nghe phát âm.'}
+                    </div>
+                    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-icon" style="padding:4px 9px;font-size:11.5px;" onclick="dictShowMeaningHint=!dictShowMeaningHint;renderQuizCard();">
+                            ${dictShowMeaningHint ? '🙈 Ẩn gợi ý nghĩa' : '💡 Gợi ý nghĩa tiếng Việt'}
+                        </button>
+                        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#334155;cursor:pointer;">
+                            <input type="checkbox" ${dictAutoPlay ? 'checked' : ''} onchange="dictAutoPlay=this.checked;"> Tự đọc từ mới
+                        </label>
+                    </div>
+                    ${dictShowMeaningHint ? `<div style="font-size:15px;font-weight:700;color:var(--secondary);margin-top:12px;">💡 Nghĩa: ${escapeHtml(w.meaning)}</div>` : ''}
+                </section>
 
-            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                <button type="button" class="btn-icon" style="padding:4px 9px;font-size:11.5px;" onclick="dictShowMeaningHint=!dictShowMeaningHint;renderQuizCard();">
-                    ${dictShowMeaningHint ? '🙈 Ẩn gợi ý nghĩa' : '💡 Gợi ý nghĩa tiếng Việt'}
-                </button>
-                <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#334155;cursor:pointer;">
-                    <input type="checkbox" ${dictAutoPlay ? 'checked' : ''} onchange="dictAutoPlay=this.checked;"> Tự đọc câu mới
-                </label>
-            </div>
+                <section class="dictation-answer-panel">
+                    <label for="dictationInput" style="display:block;font-size:15px;font-weight:800;color:var(--secondary);margin-bottom:8px;">✍️ Nhập chữ Hán hoặc Pinyin</label>
+                    <div class="fill-input-row">
+                        <input type="text" id="dictationInput" class="fill-input" placeholder="Gõ chữ Hán hoặc Pinyin (vd: kuai can)..." ${dictAnswered ? 'disabled' : ''} onkeydown="if(event.key==='Enter'){dictAnswered ? stepDictation(1) : checkDictationAnswer();}">
+                        <button type="button" class="btn-icon" onclick="openHwLookupModal('dictationInput')" title="Vẽ chữ Hán">✍️</button>
+                        <button type="button" class="btn-icon btn-add" style="padding:10px 16px;" onclick="checkDictationAnswer()" ${dictAnswered ? 'disabled' : ''}>✅ Kiểm tra</button>
+                    </div>
 
-            ${dictShowMeaningHint ? `<div style="font-size:15px;font-weight:700;color:var(--secondary);margin-bottom:8px;">💡 Nghĩa: ${escapeHtml(w.meaning)}</div>` : ''}
+                    ${dictLastFeedback ? `
+                        <div class="quiz-msg ${dictLastFeedback.ok ? 'ok' : 'err'} u-mt10">
+                            ${dictLastFeedback.msg}
+                        </div>
+                    ` : ''}
 
-            <div class="fill-input-row">
-                <input type="text" id="dictationInput" class="fill-input" placeholder="Gõ chữ Hán hoặc Pinyin (vd: kuai can)..." ${dictAnswered ? 'disabled' : ''} onkeydown="if(event.key==='Enter'){dictAnswered ? stepDictation(1) : checkDictationAnswer();}">
-                <button type="button" class="btn-icon" onclick="openHwLookupModal('dictationInput')" title="Vẽ chữ Hán">✍️</button>
-                <button type="button" class="btn-icon btn-add" style="padding:10px 16px;" onclick="checkDictationAnswer()" ${dictAnswered ? 'disabled' : ''}>✅ Kiểm tra</button>
-            </div>
-
-            ${dictLastFeedback ? `
-                <div class="quiz-msg ${dictLastFeedback.ok ? 'ok' : 'err'} u-mt10">
-                    ${dictLastFeedback.msg}
-                </div>
-            ` : ''}
-
-            <div style="display:flex;justify-content:space-between;margin-top:12px;gap:8px;">
-                <button type="button" class="btn-icon" onclick="stepDictation(-1)">⬅️ Từ trước</button>
-                <button type="button" class="btn-icon btn-print" onclick="stepDictation(1)">Từ tiếp theo ➡️</button>
+                    <div style="display:flex;justify-content:space-between;margin-top:18px;gap:8px;">
+                        <button type="button" class="btn-icon" onclick="stepDictation(-1)">⬅️ Từ trước</button>
+                        <button type="button" class="btn-icon btn-print" onclick="stepDictation(1)">Từ tiếp theo ➡️</button>
+                    </div>
+                </section>
             </div>
         </div>
     `;
@@ -11375,8 +11388,8 @@ switchPracticeType = function(type) {
 const _origRenderQuizCard = renderQuizCard;
 renderQuizCard = function() {
     const box = document.getElementById('quizStageBox');
-    // Chế độ nghe chép từ video dùng khung luyện tập rộng (khung viết to); các chế độ khác giữ nguyên
-    if (box) box.classList.toggle('vd-wide', pracType === 'videodict');
+    // Chế độ nghe chép dùng toàn bộ chiều rộng; các chế độ khác giữ nguyên khung gọn
+    if (box) box.classList.toggle('practice-wide', pracType === 'videodict' || pracType === 'dictation');
     if (box && pracType === 'videodict') {
         renderVideoDictationStage(box);
         return;
