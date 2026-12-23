@@ -8791,6 +8791,54 @@ function highlightSharedCharInWord(hanziStr, targetChar) {
     ).join('');
 }
 
+function buildCharacterWordLinksForWord(word) {
+    const sourceForms = String(word.hanzi || '').split('/').map(form => form.trim()).filter(Boolean);
+    const sourcePairs = extractCharPinyinPairsFromWord(word);
+    const sourceCharacters = [...new Set(sourceForms.flatMap(form =>
+        Array.from(form).filter(char => {
+            const code = char.codePointAt(0);
+            return (code >= 0x3400 && code <= 0x4dbf) ||
+                (code >= 0x4e00 && code <= 0x9fff) ||
+                (code >= 0xf900 && code <= 0xfaff) ||
+                (code >= 0x20000 && code <= 0x2fa1f);
+        })
+    ))];
+
+    return sourceCharacters.map(char => {
+        const sourceReadings = [...new Set(sourcePairs
+            .filter(pair => pair.char === char)
+            .map(pair => pair.basePinyin))];
+        const linkedByHanzi = new Map();
+
+        db.words.forEach(candidate => {
+            const candidateForms = String(candidate.hanzi || '').split('/').map(form => form.trim());
+            if (candidate.id === word.id || candidateForms.some(form => sourceForms.includes(form))) return;
+            if (!candidateForms.some(form => Array.from(form).includes(char))) return;
+            const candidatePairs = extractCharPinyinPairsFromWord(candidate).filter(pair => pair.char === char);
+            const readings = [...new Set(candidatePairs.map(pair => pair.pinyin))];
+            const baseReadings = [...new Set(candidatePairs
+                .map(pair => pair.basePinyin))];
+            const samePronunciation = sourceReadings.some(reading => baseReadings.includes(reading));
+            const item = { word: candidate, readings, samePronunciation, readingChecked: sourceReadings.length > 0 && baseReadings.length > 0 };
+            const key = candidateForms[0] || candidate.hanzi;
+            const previous = linkedByHanzi.get(key);
+            if (!previous || (!previous.samePronunciation && item.samePronunciation)) {
+                linkedByHanzi.set(key, item);
+            }
+        });
+
+        const words = [...linkedByHanzi.values()].sort((a, b) =>
+            Number(b.samePronunciation) - Number(a.samePronunciation) ||
+            a.word.hanzi.localeCompare(b.word.hanzi)
+        );
+        return {
+            char,
+            sourceReadings: [...new Set(sourcePairs.filter(pair => pair.char === char).map(pair => pair.pinyin))],
+            words
+        };
+    }).filter(group => group.words.length > 0);
+}
+
 function getSemanticLinksForWord(w) {
     const hz = String(w.hanzi || '').trim();
     const synonyms = [];
@@ -9653,12 +9701,13 @@ openDictDetail = function(wordId) {
     });
 
     const { synonyms, antonyms } = getSemanticLinksForWord(w);
+    const characterLinks = buildCharacterWordLinksForWord(w);
 
     let networkHtml = `
         <div style="margin-top:14px;background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
                 <strong style="font-size:13.5px;color:#b45309;">
-                    🕸️ SƠ ĐỒ LIÊN KẾT TỪ VỰNG CỦA "${escapeHtml(w.hanzi)}" (CÙNG CHỮ + CÙNG PINYIN &amp; CÙNG NGHĨA)
+                    🕸️ SƠ ĐỒ LIÊN KẾT TỪ VỰNG CỦA "${escapeHtml(w.hanzi)}" (ƯU TIÊN CHUNG CHỮ HÁN, ĐỐI CHIẾU PHÁT ÂM)
                 </strong>
                 ${matchingHubs.length > 0 ? `
                     <button type="button" class="btn-icon btn-print" style="padding:4px 10px;font-size:11.5px;" onclick="jumpToNetworkHubFromModal('${matchingHubs[0].key}')">
@@ -9691,10 +9740,51 @@ openDictDetail = function(wordId) {
         networkHtml += `</div>`;
     }
 
+    if (characterLinks.length > 0) {
+        networkHtml += `
+            <div style="margin:10px 0;padding:10px;background:#fff;border:1px solid #fcd34d;border-radius:10px;">
+                <strong style="display:block;color:#92400e;margin-bottom:4px;">🔎 Từ chung chữ Hán</strong>
+                <div style="font-size:12px;color:#475569;margin-bottom:8px;">
+                    Ưu tiên chữ Hán trùng chính xác. Phát âm giống được xếp trước; khác phát âm vẫn giữ lại và ghi rõ để bạn kiểm tra.
+                </div>
+                ${characterLinks.map(group => `
+                    <div style="margin-top:8px;">
+                        <div style="font-size:13px;font-weight:800;color:#7f1d1d;margin-bottom:5px;">
+                            Chữ ${escapeHtml(group.char)}
+                            ${group.sourceReadings.length ? `<span style="font-weight:600;color:#64748b;"> · trong từ này đọc ${escapeHtml(group.sourceReadings.join(' / '))}</span>` : ''}
+                        </div>
+                        <div class="net-spokes-grid">
+                            ${group.words.map(item => {
+                                const lShort = db.lessons.find(lesson => lesson.id === item.word.lesson)?.short || 'Mở rộng';
+                                const readingLabel = item.samePronunciation ? 'Cùng phát âm ký tự' : item.readingChecked ? 'Khác phát âm ký tự' : 'Chưa đối chiếu được phát âm';
+                                const readingColor = item.samePronunciation ? '#047857' : item.readingChecked ? '#b45309' : '#64748b';
+                                return `
+                                    <div class="net-spoke-card" onclick="openDictDetail('${item.word.id}')">
+                                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                                            <strong style="font-size:19px;">${highlightSharedCharInWord(item.word.hanzi, group.char)}</strong>
+                                            <span class="lesson-pill">${escapeHtml(lShort)}</span>
+                                        </div>
+                                        <div style="font-size:13px;font-weight:700;color:var(--primary);">${escapeHtml(item.word.pinyin)}</div>
+                                        <div style="font-size:11.5px;color:${readingColor};font-weight:700;">
+                                            ${escapeHtml(readingLabel)}${item.readings.length ? `: ${escapeHtml(item.readings.join(' / '))}` : ''}
+                                        </div>
+                                        <div style="font-size:12px;color:#334155;">${escapeHtml(item.word.meaning)}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
     if (matchingHubs.length > 0) {
         networkHtml += matchingHubs.map(h => renderRadialHubDiagramHtml(h, true)).join('');
     } else {
-        networkHtml += `<div class="u-fs125 u-muted">Từ này hiện chưa có từ ghép trùng cả chữ Hán lẫn Pinyin trong danh sách.</div>`;
+        networkHtml += characterLinks.length > 0
+            ? `<div class="u-fs125 u-muted">Chưa có chùm từ trùng cả chữ Hán lẫn Pinyin; danh sách trên vẫn hiển thị các từ chung chữ Hán dù cách đọc khác.</div>`
+            : `<div class="u-fs125 u-muted">Chưa tìm thấy từ khác có chung chữ Hán trong danh sách.</div>`;
     }
 
     networkHtml += `</div>`;
