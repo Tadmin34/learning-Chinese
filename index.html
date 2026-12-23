@@ -10499,9 +10499,40 @@ let dictShowMeaningHint = false;
 let dictAutoPlay = true;
 let dictAnswered = false;
 let dictLastFeedback = null;
+let dictLocalAudioUrl = '';
+let dictLocalAudioName = '';
+let dictLocalAudioWordId = '';
+
+function clearDictationLocalAudio() {
+    if (dictLocalAudioUrl) URL.revokeObjectURL(dictLocalAudioUrl);
+    dictLocalAudioUrl = '';
+    dictLocalAudioName = '';
+    dictLocalAudioWordId = '';
+}
+
+function selectDictationLocalAudio(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    clearDictationLocalAudio();
+    dictLocalAudioUrl = URL.createObjectURL(file);
+    dictLocalAudioName = file.name;
+    dictLocalAudioWordId = pracDeck[pracIdx]?.id || '';
+    renderQuizCard();
+}
 
 function playDictationAudio(wordObj) {
-    if (!wordObj || !('speechSynthesis' in window)) return;
+    if (!wordObj) return;
+    if (dictLocalAudioUrl && dictLocalAudioWordId === wordObj.id) {
+        const player = document.getElementById('dictationLocalAudioPlayer');
+        if (!player) return;
+        player.currentTime = 0;
+        const playRequest = player.play();
+        if (playRequest && typeof playRequest.catch === 'function') {
+            playRequest.catch(error => console.warn('Không phát được file nghe chép cục bộ:', error));
+        }
+        return;
+    }
+    if (!('speechSynthesis' in window)) return;
     const cleanText = String(wordObj.hanzi).split('/')[0].trim();
     const utter = new SpeechSynthesisUtterance(cleanText);
     utter.lang = 'zh-CN';
@@ -10546,6 +10577,7 @@ function checkDictationAnswer() {
 function stepDictation(delta) {
     dictAnswered = false;
     dictLastFeedback = null;
+    clearDictationLocalAudio();
     stepQuiz(delta);
     if (dictAutoPlay && pracDeck[pracIdx]) {
         setTimeout(() => playDictationAudio(pracDeck[pracIdx]), 120);
@@ -10553,20 +10585,32 @@ function stepDictation(delta) {
 }
 
 function renderDictationPracticeStage(box, w, lesShort) {
+    const hasLocalAudio = Boolean(dictLocalAudioUrl && dictLocalAudioWordId === w.id);
     box.innerHTML = `
         <div class="fill-box">
             <div class="u-frow u-between u-items-center u-gap6 u-mb8">
                 <span class="lesson-pill">🎧 Nghe Chép Chính Tả • Câu ${pracIdx + 1}/${pracDeck.length} (${escapeHtml(lesShort)})</span>
-                <div class="speed-pill-bar">
+                ${hasLocalAudio ? `<span class="u-fs12 u-muted">File phát ở tốc độ gốc</span>` : `<div class="speed-pill-bar">
                     <button type="button" class="speed-pill ${dictRate === 0.65 ? 'active' : ''}" onclick="dictRate=0.65;playDictationAudio(pracDeck[pracIdx]);renderQuizCard();">🐢 0.65x</button>
                     <button type="button" class="speed-pill ${dictRate === 0.85 ? 'active' : ''}" onclick="dictRate=0.85;playDictationAudio(pracDeck[pracIdx]);renderQuizCard();">🔊 0.85x</button>
                     <button type="button" class="speed-pill ${dictRate === 1.0 ? 'active' : ''}" onclick="dictRate=1.0;playDictationAudio(pracDeck[pracIdx]);renderQuizCard();">⚡ 1.0x</button>
-                </div>
+                </div>`}
             </div>
 
-            <button type="button" class="dictation-speaker-btn" onclick="playDictationAudio(pracDeck[pracIdx])" title="Bấm để nghe phát âm">🔊</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;margin-bottom:8px;border:1px solid var(--blue-200);border-radius:8px;background:#fff;color:var(--secondary);font-size:12px;font-weight:700;cursor:pointer;">
+                📁 Chọn file nghe từ máy
+                <input type="file" accept="audio/*" onchange="selectDictationLocalAudio(this)" style="max-width:210px;font-size:11px;">
+            </label>
+            ${hasLocalAudio ? `
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 auto 8px;max-width:460px;">
+                    <span class="u-fs12 u-muted" title="${escapeHtml(dictLocalAudioName)}">🎵 ${escapeHtml(dictLocalAudioName)}</span>
+                    <button type="button" class="btn-icon" style="padding:3px 8px;font-size:11px;" onclick="clearDictationLocalAudio();renderQuizCard();">Bỏ file</button>
+                </div>
+                <audio id="dictationLocalAudioPlayer" controls preload="metadata" src="${escapeHtml(dictLocalAudioUrl)}" style="display:block;width:min(100%,460px);margin:0 auto 8px;"></audio>
+            ` : `<div class="u-fs12 u-muted" style="margin-bottom:8px;">File chỉ dùng trên thiết bị này trong phiên hiện tại; cần chọn lại sau khi tải lại trang.</div>`}
+            <button type="button" class="dictation-speaker-btn" onclick="playDictationAudio(pracDeck[pracIdx])" title="${hasLocalAudio ? 'Bấm để nghe file đã chọn' : 'Bấm để nghe phát âm'}">${hasLocalAudio ? '▶️' : '🔊'}</button>
             <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">
-                Bấm nút loa để nghe rồi gõ lại <strong>Chữ Hán</strong> hoặc <strong>Pinyin không dấu</strong>
+                ${hasLocalAudio ? 'Bấm phát file đã chọn hoặc dùng thanh điều khiển bên trên; gõ lại ' : 'Bấm nút loa để nghe rồi gõ lại '}<strong>Chữ Hán</strong> hoặc <strong>Pinyin không dấu</strong>
             </div>
 
             <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -11308,6 +11352,7 @@ function renderVideoDictationStage(box) {
 
 const _origSwitchPracticeType = switchPracticeType;
 switchPracticeType = function(type) {
+    if (pracType === 'dictation' && type !== 'dictation') clearDictationLocalAudio();
     _origSwitchPracticeType(type);
     ['compose', 'sentence', 'scramble', 'dictation', 'videodict', 'textbook'].forEach(k => {
         const btn = document.getElementById('psub-' + k);
