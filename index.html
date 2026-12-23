@@ -2429,29 +2429,6 @@
             pointer-events: none;
             box-shadow: none;
         }
-        .dictation-speaker-btn {
-            width: 84px;
-            height: 84px;
-            border-radius: 50%;
-            border: 3px solid var(--red-300);
-            background: linear-gradient(135deg, var(--primary) 0%, var(--red-600) 100%);
-            color: #ffffff;
-            font-size: 34px;
-            cursor: pointer;
-            box-shadow: 0 6px 16px rgba(185, 28, 28, 0.28);
-            transition: transform 0.14s, box-shadow 0.14s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin: 6px auto 10px;
-        }
-        .dictation-speaker-btn:hover {
-            transform: scale(1.06);
-            box-shadow: 0 8px 20px rgba(185, 28, 28, 0.36);
-        }
-        .dictation-speaker-btn:active {
-            transform: scale(0.96);
-        }
         .speed-pill-bar {
             display: inline-flex;
             background: var(--slate-200);
@@ -2747,12 +2724,9 @@
         .vd-records-title { color: var(--slate-700); }
         /* Cột trái: trình phát video nhỏ gọn — cột phải: khung viết chiếm phần lớn màn hình */
         .vd-grid { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 4px; }
-        .dictation-wide-grid { display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr); gap: 14px; align-items: stretch; margin-top: 12px; text-align: left; }
-        .dictation-audio-panel, .dictation-answer-panel { min-width: 0; padding: 16px; border: 1px solid var(--slate-200); border-radius: 10px; background: #ffffff; }
-        .dictation-audio-panel { text-align: center; }
-        .dictation-local-audio { display: block; width: 100%; margin: 8px 0; }
-        .dictation-answer-panel .fill-input { min-height: 58px; font-size: 21px; }
-        .dictation-answer-panel .fill-input-row { align-items: stretch; }
+        .fd-player { display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 8px; background: #000000; border: 2px solid var(--slate-300); border-radius: 10px; overflow: hidden; }
+        .fd-player audio { display: block; width: 100%; }
+        .fd-player video { display: block; width: 100%; max-height: 440px; }
         .vd-url-input { flex: 1 1 320px; }
         .vd-player { position: relative; aspect-ratio: 16 / 9; background: #000000; border: 2px solid var(--slate-300); border-radius: 10px; overflow: hidden; }
         .vd-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -2773,7 +2747,6 @@
         .vd-err { color: var(--red-800); margin-top: 7px; }
         @media (max-width: 900px) {
             .vd-grid { grid-template-columns: minmax(0, 1fr); }
-            .dictation-wide-grid { grid-template-columns: minmax(0, 1fr); }
             .vd-textarea { min-height: 260px; }
         }
 
@@ -10500,166 +10473,509 @@ function renderScramblePracticeStage(box) {
     `;
 }
 
-// --- C. CHẾ ĐỘ NGHE CHÉP CHÍNH TẢ (DICTATION) ---
-let dictRate = 0.85;
-let dictShowMeaningHint = false;
-let dictAutoPlay = true;
-let dictAnswered = false;
-let dictLastFeedback = null;
-let dictLocalAudioUrl = '';
-let dictLocalAudioName = '';
-let dictLocalAudioWordId = '';
+// --- C. NGHE CHÉP CHÍNH TẢ TỪ FILE CỤC BỘ ---
+const FILE_DICT_COLLECTION = 'fileDictations';
+const FILE_DICT_DRAFT_KEY = 'hanyu_file_dictation_draft';
+let fdFile = null;
+let fdObjectUrl = '';
+let fdFileId = '';
+let fdFileName = '';
+let fdMediaType = '';
+let fdText = '';
+let fdStatus = 'Bản nháp tự lưu trên máy. Chỉ bấm Gửi thì bài chép mới lên Firebase.';
+let fdSending = false;
+let fdRecords = [];
+let fdRecordsLoading = false;
+let fdRecordsReloadRequested = false;
+let fdRecordsError = '';
+let fdDraftTimer = null;
+let fdFileSelectionGeneration = 0;
+let fdMediaElement = null;
+let fdMediaTimeSeconds = 0;
+let fdMediaTimeKnown = false;
+let fdMediaProgressTimer = null;
+let fdMediaMuted = false;
 
-function clearDictationLocalAudio() {
-    if (dictLocalAudioUrl) URL.revokeObjectURL(dictLocalAudioUrl);
-    dictLocalAudioUrl = '';
-    dictLocalAudioName = '';
-    dictLocalAudioWordId = '';
-}
-
-function selectDictationLocalAudio(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    clearDictationLocalAudio();
-    dictLocalAudioUrl = URL.createObjectURL(file);
-    dictLocalAudioName = file.name;
-    dictLocalAudioWordId = pracDeck[pracIdx]?.id || '';
-    renderQuizCard();
-}
-
-function playDictationAudio(wordObj) {
-    if (!wordObj) return;
-    if (dictLocalAudioUrl && dictLocalAudioWordId === wordObj.id) {
-        const player = document.getElementById('dictationLocalAudioPlayer');
-        if (!player) return;
-        player.currentTime = 0;
-        const playRequest = player.play();
-        if (playRequest && typeof playRequest.catch === 'function') {
-            playRequest.catch(error => console.warn('Không phát được file nghe chép cục bộ:', error));
+(function restoreFileDictationDraft() {
+    try {
+        const draft = JSON.parse(localStorage.getItem(FILE_DICT_DRAFT_KEY) || 'null');
+        if (draft && typeof draft === 'object') {
+            fdFileId = String(draft.fileId || '');
+            fdFileName = String(draft.fileName || '');
+            fdMediaType = draft.mediaType === 'video' ? 'video' : 'audio';
+            fdText = String(draft.text || '');
+            fdMediaTimeSeconds = Math.max(0, Number(draft.mediaTimeSeconds) || 0);
+            fdMediaTimeKnown = draft.mediaTimeKnown === true;
         }
+    } catch (error) {
+        console.warn('Không đọc được bản nháp nghe chép từ file:', error);
+    }
+})();
+
+async function fdCreateFileId(fileName) {
+    const bytes = new TextEncoder().encode(String(fileName || '').normalize('NFC'));
+    if (!window.crypto || !window.crypto.subtle) throw new Error('SHA-256 chỉ khả dụng khi mở trang qua HTTPS.');
+    const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+    return 'file_' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function fdPersistDraft() {
+    if (fdDraftTimer) clearTimeout(fdDraftTimer);
+    fdDraftTimer = setTimeout(() => {
+        fdDraftTimer = null;
+        try {
+            localStorage.setItem(FILE_DICT_DRAFT_KEY, JSON.stringify({
+                fileId: fdFileId,
+                fileName: fdFileName,
+                mediaType: fdMediaType,
+                text: fdText,
+                mediaTimeSeconds: fdMediaTimeSeconds,
+                mediaTimeKnown: fdMediaTimeKnown
+            }));
+        } catch (error) {
+            console.warn('Không lưu được bản nháp nghe chép từ file:', error);
+        }
+    }, 400);
+}
+
+function fdReleaseMedia() {
+    if (fdMediaElement) fdMediaElement.pause();
+    if (fdMediaProgressTimer) clearInterval(fdMediaProgressTimer);
+    fdMediaProgressTimer = null;
+    if (fdObjectUrl) URL.revokeObjectURL(fdObjectUrl);
+    fdObjectUrl = '';
+    fdFile = null;
+    fdMediaElement = null;
+}
+
+function fdSetStatus(text) {
+    fdStatus = text;
+    const element = document.getElementById('fdStatus');
+    if (element) element.textContent = text;
+}
+
+function fdSetSending(flag) {
+    const button = document.getElementById('fdSendBtn');
+    if (button) button.disabled = flag;
+}
+
+function fdFormatFileTime(seconds) {
+    return vdFormatVideoTime(seconds);
+}
+
+function fdFileNameFromSource(source) {
+    const prefix = 'local-file:';
+    const value = String(source || '');
+    if (!value.startsWith(prefix)) return '';
+    try {
+        return decodeURIComponent(value.slice(prefix.length));
+    } catch (error) {
+        return value.slice(prefix.length);
+    }
+}
+
+function fdGetMediaType(fileName, mimeType = '') {
+    return mimeType.startsWith('video/') || /\.(mp4|m4v|mov|webm|ogv|avi|mkv|mpeg|mpg|3gp)$/i.test(fileName)
+        ? 'video'
+        : 'audio';
+}
+
+function fdUpdateUidLine() {
+    const line = document.getElementById('fdUidLine');
+    if (!line) return;
+    line.textContent = fdFileId
+        ? `UID Firebase = SHA-256 tên file: ${fdFileId}${fdFileName ? ` · ${fdFileName}` : ''}`
+        : 'UID Firebase sẽ được tạo an toàn từ tên file sau khi bạn chọn file.';
+}
+
+function fdPlayerHtml() {
+    if (!fdObjectUrl || !fdFile) {
+        const prompt = fdFileName
+            ? `Đã nạp bài “${escapeHtml(fdFileName)}”. Hãy chọn lại đúng file trên thiết bị để phát.`
+            : 'Chọn file âm thanh hoặc video trên máy để bắt đầu.';
+        return `<div class="vd-player-empty"><span class="vd-player-empty-icon">📁</span><b>${prompt}</b><span>File chỉ phát trong trình duyệt này; không tải file lên Firebase.</span></div>`;
+    }
+    const mediaTag = fdMediaType === 'video'
+        ? `<video id="fdMediaElement" src="${escapeHtml(fdObjectUrl)}" controls preload="metadata" playsinline></video>`
+        : `<audio id="fdMediaElement" src="${escapeHtml(fdObjectUrl)}" controls preload="metadata"></audio>`;
+    return `<div class="fd-player">${mediaTag}</div>`;
+}
+
+function fdUpdatePlayerButtons() {
+    const media = fdMediaElement;
+    const available = Boolean(media);
+    ['fdBack10Btn', 'fdPlayPauseBtn', 'fdForward10Btn', 'fdMuteBtn'].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.disabled = !available;
+    });
+    const playButton = document.getElementById('fdPlayPauseBtn');
+    if (playButton) {
+        playButton.textContent = media && !media.paused ? '⏸ Tạm dừng' : '▶️ Phát';
+        playButton.setAttribute('aria-label', media && !media.paused ? 'Tạm dừng file' : 'Phát file');
+    }
+    const muteButton = document.getElementById('fdMuteBtn');
+    if (muteButton) muteButton.textContent = fdMediaMuted ? '🔇 Bật tiếng' : '🔊 Tắt tiếng';
+}
+
+function fdUpdateMediaTimeDisplay() {
+    if (fdMediaElement && fdMediaElement.readyState >= 1 && Number.isFinite(fdMediaElement.currentTime)) {
+        fdMediaTimeSeconds = Math.max(0, Math.floor(fdMediaElement.currentTime));
+        fdMediaTimeKnown = true;
+    }
+    fdRenderPlayhead();
+}
+
+function fdRenderPlayhead() {
+    const line = document.getElementById('fdPlayhead');
+    if (line) {
+        line.textContent = fdMediaTimeKnown
+            ? `⏱ Đang nghe tới ${fdFormatFileTime(fdMediaTimeSeconds)} — mốc này sẽ được lưu khi gửi.`
+            : '⏱ Mốc phát sẽ được lưu khi gửi bài.';
+    }
+}
+
+function fdTrackMediaTime(isPlaying) {
+    if (fdMediaProgressTimer) clearInterval(fdMediaProgressTimer);
+    fdMediaProgressTimer = null;
+    if (isPlaying) fdMediaProgressTimer = setInterval(fdUpdateMediaTimeDisplay, 500);
+    else fdUpdateMediaTimeDisplay();
+}
+
+function fdMountPlayer(preserveSavedTime = false) {
+    const savedTimeSeconds = fdMediaTimeSeconds;
+    const savedTimeKnown = fdMediaTimeKnown;
+    fdTrackMediaTime(false);
+    if (fdMediaElement) fdMediaElement.pause();
+    if (preserveSavedTime) {
+        fdMediaTimeSeconds = savedTimeSeconds;
+        fdMediaTimeKnown = savedTimeKnown;
+    }
+    const player = document.getElementById('fdPlayer');
+    if (player) player.innerHTML = fdPlayerHtml();
+    fdMediaElement = document.getElementById('fdMediaElement');
+    if (fdMediaElement) {
+        const media = fdMediaElement;
+        fdMediaElement.addEventListener('loadedmetadata', () => {
+            if (fdMediaElement !== media) return;
+            if (fdMediaTimeKnown) {
+                const duration = Number.isFinite(media.duration) ? media.duration : fdMediaTimeSeconds;
+                media.currentTime = Math.min(fdMediaTimeSeconds, duration);
+            }
+            fdUpdateMediaTimeDisplay();
+        });
+        media.addEventListener('timeupdate', () => {
+            if (fdMediaElement === media) fdUpdateMediaTimeDisplay();
+        });
+        media.addEventListener('play', () => {
+            if (fdMediaElement !== media) return;
+            fdTrackMediaTime(true);
+            fdUpdatePlayerButtons();
+        });
+        media.addEventListener('pause', () => {
+            if (fdMediaElement !== media) return;
+            fdTrackMediaTime(false);
+            fdUpdatePlayerButtons();
+        });
+        media.addEventListener('ended', () => {
+            if (fdMediaElement !== media) return;
+            fdTrackMediaTime(false);
+            fdUpdatePlayerButtons();
+        });
+        media.muted = fdMediaMuted;
+    }
+    fdUpdatePlayerButtons();
+    if (preserveSavedTime && fdMediaElement && fdMediaElement.readyState < 1) fdRenderPlayhead();
+    else fdUpdateMediaTimeDisplay();
+    fdUpdateUidLine();
+}
+
+async function fdSelectFile(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const selectionGeneration = ++fdFileSelectionGeneration;
+    try {
+        const fileId = await fdCreateFileId(file.name);
+        if (selectionGeneration !== fdFileSelectionGeneration) return;
+        const sameFile = fdFileId === fileId;
+        if (fdText.trim() && !sameFile
+            && !confirm('Chọn file khác sẽ thay bản nháp đang soạn. Bạn muốn tiếp tục không?')) return;
+        const savedRecord = !sameFile ? fdRecords.find(record => record.uid === fileId) : null;
+        fdReleaseMedia();
+        fdFile = file;
+        fdObjectUrl = URL.createObjectURL(file);
+        fdFileId = fileId;
+        fdFileName = file.name;
+        fdMediaType = fdGetMediaType(file.name, file.type);
+        if (!sameFile) fdText = savedRecord ? savedRecord.content : '';
+        fdMediaTimeSeconds = savedRecord ? Number(savedRecord.videoTimeSeconds) || 0 : 0;
+        fdMediaTimeKnown = savedRecord ? savedRecord.videoTimeKnown === true : false;
+        fdMediaMuted = false;
+        fdPersistDraft();
+        fdMountPlayer();
+        const textInput = document.getElementById('fdTextInput');
+        if (textInput) textInput.value = fdText;
+        const fileMessage = document.getElementById('fdFileMsg');
+        if (fileMessage) fileMessage.textContent = fdFileName;
+        fdOnTextChange();
+        fdSetStatus(`Đã mở file “${fdFileName}” cục bộ. Nội dung chép chỉ được gửi khi bạn bấm nút Firebase.`);
+    } catch (error) {
+        fdSetStatus(`Không mở được file: ${error.message}`);
+    }
+}
+
+function fdSeekBy(seconds) {
+    if (!fdMediaElement) return;
+    const duration = Number.isFinite(fdMediaElement.duration) ? fdMediaElement.duration : Infinity;
+    fdMediaElement.currentTime = Math.max(0, Math.min(duration, fdMediaElement.currentTime + seconds));
+    fdUpdateMediaTimeDisplay();
+}
+
+function fdTogglePlayback() {
+    if (!fdMediaElement) return;
+    if (fdMediaElement.paused) {
+        const playRequest = fdMediaElement.play();
+        if (playRequest && typeof playRequest.catch === 'function') {
+            playRequest.catch(error => fdSetStatus(`Không phát được file: ${error.message}`));
+        }
+    } else {
+        fdMediaElement.pause();
+    }
+}
+
+function fdToggleMute() {
+    if (!fdMediaElement) return;
+    fdMediaMuted = !fdMediaMuted;
+    fdMediaElement.muted = fdMediaMuted;
+    fdUpdatePlayerButtons();
+}
+
+function fdOnTextChange() {
+    const count = document.getElementById('fdCount');
+    if (count) count.textContent = `${fdText.length} ký tự`;
+    fdPersistDraft();
+}
+
+function fdClearText() {
+    if (fdText && !confirm('Xóa toàn bộ đoạn văn đang chép?')) return;
+    fdText = '';
+    const textarea = document.getElementById('fdTextInput');
+    if (textarea) textarea.value = '';
+    fdOnTextChange();
+    if (textarea) textarea.focus();
+}
+
+function fdRecordsHtml() {
+    if (fdRecordsLoading) return '<p class="u-fs12 u-muted vd-records-note">Đang tải các bài đã gửi…</p>';
+    if (fdRecordsError) return `<p class="u-fs12 vd-err">${escapeHtml(fdRecordsError)}</p>`;
+    if (!fdRecords.length) return '<p class="u-fs12 u-muted vd-records-note">Chưa có bài chép từ file nào được gửi.</p>';
+    return fdRecords.map((record, index) => {
+        const preview = record.content.slice(0, 90) + (record.content.length > 90 ? '…' : '');
+        const time = vdFormatTime(record.createdAt);
+        const playhead = record.videoTimeKnown ? fdFormatFileTime(record.videoTimeSeconds) : 'chưa rõ';
+        const mediaLabel = record.mediaType === 'video' ? 'video' : 'audio';
+        const meta = [`#${index + 1}`, record.fileName || 'File cục bộ', mediaLabel, `${record.content.length} ký tự`, `mốc ${playhead}`, time, record.createdByLabel].filter(Boolean).join(' · ');
+        return `<div class="vd-record-row">
+            <button type="button" class="btn-icon vd-record" onclick="fdOpenRecord(${index})" title="Nạp bài chép này vào khung soạn">
+                <span class="vd-record-main">${escapeHtml(meta)}<small>${escapeHtml(preview)}</small></span>
+            </button>
+        </div>`;
+    }).join('');
+}
+
+function fdRenderRecords() {
+    const list = document.getElementById('fdRecords');
+    const count = document.getElementById('fdRecordsCount');
+    const refresh = document.getElementById('fdRefreshBtn');
+    if (count) count.textContent = `🗂️ Bài chép đã gửi (${fdRecords.length})`;
+    if (list) list.innerHTML = fdRecordsHtml();
+    if (refresh) refresh.disabled = fdRecordsLoading;
+}
+
+async function loadFileDictationRecords(force = false) {
+    if (fdRecordsLoading) {
+        if (force) fdRecordsReloadRequested = true;
         return;
     }
-    if (!('speechSynthesis' in window)) return;
-    const cleanText = String(wordObj.hanzi).split('/')[0].trim();
-    const utter = new SpeechSynthesisUtterance(cleanText);
-    utter.lang = 'zh-CN';
-    utter.rate = dictRate;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utter);
-}
-
-function checkDictationAnswer() {
-    if (dictAnswered || pracDeck.length === 0) return;
-    const w = pracDeck[pracIdx];
-    const inp = document.getElementById('dictationInput');
-    if (!inp) return;
-    const raw = inp.value.trim();
-    if (!raw) return;
-
-    const normUser = removeAccents(raw).replace(/\s+/g, '');
-    const hzParts = String(w.hanzi).split('/').map(s => s.trim());
-    const pyParts = String(w.pinyin).split('/').map(s => removeAccents(s).replace(/\s+/g, ''));
-
-    const isRight = hzParts.includes(raw) || pyParts.includes(normUser);
-    dictAnswered = true;
-
-    if (isRight) {
-        pracRight++;
-        dictLastFeedback = {
-            ok: true,
-            msg: `✅ Chính xác! <strong>${escapeHtml(w.hanzi)}</strong> (${escapeHtml(w.pinyin)}) — ${escapeHtml(w.meaning)}`
-        };
-    } else {
-        pracWrong++;
-        addWordToMistakeZone(w.id);
-        dictLastFeedback = {
-            ok: false,
-            msg: `❌ Chưa đúng (bạn gõ: <b>${escapeHtml(raw)}</b>). Đáp án đúng: <strong>${escapeHtml(w.hanzi)}</strong> (${escapeHtml(w.pinyin)}) — ${escapeHtml(w.meaning)} <span class="u-fs115">(Đã lưu vào Kho Câu Sai 🔥)</span>`
-        };
+    if (!fbFirestore) {
+        fdRecordsError = 'Firebase chưa kết nối; bản nháp vẫn được lưu trên thiết bị.';
+        fdRenderRecords();
+        return;
     }
-    updatePracScore();
-    renderQuizCard();
-}
-
-function stepDictation(delta) {
-    dictAnswered = false;
-    dictLastFeedback = null;
-    clearDictationLocalAudio();
-    stepQuiz(delta);
-    if (dictAutoPlay && pracDeck[pracIdx]) {
-        setTimeout(() => playDictationAudio(pracDeck[pracIdx]), 120);
+    fdRecordsLoading = true;
+    fdRecordsError = '';
+    fdRenderRecords();
+    try {
+        const snapshot = await fbFirestore.collection(FILE_DICT_COLLECTION).orderBy('createdAt', 'desc').limit(50).get();
+        fdRecords = snapshot.docs.map(doc => {
+            const data = doc.data() || {};
+            const fileName = fdFileNameFromSource(data.videoUrl);
+            return {
+                id: doc.id,
+                uid: doc.id,
+                videoId: doc.id,
+                fileName,
+                mediaType: fdGetMediaType(fileName),
+                content: String(data.content || ''),
+                videoTimeSeconds: Number(data.videoTimeSeconds) || 0,
+                videoTimeLabel: String(data.videoTimeLabel || ''),
+                videoTimeKnown: data.videoTimeKnown === true || typeof data.videoTimeSeconds === 'number',
+                createdAt: data.createdAt || null,
+                createdByLabel: String(data.createdByLabel || '')
+            };
+        });
+    } catch (error) {
+        fdRecordsError = `Chưa đọc được danh sách bài chép từ Firebase: ${error.message}`;
+        console.warn('Không tải được bài chép từ file:', error);
+    } finally {
+        fdRecordsLoading = false;
+        fdRenderRecords();
+        if (fdRecordsReloadRequested) {
+            fdRecordsReloadRequested = false;
+            loadFileDictationRecords();
+        }
     }
 }
 
-function renderDictationPracticeStage(box, w, lesShort) {
-    const hasLocalAudio = Boolean(dictLocalAudioUrl && dictLocalAudioWordId === w.id);
+function fdOpenRecord(index) {
+    const record = fdRecords[index];
+    if (!record) return;
+    if (fdText.trim() && fdText.trim() !== record.content
+        && !confirm('Nạp bài chép này sẽ thay đoạn văn đang soạn. Tiếp tục?')) return;
+    fdFileSelectionGeneration++;
+    const sameFile = fdFileId === record.uid;
+    if (!sameFile) fdReleaseMedia();
+    fdFileId = record.uid;
+    fdFileName = record.fileName;
+    fdMediaType = record.mediaType;
+    fdText = record.content;
+    const savedTimeSeconds = Number(record.videoTimeSeconds) || 0;
+    const savedTimeKnown = record.videoTimeKnown === true;
+    fdMediaTimeSeconds = savedTimeSeconds;
+    fdMediaTimeKnown = savedTimeKnown;
+    const textarea = document.getElementById('fdTextInput');
+    if (textarea) textarea.value = fdText;
+    fdMountPlayer(true);
+    fdMediaTimeSeconds = savedTimeSeconds;
+    fdMediaTimeKnown = savedTimeKnown;
+    if (!fdMediaElement || fdMediaElement.readyState >= 1) fdUpdateMediaTimeDisplay();
+    else fdRenderPlayhead();
+    fdOnTextChange();
+    fdPersistDraft();
+    fdSetStatus(sameFile && fdFile
+        ? 'Đã nạp bài chép vào khung soạn. Bạn có thể sửa rồi gửi lại.'
+        : `Đã nạp nội dung bài “${fdFileName}”. Chọn lại đúng file trên thiết bị nếu muốn phát.`);
+}
+
+async function sendFileDictationToFirebase() {
+    const content = String(fdText || '').trim();
+    if (!fdFileId || !fdFileName) return alert('Bạn hãy chọn file âm thanh/video trước khi gửi.');
+    if (!content) return alert('Bạn hãy chép nội dung nghe được vào khung soạn trước khi gửi.');
+    if (content.length > 50000) return alert('Nội dung tối đa 50.000 ký tự để phù hợp giới hạn Firebase.');
+    if (fdSending) return;
+    if (!fbFirestore) {
+        fdSetStatus('Firebase chưa kết nối. Bản nháp vẫn được lưu trên thiết bị, bạn hãy gửi lại sau.');
+        return;
+    }
+    const fileId = fdFileId;
+    const fileName = fdFileName;
+    const mediaType = fdMediaType;
+    const sourceFile = fdFile;
+    const media = fdMediaElement;
+    const timeKnown = Boolean(media && media.readyState >= 1 && Number.isFinite(media.currentTime)) || fdMediaTimeKnown;
+    const mediaTimeSeconds = media && media.readyState >= 1 && Number.isFinite(media.currentTime)
+        ? Math.max(0, Math.floor(media.currentTime))
+        : fdMediaTimeSeconds;
+    fdSending = true;
+    fdSetSending(true);
+    fdSetStatus('Đang gửi bài chép lên Firebase…');
+    try {
+        if (sourceFile && await fdCreateFileId(sourceFile.name) !== fileId) {
+            throw new Error('Tên file không khớp UID hiện tại. Hãy chọn lại file trước khi gửi.');
+        }
+        const ref = fbFirestore.collection(FILE_DICT_COLLECTION).doc(fileId);
+        const existing = await ref.get();
+        const payload = {
+            uid: fileId,
+            videoId: fileId,
+            videoUrl: `local-file:${encodeURIComponent(fileName)}`,
+            content,
+            charCount: content.length,
+            videoTimeSeconds: mediaTimeSeconds,
+            videoTimeLabel: timeKnown ? fdFormatFileTime(mediaTimeSeconds) : '',
+            videoTimeKnown: timeKnown,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            createdByLabel: getFirebaseAuthorLabel()
+        };
+        if (!existing.exists) payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        await ref.set(payload, { merge: true });
+        fdPersistDraft();
+        fdSetStatus(existing.exists
+            ? `Đã cập nhật bài chép cho file “${fileName}” (${content.length} ký tự).`
+            : `Đã tạo bài chép mới với UID an toàn từ tên file (${content.length} ký tự).`);
+        loadFileDictationRecords(true);
+    } catch (error) {
+        fdSetStatus(`Gửi Firebase thất bại: ${error.message}. Bản nháp vẫn còn trên thiết bị.`);
+    } finally {
+        fdSending = false;
+        fdSetSending(false);
+    }
+}
+
+function renderDictationPracticeStage(box) {
+    if (box.querySelector('#fdRoot')) return;
     box.innerHTML = `
-        <div class="fill-box">
-            <div class="u-frow u-between u-items-center u-gap6 u-mb8">
-                <span class="lesson-pill">🎧 Nghe Chép Chính Tả • Câu ${pracIdx + 1}/${pracDeck.length} (${escapeHtml(lesShort)})</span>
-                ${hasLocalAudio ? `<span class="u-fs12 u-muted">File phát ở tốc độ gốc</span>` : `<div class="speed-pill-bar">
-                    <button type="button" class="speed-pill ${dictRate === 0.65 ? 'active' : ''}" onclick="dictRate=0.65;playDictationAudio(pracDeck[pracIdx]);renderQuizCard();">🐢 0.65x</button>
-                    <button type="button" class="speed-pill ${dictRate === 0.85 ? 'active' : ''}" onclick="dictRate=0.85;playDictationAudio(pracDeck[pracIdx]);renderQuizCard();">🔊 0.85x</button>
-                    <button type="button" class="speed-pill ${dictRate === 1.0 ? 'active' : ''}" onclick="dictRate=1.0;playDictationAudio(pracDeck[pracIdx]);renderQuizCard();">⚡ 1.0x</button>
-                </div>`}
+        <div class="reading-box" id="fdRoot">
+            <div class="reading-controls">
+                <div>
+                    <strong class="vd-title">🎧 NGHE CHÉP CHÍNH TẢ TỪ FILE</strong>
+                    <p class="u-fs12 u-muted vd-hint">Chọn file trên máy để phát ngay trong trình duyệt. UID Firebase được tạo an toàn từ tên file; nội dung chép sẽ lưu riêng theo file khi bạn bấm <b>Gửi lên Firebase</b>. File media không được tải lên Firebase.</p>
+                </div>
+                <button type="button" class="btn-icon btn-json" id="fdRefreshBtn" onclick="loadFileDictationRecords(true)" ${fdRecordsLoading ? 'disabled' : ''}>🔄 Đọc lại Firebase</button>
             </div>
 
-            <div class="dictation-wide-grid">
-                <section class="dictation-audio-panel">
-                    <strong style="display:block;font-size:14px;color:var(--secondary);margin-bottom:10px;">🎧 Nguồn nghe</strong>
-                    <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;margin-bottom:8px;border:1px solid var(--blue-200);border-radius:8px;background:#fff;color:var(--secondary);font-size:12px;font-weight:700;cursor:pointer;">
-                        📁 Chọn file nghe từ máy
-                        <input type="file" accept="audio/*" onchange="selectDictationLocalAudio(this)" style="max-width:210px;font-size:11px;">
-                    </label>
-                    ${hasLocalAudio ? `
-                        <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0;">
-                            <span class="u-fs12 u-muted" title="${escapeHtml(dictLocalAudioName)}">🎵 ${escapeHtml(dictLocalAudioName)}</span>
-                            <button type="button" class="btn-icon" style="padding:3px 8px;font-size:11px;" onclick="clearDictationLocalAudio();renderQuizCard();">Bỏ file</button>
-                        </div>
-                        <audio id="dictationLocalAudioPlayer" class="dictation-local-audio" controls preload="metadata" src="${escapeHtml(dictLocalAudioUrl)}"></audio>
-                    ` : `<div class="u-fs12 u-muted" style="margin:4px 0 8px;">File chỉ dùng trên thiết bị này trong phiên hiện tại; cần chọn lại sau khi tải lại trang.</div>`}
-                    <button type="button" class="dictation-speaker-btn" onclick="playDictationAudio(pracDeck[pracIdx])" title="${hasLocalAudio ? 'Bấm để nghe file đã chọn' : 'Bấm để nghe phát âm'}">${hasLocalAudio ? '▶️' : '🔊'}</button>
-                    <div class="u-fs12 u-muted" style="margin-bottom:12px;">
-                        ${hasLocalAudio ? 'Phát file đã chọn hoặc dùng thanh điều khiển bên trên.' : 'Bấm nút loa để nghe phát âm.'}
-                    </div>
-                    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-                        <button type="button" class="btn-icon" style="padding:4px 9px;font-size:11.5px;" onclick="dictShowMeaningHint=!dictShowMeaningHint;renderQuizCard();">
-                            ${dictShowMeaningHint ? '🙈 Ẩn gợi ý nghĩa' : '💡 Gợi ý nghĩa tiếng Việt'}
-                        </button>
-                        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#334155;cursor:pointer;">
-                            <input type="checkbox" ${dictAutoPlay ? 'checked' : ''} onchange="dictAutoPlay=this.checked;"> Tự đọc từ mới
-                        </label>
-                    </div>
-                    ${dictShowMeaningHint ? `<div style="font-size:15px;font-weight:700;color:var(--secondary);margin-top:12px;">💡 Nghĩa: ${escapeHtml(w.meaning)}</div>` : ''}
-                </section>
-
-                <section class="dictation-answer-panel">
-                    <label for="dictationInput" style="display:block;font-size:15px;font-weight:800;color:var(--secondary);margin-bottom:8px;">✍️ Nhập chữ Hán hoặc Pinyin</label>
-                    <div class="fill-input-row">
-                        <input type="text" id="dictationInput" class="fill-input" placeholder="Gõ chữ Hán hoặc Pinyin (vd: kuai can)..." ${dictAnswered ? 'disabled' : ''} onkeydown="if(event.key==='Enter'){dictAnswered ? stepDictation(1) : checkDictationAnswer();}">
-                        <button type="button" class="btn-icon" onclick="openHwLookupModal('dictationInput')" title="Vẽ chữ Hán">✍️</button>
-                        <button type="button" class="btn-icon btn-add" style="padding:10px 16px;" onclick="checkDictationAnswer()" ${dictAnswered ? 'disabled' : ''}>✅ Kiểm tra</button>
-                    </div>
-
-                    ${dictLastFeedback ? `
-                        <div class="quiz-msg ${dictLastFeedback.ok ? 'ok' : 'err'} u-mt10">
-                            ${dictLastFeedback.msg}
-                        </div>
-                    ` : ''}
-
-                    <div style="display:flex;justify-content:space-between;margin-top:18px;gap:8px;">
-                        <button type="button" class="btn-icon" onclick="stepDictation(-1)">⬅️ Từ trước</button>
-                        <button type="button" class="btn-icon btn-print" onclick="stepDictation(1)">Từ tiếp theo ➡️</button>
-                    </div>
-                </section>
+            <div class="form-group">
+                <label for="fdFileInput">📁 File âm thanh hoặc video cần nghe</label>
+                <div class="u-frow u-gap6">
+                    <input type="file" id="fdFileInput" class="form-control" accept="audio/*,video/*" onchange="fdSelectFile(this)">
+                    <span id="fdFileMsg" class="u-fs12 u-muted" role="status">${escapeHtml(fdFileName || '')}</span>
+                </div>
             </div>
-        </div>
-    `;
 
-    setTimeout(() => {
-        const inp = document.getElementById('dictationInput');
-        if (inp && !dictAnswered) inp.focus();
-    }, 40);
+            <div class="vd-grid">
+                <div>
+                    <div id="fdPlayer">${fdPlayerHtml()}</div>
+                    <div class="u-flex u-gap6 u-mt10" style="flex-wrap:wrap;" aria-label="Điều khiển file media">
+                        <button type="button" class="btn-icon" id="fdBack10Btn" onclick="fdSeekBy(-10)" disabled title="Lùi 10 giây">⏪ 10 giây</button>
+                        <button type="button" class="btn-icon" id="fdPlayPauseBtn" onclick="fdTogglePlayback()" disabled title="Phát hoặc tạm dừng">▶️ Phát</button>
+                        <button type="button" class="btn-icon" id="fdForward10Btn" onclick="fdSeekBy(10)" disabled title="Tiến 10 giây">10 giây ⏩</button>
+                        <button type="button" class="btn-icon" id="fdMuteBtn" onclick="fdToggleMute()" disabled title="Tắt hoặc bật tiếng">🔊 Tắt tiếng</button>
+                    </div>
+                    <div id="fdPlayhead" class="u-fs12 u-muted u-mt6"></div>
+                    <div id="fdUidLine" class="u-fs12 vd-hint" role="status"></div>
+                </div>
+                <div class="form-group">
+                    <label for="fdTextInput">✍️ Khung chép đoạn văn (nghe gì ghi nấy)</label>
+                    <textarea id="fdTextInput" class="compose-editor vd-textarea" placeholder="Chọn file, nghe từng câu rồi gõ lại vào đây…" oninput="fdText=this.value;fdOnTextChange();" onkeydown="if((event.key==='-'||event.code==='NumpadSubtract')&&!event.ctrlKey&&!event.altKey&&!event.metaKey){event.preventDefault();fdTogglePlayback();}">${escapeHtml(fdText)}</textarea>
+                    <small class="u-fs12 u-muted">Phím tắt: nhấn <kbd>-</kbd> khi đang gõ để tạm dừng hoặc phát lại file.</small>
+                    <div class="u-fbox u-between u-items-center u-gap6 u-mt10">
+                        <span id="fdCount" class="u-fs12 u-muted">${fdText.length} ký tự</span>
+                        <div class="u-flex u-gap6">
+                            <button type="button" class="btn-icon" onclick="fdClearText()">🗑️ Xóa trắng</button>
+                            <button type="button" class="btn-icon btn-add vd-send-btn" id="fdSendBtn" onclick="sendFileDictationToFirebase()" ${fdSending ? 'disabled' : ''}>📤 Gửi lên Firebase</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fdStatus" class="u-fs12 u-muted vd-hint" role="status">${escapeHtml(fdStatus)}</div>
+
+            <div class="vd-records-wrap">
+                <strong class="u-fs125 vd-records-title" id="fdRecordsCount">🗂️ Bài chép đã gửi (${fdRecords.length})</strong>
+                <div id="fdRecords" class="vd-records">${fdRecordsHtml()}</div>
+            </div>
+        </div>`;
+    fdMountPlayer();
 }
 
 // --- SỔ CHÉP BÀI KHÓA: nháp cục bộ, chỉ gửi Firebase khi người dùng bấm Gửi ---
@@ -11365,7 +11681,7 @@ function renderVideoDictationStage(box) {
 
 const _origSwitchPracticeType = switchPracticeType;
 switchPracticeType = function(type) {
-    if (pracType === 'dictation' && type !== 'dictation') clearDictationLocalAudio();
+    if (pracType === 'dictation' && type !== 'dictation' && fdMediaElement) fdMediaElement.pause();
     _origSwitchPracticeType(type);
     ['compose', 'sentence', 'scramble', 'dictation', 'videodict', 'textbook'].forEach(k => {
         const btn = document.getElementById('psub-' + k);
@@ -11373,13 +11689,7 @@ switchPracticeType = function(type) {
     });
     if (type === 'textbook') loadTextbookWritingRecords();
     if (type === 'videodict') loadVideoDictationRecords();
-    if (type === 'dictation') {
-        dictAnswered = false;
-        dictLastFeedback = null;
-        if (dictAutoPlay && pracDeck[pracIdx]) {
-            setTimeout(() => playDictationAudio(pracDeck[pracIdx]), 150);
-        }
-    }
+    if (type === 'dictation') loadFileDictationRecords();
     if (type === 'scramble' && !scrambleCurrent) {
         nextScrambleQuestion();
     }
@@ -11410,10 +11720,8 @@ renderQuizCard = function() {
         renderScramblePracticeStage(box);
         return;
     }
-    if (box && pracType === 'dictation' && pracDeck.length > 0) {
-        const w = pracDeck[pracIdx];
-        const lesObj = db.lessons.find(l => l.id === w.lesson);
-        renderDictationPracticeStage(box, w, lesObj ? lesObj.short : w.lesson);
+    if (box && pracType === 'dictation') {
+        renderDictationPracticeStage(box);
         return;
     }
     _origRenderQuizCard();
