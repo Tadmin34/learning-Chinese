@@ -1591,6 +1591,30 @@
             color: #ffffff;
             border-color: var(--primary-dark);
         }
+        .textbook-vocab-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 8px;
+            margin: 4px 0 8px;
+            border: 1px solid var(--violet-200);
+            border-radius: 8px;
+            background: var(--violet-50);
+            white-space: nowrap;
+            scrollbar-width: thin;
+        }
+        .textbook-vocab-strip .reading-vocab-chip {
+            flex: 0 0 auto;
+            background: #ffffff;
+            border-color: var(--violet-200);
+            color: var(--violet-800);
+        }
+        .textbook-vocab-strip .reading-vocab-chip:hover {
+            background: var(--violet-600);
+            border-color: var(--violet-700);
+            color: #ffffff;
+        }
 
         .reading-passage-card {
             background: #ffffff;
@@ -10659,6 +10683,16 @@ function updateTextbookDraft(value) {
     textbookContent = value;
 }
 
+function insertTextbookVocabHint(hanzi) {
+    const textarea = document.getElementById('textbookContentInput');
+    if (!textarea) return;
+    const start = textarea.selectionStart ?? textarea.value.length;
+    const end = textarea.selectionEnd ?? start;
+    textarea.setRangeText(hanzi, start, end, 'end');
+    updateTextbookDraft(textarea.value);
+    textarea.focus();
+}
+
 function editTextbookWriting(draftKey) {
     const record = textbookWritingRecords[draftKey];
     if (!record) return;
@@ -10735,6 +10769,9 @@ function renderTextbookWritingStage(box) {
     if (!textbookSelectedLesson) textbookSelectedLesson = 'bai-1';
     const selectedLessonNumber = Math.max(1, Math.floor(Number(String(textbookSelectedLesson).replace('bai-', '')) || 1));
     const selectedDraftKey = getTextbookDraftKey(selectedLessonNumber, textbookSelectedNumber);
+    const lessonWords = [...new Map((db.words || [])
+        .filter(word => word.lesson === `bai-${selectedLessonNumber}` && String(word.hanzi || '').trim())
+        .map(word => [word.hanzi, word])).values()];
     const records = Object.values(textbookWritingRecords).sort((a, b) =>
         ((Number(a.lessonNumber) || 0) - (Number(b.lessonNumber) || 0)) ||
         ((Number(a.textNumber) || 0) - (Number(b.textNumber) || 0))
@@ -10765,6 +10802,14 @@ function renderTextbookWritingStage(box) {
 
             <div class="form-group">
                 <label for="textbookContentInput">Nội dung bài khóa</label>
+                <div class="textbook-vocab-strip" aria-label="Từ vựng gợi ý của bài học">
+                    <strong style="font-size:12px;color:#5b21b6;">💡 Từ Bài ${selectedLessonNumber}:</strong>
+                    ${lessonWords.length ? lessonWords.map(word => `
+                        <button type="button" class="reading-vocab-chip" data-hanzi="${escapeHtml(word.hanzi)}" onclick="insertTextbookVocabHint(this.dataset.hanzi)" title="${escapeHtml(`${word.pinyin || ''} — ${word.meaning || ''}`)}">
+                            ${escapeHtml(word.hanzi)}
+                        </button>
+                    `).join('') : `<span class="u-fs12 u-muted">Chưa có từ vựng cho bài này.</span>`}
+                </div>
                 <textarea id="textbookContentInput" class="compose-editor" style="min-height:220px;" oninput="updateTextbookDraft(this.value)" placeholder="Nhập nội dung bài khóa vào đây…">${escapeHtml(textbookContent)}</textarea>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;">
