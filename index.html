@@ -4132,17 +4132,12 @@
             );
         }
 
-        function getJsonLessonColorIndexes() {
+        function getJsonExtraBatchColorIndexes() {
             const colorIndexes = new Map();
-            const lessonsWithJsonExtraWords = new Set();
             db.words.forEach(word => {
-                if (word.extra === true && !isFirebaseCustomWord(word)) {
-                    lessonsWithJsonExtraWords.add(word.lesson);
-                }
-            });
-            db.lessons.forEach(lesson => {
-                if (lessonsWithJsonExtraWords.has(lesson.id)) {
-                    colorIndexes.set(lesson.id, colorIndexes.size % 6);
+                if (word.extra !== true || isFirebaseCustomWord(word) || !word.extraBatch) return;
+                if (!colorIndexes.has(word.extraBatch)) {
+                    colorIndexes.set(word.extraBatch, colorIndexes.size % 6);
                 }
             });
             return colorIndexes;
@@ -4233,7 +4228,7 @@
             const container = document.getElementById('part1-sections');
             let html = '';
 
-            const jsonLessonColorIndexes = getJsonLessonColorIndexes();
+            const jsonExtraBatchColorIndexes = getJsonExtraBatchColorIndexes();
 
             db.lessons.forEach(lesson => {
                 const rows = db.words.filter(w => {
@@ -4273,7 +4268,7 @@
                                     const searchRaw = `${r.hanzi} ${r.pinyin} ${removeAccents(r.pinyin)} ${r.meaning} ${removeAccents(r.meaning)}`.toLowerCase();
                                     const rowRid = registerVocabRowSearch(searchRaw);
                                     const isFirebaseWord = isFirebaseCustomWord(r);
-                                    const colorIndex = jsonLessonColorIndexes.get(lesson.id);
+                                    const colorIndex = jsonExtraBatchColorIndexes.get(r.extraBatch);
                                     const jsonColorClass = isFirebaseWord || r.extra !== true || colorIndex === undefined
                                         ? ''
                                         : `json-word-color-${colorIndex}`;
