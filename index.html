@@ -577,6 +577,52 @@
             border-bottom: none;
         }
 
+        .lesson-color-0 { --section-tint: #eff6ff; --section-border: #bfdbfe; --section-accent: #1d4ed8; }
+        .lesson-color-1 { --section-tint: #fff7ed; --section-border: #fed7aa; --section-accent: #c2410c; }
+        .lesson-color-2 { --section-tint: #f5f3ff; --section-border: #ddd6fe; --section-accent: #6d28d9; }
+        .lesson-color-3 { --section-tint: #fdf2f8; --section-border: #fbcfe8; --section-accent: #be185d; }
+        .lesson-color-4 { --section-tint: #ecfeff; --section-border: #a5f3fc; --section-accent: #0e7490; }
+        .lesson-color-5 { --section-tint: #fefce8; --section-border: #fde68a; --section-accent: #a16207; }
+        .firebase-extra-section {
+            --section-tint: #ecfeff;
+            --section-border: #a5f3fc;
+            --section-accent: #0e7490;
+        }
+
+        .lesson-section,
+        .firebase-extra-section {
+            border-color: var(--section-border);
+        }
+
+        .lesson-section .section-header,
+        .firebase-extra-section .section-header {
+            background: var(--section-tint);
+            border-bottom-color: var(--section-border);
+        }
+
+        .lesson-section .section-header:hover,
+        .firebase-extra-section .section-header:hover {
+            background: var(--section-tint);
+            filter: brightness(0.97);
+        }
+
+        .lesson-section .section-header h3,
+        .firebase-extra-section .section-header h3 {
+            color: var(--section-accent);
+        }
+
+        .lesson-section table.vocab-table tbody tr,
+        .lesson-section table.vocab-table tbody tr:nth-child(even),
+        .firebase-extra-section table.vocab-table tbody tr,
+        .firebase-extra-section table.vocab-table tbody tr:nth-child(even) {
+            background-color: var(--section-tint);
+        }
+
+        .lesson-section table.vocab-table tbody tr:hover,
+        .firebase-extra-section table.vocab-table tbody tr:hover {
+            background-color: #fef9c3;
+        }
+
         .count-badge {
             font-size: 11px;
             font-weight: 600;
@@ -4080,8 +4126,7 @@
             const knownLessonIds = new Set(db.lessons.map(lesson => lesson.id));
             return db.words.filter(word =>
                 isFirebaseCustomWord(word) &&
-                word.lesson !== 'bai-extra' &&
-                (!word.lesson || !knownLessonIds.has(word.lesson))
+                (word.lesson === 'bai-extra' || !word.lesson || !knownLessonIds.has(word.lesson))
             );
         }
 
@@ -4144,7 +4189,7 @@
                 <option value="">📍 Chuyển nhanh...</option>
                 <optgroup label="PHẦN 1: THEO BÀI HỌC">
                     ${db.lessons.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join('')}
-                    ${getFirebaseExtraWords().length ? '<option value="bai-extra-firebase">☁️ EXTRA FIREBASE — Từ chưa gán bài</option>' : ''}
+                    <option value="bai-extra-firebase">☁️ EXTRA FIREBASE</option>
                 </optgroup>
                 <optgroup label="PHẦN 2: THEO TỪ LOẠI & CÂU">
                     ${db.categories.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('')}
@@ -4158,33 +4203,34 @@
             // Thanh chip cuộn ngang 1 dòng
             const p1Chips = db.lessons
                 .map(l => `<a href="#${l.id}" onclick="ensurePartVisible('part1')">${escapeHtml(l.short)}</a>`).join('');
+            const firebaseExtraChip = '<a href="#bai-extra-firebase" onclick="ensurePartVisible(\'part1\')">☁️ Extra Firebase</a>';
             const p2Chips = db.categories.map(c =>
                 `<a href="#${c.id}" class="chip-p2" onclick="ensurePartVisible('part2')">${escapeHtml(c.short)}</a>`
             ).join('');
             document.getElementById('chipBar').innerHTML =
-                `${p1Chips}<span style="color:#cbd5e1;padding:0 2px;">|</span><a href="#part3-wrapper" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0;" onclick="ensurePartVisible('part3')">🧩 214 Bộ Thủ</a><span style="color:#cbd5e1;padding:0 2px;">|</span>${p2Chips}`;
+                `${p1Chips}${firebaseExtraChip}<span style="color:#cbd5e1;padding:0 2px;">|</span><a href="#part3-wrapper" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0;" onclick="ensurePartVisible('part3')">🧩 214 Bộ Thủ</a><span style="color:#cbd5e1;padding:0 2px;">|</span>${p2Chips}`;
         }
 
         function renderPart1() {
             const container = document.getElementById('part1-sections');
             let html = '';
 
-            const knownLessonIds = new Set(db.lessons.map(l => l.id));
-            db.lessons.forEach(lesson => {
+            db.lessons.forEach((lesson, lessonIndex) => {
                 const rows = db.words.filter(w => {
                     if (lesson.id === 'bai-extra') {
-                        return w.lesson === 'bai-extra' && (baseWordsById.has(w.id) || isFirebaseCustomWord(w));
+                        return w.lesson === 'bai-extra' && !isFirebaseCustomWord(w);
                     }
                     return w.lesson === lesson.id;
                 });
                 const lessonDesc = lesson.id === 'bai-extra'
-                    ? `Gồm từ Extra trong JSON và từ Firebase được gắn bài Extra; từ Firebase sẽ có nhãn riêng và không bị ghi ngược vào JSON. ${lesson.desc}`
+                    ? `Các từ bổ sung trong dữ liệu JSON/local. Từ Firebase gắn tag Extra được liệt kê riêng ở mục Extra Firebase. ${lesson.desc}`
                     : lesson.desc;
+                const lessonTitle = lesson.id === 'bai-extra' ? '🌟 EXTRA JSON — TỪ BỔ SUNG / EXTRA WORDS' : lesson.title;
 
                 html += `
-                <section class="section-block searchable-section" id="${lesson.id}">
+                <section class="section-block searchable-section lesson-section lesson-color-${lessonIndex % 6}" id="${lesson.id}">
                     <div class="section-header" onclick="toggleSection(this, event)">
-                        <h3><span class="toggle-arrow">▼</span> ${escapeHtml(lesson.title)}</h3>
+                        <h3><span class="toggle-arrow">▼</span> ${escapeHtml(lessonTitle)}</h3>
                         <div class="section-header-right">
                             <button type="button" class="btn-quick-add no-print" onclick="openQuickAddForLesson('${lesson.id}', event)">+ Thêm vào ${escapeHtml(lesson.short)}</button>
                             <span class="count-badge">${rows.length} từ</span>
@@ -4208,7 +4254,7 @@
                                     const rowRid = registerVocabRowSearch(searchRaw);
                                     const isFirebaseExtra = isFirebaseCustomWord(r);
                                     return `
-                                    <tr class="vocab-row ${isFirebaseExtra ? 'custom-word-row' : ''}" data-custom="${isFirebaseExtra ? '1' : '0'}" data-rid="${rowRid}">
+                                    <tr class="vocab-row" data-custom="${isFirebaseExtra ? '1' : '0'}" data-rid="${rowRid}">
                                         <td class="col-stt">${i + 1}</td>
                                         <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span>${isFirebaseExtra ? '<span class="badge-new">Firebase</span>' : r.custom ? '<span class="badge-new">Mới</span>' : ''}</td>
                                         <td class="col-pinyin" onclick="openDictDetail('${r.id}')" title="Bấm để xem phân tích bộ thủ">${escapeHtml(r.pinyin)}</td>
@@ -4227,17 +4273,17 @@
             });
 
             const firebaseExtraRows = getFirebaseExtraWords();
-            if (firebaseExtraRows.length) {
-                html += `
-                <section class="section-block searchable-section" id="bai-extra-firebase">
+            html += `
+                <section class="section-block searchable-section firebase-extra-section" id="bai-extra-firebase">
                     <div class="section-header" onclick="toggleSection(this, event)">
-                        <h3><span class="toggle-arrow">▼</span> ☁️ EXTRA FIREBASE — TỪ CHƯA GÁN BÀI</h3>
+                        <h3><span class="toggle-arrow">▼</span> ☁️ EXTRA FIREBASE</h3>
                         <div class="section-header-right">
                             <span class="count-badge">${firebaseExtraRows.length} từ Firebase</span>
                         </div>
                     </div>
                     <div class="section-body">
-                        <div class="section-desc">Các từ từ Firestore collection <code>custom_words</code> chưa được gán vào một bài học. Từ đã gắn bài sẽ nằm trong bài đó; từ gắn bài Extra nằm ở mục Extra phía trên.</div>
+                        <div class="section-desc">Các từ được lưu trên Firestore collection <code>custom_words</code> và gắn tag Extra hoặc chưa gán bài. Từ Firebase gắn một bài cụ thể vẫn nằm trong bài đó.</div>
+                        ${firebaseExtraRows.length ? `
                         <table class="vocab-table">
                             <thead>
                                 <tr>
@@ -4253,7 +4299,7 @@
                                     const searchRaw = `${r.hanzi} ${r.pinyin} ${removeAccents(r.pinyin)} ${r.meaning} ${removeAccents(r.meaning)} ${r.note || ''}`.toLowerCase();
                                     const rowRid = registerVocabRowSearch(searchRaw);
                                     return `
-                                    <tr class="vocab-row custom-word-row" data-custom="1" data-rid="${rowRid}">
+                                    <tr class="vocab-row" data-custom="1" data-rid="${rowRid}">
                                         <td class="col-stt">${i + 1}</td>
                                         <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span><span class="badge-new">Firebase</span></td>
                                         <td class="col-pinyin" onclick="openDictDetail('${r.id}')" title="Bấm để xem phân tích bộ thủ">${escapeHtml(r.pinyin)}</td>
@@ -4267,9 +4313,9 @@
                                 }).join('')}
                             </tbody>
                         </table>
+                        ` : '<p class="section-desc">Chưa có từ Firebase gắn tag Extra.</p>'}
                     </div>
                 </section>`;
-            }
 
             container.innerHTML = html;
         }
