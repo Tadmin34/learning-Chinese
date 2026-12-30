@@ -3689,7 +3689,7 @@
                 <div class="form-group" style="background:var(--secondary-light);border:1px solid #bfdbfe;padding:12px;border-radius:8px;">
                     <label style="color:var(--secondary);font-size:13.5px;">🔗 Cơ chế lấy dữ liệu từ file <code>tu_dien_tieng_trung.json</code></label>
                     <p style="font-size:12px;color:#1e3a8a;margin-bottom:8px;">
-                        Từ điển gốc được nạp từ file <code>tu_dien_tieng_trung.json</code>. Từ mới thêm trên trang sẽ được lưu trên thiết bị và đồng bộ lên Firebase; bạn vẫn có thể xuất file JSON để lưu thành một bản từ điển đầy đủ.
+                        Dữ liệu JSON và từ custom trong Firebase được quản lý riêng. Từ Firebase vẫn hiện ở bài được gắn (tag Extra sẽ nằm trong mục Extra) nhưng không bị gộp vào file JSON khi xuất.
                     </p>
                     <div class="form-row">
                         <button type="button" class="btn-icon btn-add" onclick="exportJSON()" style="width:100%;padding:9px;">💾 Xuất / Tải file .JSON mới</button>
@@ -4067,6 +4067,24 @@
             document.getElementById('statCustomWords').textContent = `✨ Tự thêm: ${customCount} từ`;
         }
 
+        function isFirebaseCustomWord(word) {
+            return Boolean(
+                word &&
+                word.custom &&
+                firebaseKnownCustomWordIds.has(String(word.id)) &&
+                !baseWordsById.has(String(word.id))
+            );
+        }
+
+        function getFirebaseExtraWords() {
+            const knownLessonIds = new Set(db.lessons.map(lesson => lesson.id));
+            return db.words.filter(word =>
+                isFirebaseCustomWord(word) &&
+                word.lesson !== 'bai-extra' &&
+                (!word.lesson || !knownLessonIds.has(word.lesson))
+            );
+        }
+
         function renderAll() {
             vocabSearchIndex.clear();
             dictHayCache.clear();
@@ -4126,7 +4144,7 @@
                 <option value="">📍 Chuyển nhanh...</option>
                 <optgroup label="PHẦN 1: THEO BÀI HỌC">
                     ${db.lessons.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join('')}
-                    ${firebaseKnownCustomWordIds.size ? '<option value="bai-extra-firebase">☁️ EXTRA FIREBASE — Từ đồng bộ Cloud</option>' : ''}
+                    ${getFirebaseExtraWords().length ? '<option value="bai-extra-firebase">☁️ EXTRA FIREBASE — Từ chưa gán bài</option>' : ''}
                 </optgroup>
                 <optgroup label="PHẦN 2: THEO TỪ LOẠI & CÂU">
                     ${db.categories.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('')}
@@ -4155,12 +4173,12 @@
             db.lessons.forEach(lesson => {
                 const rows = db.words.filter(w => {
                     if (lesson.id === 'bai-extra') {
-                        return w.lesson === 'bai-extra' && baseWordsById.has(w.id);
+                        return w.lesson === 'bai-extra' && (baseWordsById.has(w.id) || isFirebaseCustomWord(w));
                     }
                     return w.lesson === lesson.id;
                 });
                 const lessonDesc = lesson.id === 'bai-extra'
-                    ? `Nguồn: file tu_dien_tieng_trung.json (không lấy từ Firebase). ${lesson.desc}`
+                    ? `Gồm từ Extra trong JSON và từ Firebase được gắn bài Extra; từ Firebase sẽ có nhãn riêng và không bị ghi ngược vào JSON. ${lesson.desc}`
                     : lesson.desc;
 
                 html += `
@@ -4188,11 +4206,11 @@
                                 ${rows.map((r, i) => {
                                     const searchRaw = `${r.hanzi} ${r.pinyin} ${removeAccents(r.pinyin)} ${r.meaning} ${removeAccents(r.meaning)}`.toLowerCase();
                                     const rowRid = registerVocabRowSearch(searchRaw);
-                                    const isFirebaseExtra = r.custom && firebaseKnownCustomWordIds.has(r.id) && !baseWordsById.has(r.id);
+                                    const isFirebaseExtra = isFirebaseCustomWord(r);
                                     return `
                                     <tr class="vocab-row ${isFirebaseExtra ? 'custom-word-row' : ''}" data-custom="${isFirebaseExtra ? '1' : '0'}" data-rid="${rowRid}">
                                         <td class="col-stt">${i + 1}</td>
-                                        <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span>${isFirebaseExtra ? '<span class="badge-new">Firebase</span>' : ''}</td>
+                                        <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span>${isFirebaseExtra ? '<span class="badge-new">Firebase</span>' : r.custom ? '<span class="badge-new">Mới</span>' : ''}</td>
                                         <td class="col-pinyin" onclick="openDictDetail('${r.id}')" title="Bấm để xem phân tích bộ thủ">${escapeHtml(r.pinyin)}</td>
                                         <td class="col-meaning">${escapeHtml(r.meaning)}${r.note ? `<small class="extra-word-note" style="display:block;color:#64748b;margin-top:3px;">📝 ${escapeHtml(r.note)}</small>` : ''}</td>
                                         <td class="col-actions no-print">
@@ -4208,22 +4226,18 @@
                 </section>`;
             });
 
-            const firebaseExtraRows = db.words.filter(w =>
-                w.custom &&
-                firebaseKnownCustomWordIds.has(w.id) &&
-                !baseWordsById.has(w.id)
-            );
+            const firebaseExtraRows = getFirebaseExtraWords();
             if (firebaseExtraRows.length) {
                 html += `
                 <section class="section-block searchable-section" id="bai-extra-firebase">
                     <div class="section-header" onclick="toggleSection(this, event)">
-                        <h3><span class="toggle-arrow">▼</span> ☁️ EXTRA FIREBASE — TỪ ĐỒNG BỘ TỪ CLOUD</h3>
+                        <h3><span class="toggle-arrow">▼</span> ☁️ EXTRA FIREBASE — TỪ CHƯA GÁN BÀI</h3>
                         <div class="section-header-right">
                             <span class="count-badge">${firebaseExtraRows.length} từ Firebase</span>
                         </div>
                     </div>
                     <div class="section-body">
-                        <div class="section-desc">Các từ riêng biệt được tải hoặc đồng bộ từ Firestore collection <code>custom_words</code>. Mục này không trộn với Extra JSON trong file <code>tu_dien_tieng_trung.json</code>.</div>
+                        <div class="section-desc">Các từ từ Firestore collection <code>custom_words</code> chưa được gán vào một bài học. Từ đã gắn bài sẽ nằm trong bài đó; từ gắn bài Extra nằm ở mục Extra phía trên.</div>
                         <table class="vocab-table">
                             <thead>
                                 <tr>
@@ -5270,9 +5284,19 @@ Trả về JSON đúng mẫu:
         }
 
         /* ==================== JSON SYNC / EXPORT / IMPORT ==================== */
+        function getJsonExportData() {
+            const exportData = JSON.parse(JSON.stringify(db));
+            exportData.words = exportData.words.filter(word =>
+                !firebaseKnownCustomWordIds.has(String(word.id)) ||
+                baseWordsById.has(String(word.id))
+            );
+            exportData.meta.totalWords = exportData.words.length;
+            return exportData;
+        }
+
         function exportJSON() {
             saveDbToLocal();
-            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json;charset=utf-8' });
+            const blob = new Blob([JSON.stringify(getJsonExportData(), null, 2)], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -5283,7 +5307,7 @@ Trả về JSON đúng mẫu:
 
         function exportCompactJSON() {
             saveDbToLocal();
-            const compact = JSON.stringify(db);
+            const compact = JSON.stringify(getJsonExportData());
             const blob = new Blob([compact], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -5306,7 +5330,7 @@ Trả về JSON đúng mẫu:
                         }]
                     });
                     const writable = await handle.createWritable();
-                    await writable.write(JSON.stringify(db, null, 2));
+                    await writable.write(JSON.stringify(getJsonExportData(), null, 2));
                     await writable.close();
                     alert('✅ Đã lưu trực tiếp vào file JSON thành công!');
                     return;
@@ -5344,7 +5368,7 @@ Trả về JSON đúng mẫu:
         function exportStandaloneHTML() {
             saveDbToLocal();
             let fullHtml = document.documentElement.outerHTML;
-            const newJsonStr = JSON.stringify(db);
+            const newJsonStr = JSON.stringify(getJsonExportData());
             fullHtml = fullHtml.replace(
                 /<script id="fallbackJsonData" type="application\/json">[\s\S]*?<\/script>/,
                 `<script id="fallbackJsonData" type="application/json">${newJsonStr}<\/script>`
