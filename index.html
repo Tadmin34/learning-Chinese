@@ -4132,6 +4132,16 @@
             );
         }
 
+        function getJsonLessonColorIndexes() {
+            const colorIndexes = new Map();
+            db.lessons.forEach(lesson => {
+                if (db.words.some(word => word.lesson === lesson.id && !isFirebaseCustomWord(word))) {
+                    colorIndexes.set(lesson.id, colorIndexes.size % 6);
+                }
+            });
+            return colorIndexes;
+        }
+
         function renderAll() {
             vocabSearchIndex.clear();
             dictHayCache.clear();
@@ -4217,12 +4227,7 @@
             const container = document.getElementById('part1-sections');
             let html = '';
 
-            const jsonLessonColorIndexes = new Map();
-            db.lessons.forEach(lesson => {
-                if (db.words.some(word => word.lesson === lesson.id && !isFirebaseCustomWord(word))) {
-                    jsonLessonColorIndexes.set(lesson.id, jsonLessonColorIndexes.size % 6);
-                }
-            });
+            const jsonLessonColorIndexes = getJsonLessonColorIndexes();
 
             db.lessons.forEach(lesson => {
                 const rows = db.words.filter(w => {
