@@ -577,48 +577,50 @@
             border-bottom: none;
         }
 
-        .lesson-color-0 { --section-tint: #eff6ff; --section-border: #bfdbfe; --section-accent: #1d4ed8; }
-        .lesson-color-1 { --section-tint: #fff7ed; --section-border: #fed7aa; --section-accent: #c2410c; }
-        .lesson-color-2 { --section-tint: #f5f3ff; --section-border: #ddd6fe; --section-accent: #6d28d9; }
-        .lesson-color-3 { --section-tint: #fdf2f8; --section-border: #fbcfe8; --section-accent: #be185d; }
-        .lesson-color-4 { --section-tint: #ecfeff; --section-border: #a5f3fc; --section-accent: #0e7490; }
-        .lesson-color-5 { --section-tint: #fefce8; --section-border: #fde68a; --section-accent: #a16207; }
+        .json-word-color-0 { background-color: #eff6ff !important; }
+        .json-word-color-1 { background-color: #fff7ed !important; }
+        .json-word-color-2 { background-color: #f5f3ff !important; }
+        .json-word-color-3 { background-color: #fdf2f8 !important; }
+        .json-word-color-4 { background-color: #ecfeff !important; }
+        .json-word-color-5 { background-color: #fefce8 !important; }
+        .vocab-table tbody tr.json-word-color-0:hover,
+        .vocab-table tbody tr.json-word-color-1:hover,
+        .vocab-table tbody tr.json-word-color-2:hover,
+        .vocab-table tbody tr.json-word-color-3:hover,
+        .vocab-table tbody tr.json-word-color-4:hover,
+        .vocab-table tbody tr.json-word-color-5:hover {
+            background-color: #fef9c3 !important;
+        }
+
         .firebase-extra-section {
             --section-tint: #ecfeff;
             --section-border: #a5f3fc;
             --section-accent: #0e7490;
         }
 
-        .lesson-section,
         .firebase-extra-section {
             border-color: var(--section-border);
         }
 
-        .lesson-section .section-header,
         .firebase-extra-section .section-header {
             background: var(--section-tint);
             border-bottom-color: var(--section-border);
         }
 
-        .lesson-section .section-header:hover,
         .firebase-extra-section .section-header:hover {
             background: var(--section-tint);
             filter: brightness(0.97);
         }
 
-        .lesson-section .section-header h3,
         .firebase-extra-section .section-header h3 {
             color: var(--section-accent);
         }
 
-        .lesson-section table.vocab-table tbody tr,
-        .lesson-section table.vocab-table tbody tr:nth-child(even),
         .firebase-extra-section table.vocab-table tbody tr,
         .firebase-extra-section table.vocab-table tbody tr:nth-child(even) {
             background-color: var(--section-tint);
         }
 
-        .lesson-section table.vocab-table tbody tr:hover,
         .firebase-extra-section table.vocab-table tbody tr:hover {
             background-color: #fef9c3;
         }
@@ -4215,7 +4217,14 @@
             const container = document.getElementById('part1-sections');
             let html = '';
 
-            db.lessons.forEach((lesson, lessonIndex) => {
+            const jsonLessonColorIndexes = new Map();
+            db.lessons.forEach(lesson => {
+                if (db.words.some(word => word.lesson === lesson.id && !isFirebaseCustomWord(word))) {
+                    jsonLessonColorIndexes.set(lesson.id, jsonLessonColorIndexes.size % 6);
+                }
+            });
+
+            db.lessons.forEach(lesson => {
                 const rows = db.words.filter(w => {
                     if (lesson.id === 'bai-extra') {
                         return w.lesson === 'bai-extra' && !isFirebaseCustomWord(w);
@@ -4228,7 +4237,7 @@
                 const lessonTitle = lesson.id === 'bai-extra' ? '🌟 EXTRA JSON — TỪ BỔ SUNG / EXTRA WORDS' : lesson.title;
 
                 html += `
-                <section class="section-block searchable-section lesson-section lesson-color-${lessonIndex % 6}" id="${lesson.id}">
+                <section class="section-block searchable-section" id="${lesson.id}">
                     <div class="section-header" onclick="toggleSection(this, event)">
                         <h3><span class="toggle-arrow">▼</span> ${escapeHtml(lessonTitle)}</h3>
                         <div class="section-header-right">
@@ -4252,11 +4261,13 @@
                                 ${rows.map((r, i) => {
                                     const searchRaw = `${r.hanzi} ${r.pinyin} ${removeAccents(r.pinyin)} ${r.meaning} ${removeAccents(r.meaning)}`.toLowerCase();
                                     const rowRid = registerVocabRowSearch(searchRaw);
-                                    const isFirebaseExtra = isFirebaseCustomWord(r);
+                                    const isFirebaseWord = isFirebaseCustomWord(r);
+                                    const colorIndex = jsonLessonColorIndexes.get(lesson.id);
+                                    const jsonColorClass = isFirebaseWord || colorIndex === undefined ? '' : `json-word-color-${colorIndex}`;
                                     return `
-                                    <tr class="vocab-row" data-custom="${isFirebaseExtra ? '1' : '0'}" data-rid="${rowRid}">
+                                    <tr class="vocab-row ${jsonColorClass}" data-custom="${isFirebaseWord ? '1' : '0'}" data-rid="${rowRid}">
                                         <td class="col-stt">${i + 1}</td>
-                                        <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span>${isFirebaseExtra ? '<span class="badge-new">Firebase</span>' : r.custom ? '<span class="badge-new">Mới</span>' : ''}</td>
+                                        <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span>${isFirebaseWord ? '<span class="badge-new">Firebase</span>' : r.custom ? '<span class="badge-new">Mới</span>' : ''}</td>
                                         <td class="col-pinyin" onclick="openDictDetail('${r.id}')" title="Bấm để xem phân tích bộ thủ">${escapeHtml(r.pinyin)}</td>
                                         <td class="col-meaning">${escapeHtml(r.meaning)}${r.note ? `<small class="extra-word-note" style="display:block;color:#64748b;margin-top:3px;">📝 ${escapeHtml(r.note)}</small>` : ''}</td>
                                         <td class="col-actions no-print">
