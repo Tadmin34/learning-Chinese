@@ -4055,7 +4055,11 @@
         }
 
         function updateStats() {
-            const customCount = db.words.filter(w => w.custom).length;
+            const customCount = db.words.filter(w =>
+                w.custom &&
+                firebaseKnownCustomWordIds.has(w.id) &&
+                !baseWordsById.has(w.id)
+            ).length;
             const totalLessonCount = db.lessons.filter(l => l.id !== 'bai-extra').length;
             const statLessEl = document.getElementById('statTotalLessons');
             if (statLessEl) statLessEl.textContent = `📚 ${totalLessonCount} Bài học + Extra`;
@@ -4122,6 +4126,7 @@
                 <option value="">📍 Chuyển nhanh...</option>
                 <optgroup label="PHẦN 1: THEO BÀI HỌC">
                     ${db.lessons.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join('')}
+                    ${firebaseKnownCustomWordIds.size ? '<option value="bai-extra-firebase">☁️ EXTRA FIREBASE — Từ đồng bộ Cloud</option>' : ''}
                 </optgroup>
                 <optgroup label="PHẦN 2: THEO TỪ LOẠI & CÂU">
                     ${db.categories.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('')}
@@ -4150,10 +4155,13 @@
             db.lessons.forEach(lesson => {
                 const rows = db.words.filter(w => {
                     if (lesson.id === 'bai-extra') {
-                        return w.lesson === 'bai-extra' || !w.lesson || !knownLessonIds.has(w.lesson);
+                        return w.lesson === 'bai-extra' && baseWordsById.has(w.id);
                     }
                     return w.lesson === lesson.id;
                 });
+                const lessonDesc = lesson.id === 'bai-extra'
+                    ? `Nguồn: file tu_dien_tieng_trung.json (không lấy từ Firebase). ${lesson.desc}`
+                    : lesson.desc;
 
                 html += `
                 <section class="section-block searchable-section" id="${lesson.id}">
@@ -4165,7 +4173,7 @@
                         </div>
                     </div>
                     <div class="section-body">
-                        <div class="section-desc">${escapeHtml(lesson.desc)}</div>
+                        <div class="section-desc">${escapeHtml(lessonDesc)}</div>
                         <table class="vocab-table">
                             <thead>
                                 <tr>
@@ -4180,12 +4188,13 @@
                                 ${rows.map((r, i) => {
                                     const searchRaw = `${r.hanzi} ${r.pinyin} ${removeAccents(r.pinyin)} ${r.meaning} ${removeAccents(r.meaning)}`.toLowerCase();
                                     const rowRid = registerVocabRowSearch(searchRaw);
+                                    const isFirebaseExtra = r.custom && firebaseKnownCustomWordIds.has(r.id) && !baseWordsById.has(r.id);
                                     return `
-                                    <tr class="vocab-row ${r.custom ? 'custom-word-row' : ''}" data-custom="${r.custom ? '1' : '0'}" data-rid="${rowRid}">
+                                    <tr class="vocab-row ${isFirebaseExtra ? 'custom-word-row' : ''}" data-custom="${isFirebaseExtra ? '1' : '0'}" data-rid="${rowRid}">
                                         <td class="col-stt">${i + 1}</td>
-                                        <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span>${r.custom ? '<span class="badge-new">Mới</span>' : ''}</td>
+                                        <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span>${isFirebaseExtra ? '<span class="badge-new">Firebase</span>' : ''}</td>
                                         <td class="col-pinyin" onclick="openDictDetail('${r.id}')" title="Bấm để xem phân tích bộ thủ">${escapeHtml(r.pinyin)}</td>
-                                        <td class="col-meaning">${escapeHtml(r.meaning)}</td>
+                                        <td class="col-meaning">${escapeHtml(r.meaning)}${r.note ? `<small class="extra-word-note" style="display:block;color:#64748b;margin-top:3px;">📝 ${escapeHtml(r.note)}</small>` : ''}</td>
                                         <td class="col-actions no-print">
                                             <button type="button" class="row-btn" onclick="openDictDetail('${r.id}')" title="Xem chi tiết từ điển">🔍</button>
                                             <button type="button" class="row-btn" onclick="editWord('${r.id}')" title="Sửa từ này">✏️</button>
@@ -4198,6 +4207,55 @@
                     </div>
                 </section>`;
             });
+
+            const firebaseExtraRows = db.words.filter(w =>
+                w.custom &&
+                firebaseKnownCustomWordIds.has(w.id) &&
+                !baseWordsById.has(w.id)
+            );
+            if (firebaseExtraRows.length) {
+                html += `
+                <section class="section-block searchable-section" id="bai-extra-firebase">
+                    <div class="section-header" onclick="toggleSection(this, event)">
+                        <h3><span class="toggle-arrow">▼</span> ☁️ EXTRA FIREBASE — TỪ ĐỒNG BỘ TỪ CLOUD</h3>
+                        <div class="section-header-right">
+                            <span class="count-badge">${firebaseExtraRows.length} từ Firebase</span>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <div class="section-desc">Các từ riêng biệt được tải hoặc đồng bộ từ Firestore collection <code>custom_words</code>. Mục này không trộn với Extra JSON trong file <code>tu_dien_tieng_trung.json</code>.</div>
+                        <table class="vocab-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-stt">#</th>
+                                    <th class="col-hanzi">Chữ Hán</th>
+                                    <th class="col-pinyin">Pinyin</th>
+                                    <th class="col-meaning">Nghĩa tiếng Việt &amp; Ghi chú</th>
+                                    <th class="col-actions no-print">Tra/Sửa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${firebaseExtraRows.map((r, i) => {
+                                    const searchRaw = `${r.hanzi} ${r.pinyin} ${removeAccents(r.pinyin)} ${r.meaning} ${removeAccents(r.meaning)} ${r.note || ''}`.toLowerCase();
+                                    const rowRid = registerVocabRowSearch(searchRaw);
+                                    return `
+                                    <tr class="vocab-row custom-word-row" data-custom="1" data-rid="${rowRid}">
+                                        <td class="col-stt">${i + 1}</td>
+                                        <td class="col-hanzi" onclick="speakChinese('${escapeHtml(r.hanzi)}', event)" title="Chạm để nghe phát âm">${escapeHtml(r.hanzi)}<span class="speak-hint">🔊</span><span class="badge-new">Firebase</span></td>
+                                        <td class="col-pinyin" onclick="openDictDetail('${r.id}')" title="Bấm để xem phân tích bộ thủ">${escapeHtml(r.pinyin)}</td>
+                                        <td class="col-meaning">${escapeHtml(r.meaning)}${r.note ? `<small class="extra-word-note" style="display:block;color:#64748b;margin-top:3px;">📝 ${escapeHtml(r.note)}</small>` : ''}</td>
+                                        <td class="col-actions no-print">
+                                            <button type="button" class="row-btn" onclick="openDictDetail('${r.id}')" title="Xem chi tiết từ điển">🔍</button>
+                                            <button type="button" class="row-btn" onclick="editWord('${r.id}')" title="Sửa từ này">✏️</button>
+                                            <button type="button" class="row-btn" onclick="deleteWord('${r.id}')" title="Xóa từ này">🗑️</button>
+                                        </td>
+                                    </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>`;
+            }
 
             container.innerHTML = html;
         }
@@ -4946,7 +5004,11 @@ Trả về JSON đúng mẫu:
             const baseFiltered = db.words.filter(w => {
                 if (lessonFilter && w.lesson !== lessonFilter) return false;
                 if (catFilter && w.cat !== catFilter) return false;
-                if (currentMode === 'custom' && !w.custom) return false;
+                if (currentMode === 'custom' && (
+                    !w.custom ||
+                    !firebaseKnownCustomWordIds.has(w.id) ||
+                    baseWordsById.has(w.id)
+                )) return false;
                 return true;
             });
 

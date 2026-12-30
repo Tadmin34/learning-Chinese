@@ -12220,7 +12220,7 @@
       "pos": "Động từ",
       "meaning": "Quyết định",
       "note": "Khác với 确定 (xác định chắc chắn)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1161",
@@ -12232,7 +12232,7 @@
       "pos": "Động từ",
       "meaning": "Lựa chọn",
       "note": "Dạng đầy đủ của 选",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1162",
@@ -12244,7 +12244,7 @@
       "pos": "Động từ",
       "meaning": "Giải thích",
       "note": "Thường dùng cho lý do, hiểu lầm",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1163",
@@ -12256,7 +12256,7 @@
       "pos": "Động từ",
       "meaning": "Biểu thị, bày tỏ",
       "note": "表示感谢 (bày tỏ cảm ơn)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1164",
@@ -12268,7 +12268,7 @@
       "pos": "Danh từ / Động từ",
       "meaning": "Gợi ý, đề xuất, lời khuyên",
       "note": "Danh từ / Động từ",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1165",
@@ -12280,7 +12280,7 @@
       "pos": "Động từ",
       "meaning": "Từ chối",
       "note": "Trái nghĩa với 接受",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1166",
@@ -12292,7 +12292,7 @@
       "pos": "Động từ",
       "meaning": "Chấp nhận, tiếp nhận",
       "note": "接受建议 (tiếp nhận góp ý)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1167",
@@ -12304,7 +12304,7 @@
       "pos": "Động từ",
       "meaning": "Nhắc nhở",
       "note": "提醒一下 (nhắc một chút)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1168",
@@ -12316,7 +12316,7 @@
       "pos": "Động từ",
       "meaning": "Phê bình, chỉ trích",
       "note": "Trái nghĩa với 表扬 (khen ngợi)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1169",
@@ -12328,7 +12328,7 @@
       "pos": "Động từ",
       "meaning": "Tha thứ",
       "note": "请原谅 (xin hãy tha thứ)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1170",
@@ -12340,7 +12340,7 @@
       "pos": "Động từ",
       "meaning": "Chuẩn bị bài trước khi học",
       "note": "Cặp với 复习 (ôn tập)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1171",
@@ -12352,7 +12352,7 @@
       "pos": "Danh từ / Động từ",
       "meaning": "Thi cử, bài thi",
       "note": "准备考试 (ôn thi)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1172",
@@ -12364,7 +12364,7 @@
       "pos": "Danh từ",
       "meaning": "Thành tích, điểm số",
       "note": "考试成绩 (điểm thi)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1173",
@@ -12376,7 +12376,7 @@
       "pos": "Danh từ",
       "meaning": "Kinh nghiệm",
       "note": "有经验 (có kinh nghiệm)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1174",
@@ -12388,7 +12388,7 @@
       "pos": "Danh từ",
       "meaning": "Năng lực, khả năng",
       "note": "口语能力 (năng lực nói)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1175",
@@ -12400,7 +12400,7 @@
       "pos": "Danh từ",
       "meaning": "Mục tiêu",
       "note": "Định hướng học tập, công việc",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1176",
@@ -12412,7 +12412,7 @@
       "pos": "Danh từ",
       "meaning": "Kết quả",
       "note": "Cặp với 原因 (nguyên nhân)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1177",
@@ -12424,7 +12424,7 @@
       "pos": "Danh từ",
       "meaning": "Quá trình",
       "note": "Học tập, thực hiện việc gì đó",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1178",
@@ -12436,7 +12436,7 @@
       "pos": "Danh từ",
       "meaning": "Ưu điểm, điểm mạnh",
       "note": "Trái nghĩa với 缺点",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1179",
@@ -12448,7 +12448,7 @@
       "pos": "Danh từ",
       "meaning": "Khuyết điểm, điểm yếu",
       "note": "Trái nghĩa với 优点",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1180",
@@ -12460,7 +12460,7 @@
       "pos": "Tính từ",
       "meaning": "Căng thẳng, hồi hộp",
       "note": "别紧张 (đừng căng thẳng)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1181",
@@ -12472,7 +12472,7 @@
       "pos": "Tính từ / Động từ",
       "meaning": "Thất vọng",
       "note": "Trái nghĩa với 希望 (hy vọng)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1182",
@@ -12484,7 +12484,7 @@
       "pos": "Động từ",
       "meaning": "Hối hận",
       "note": "后悔没学 (hối hận vì đã không học)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1183",
@@ -12496,7 +12496,7 @@
       "pos": "Danh từ / Tính từ",
       "meaning": "Kiên nhẫn",
       "note": "有耐心 (có kiên nhẫn)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1184",
@@ -12508,7 +12508,7 @@
       "pos": "Tính từ",
       "meaning": "Bất cẩn, cẩu thả",
       "note": "Trái nghĩa với 小心 (cẩn thận)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1185",
@@ -12520,7 +12520,7 @@
       "pos": "Tính từ",
       "meaning": "Phức tạp",
       "note": "Trái nghĩa với 简单 (đơn giản)",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1186",
@@ -12532,7 +12532,7 @@
       "pos": "Phó từ",
       "meaning": "Thật ra, kỳ thực",
       "note": "Dùng để đính chính/mở ý nói",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1187",
@@ -12544,7 +12544,7 @@
       "pos": "Phó từ",
       "meaning": "Cuối cùng thì, rốt cuộc",
       "note": "Diễn tả kết quả mong chờ mãi mới tới",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1188",
@@ -12556,7 +12556,7 @@
       "pos": "Liên từ",
       "meaning": "Nhưng mà, có điều",
       "note": "Nhẹ hơn 但是, rất hay dùng văn nói",
-      "custom": true
+      "custom": false
     },
     {
       "id": "w_1189",
@@ -12568,7 +12568,7 @@
       "pos": "Phó từ",
       "meaning": "Vốn dĩ, ban đầu",
       "note": "原本 / 本来",
-      "custom": true
+      "custom": false
     }
   ],
   "sentences": [],
