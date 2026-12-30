@@ -4134,8 +4134,14 @@
 
         function getJsonLessonColorIndexes() {
             const colorIndexes = new Map();
+            const lessonsWithJsonExtraWords = new Set();
+            db.words.forEach(word => {
+                if (word.extra === true && !isFirebaseCustomWord(word)) {
+                    lessonsWithJsonExtraWords.add(word.lesson);
+                }
+            });
             db.lessons.forEach(lesson => {
-                if (db.words.some(word => word.lesson === lesson.id && !isFirebaseCustomWord(word))) {
+                if (lessonsWithJsonExtraWords.has(lesson.id)) {
                     colorIndexes.set(lesson.id, colorIndexes.size % 6);
                 }
             });
@@ -4268,7 +4274,9 @@
                                     const rowRid = registerVocabRowSearch(searchRaw);
                                     const isFirebaseWord = isFirebaseCustomWord(r);
                                     const colorIndex = jsonLessonColorIndexes.get(lesson.id);
-                                    const jsonColorClass = isFirebaseWord || colorIndex === undefined ? '' : `json-word-color-${colorIndex}`;
+                                    const jsonColorClass = isFirebaseWord || r.extra !== true || colorIndex === undefined
+                                        ? ''
+                                        : `json-word-color-${colorIndex}`;
                                     return `
                                     <tr class="vocab-row ${jsonColorClass}" data-custom="${isFirebaseWord ? '1' : '0'}" data-rid="${rowRid}">
                                         <td class="col-stt">${i + 1}</td>
