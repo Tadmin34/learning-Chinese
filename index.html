@@ -3155,6 +3155,10 @@
                             <option value="custom">⭐ Từ mới tự thêm trên web</option>
                         </select>
                     </div>
+                    <div class="practice-filter-item hidden-section" id="pracExtraBatchFilter">
+                        <label>Chọn đợt Extra Words muốn ôn:</label>
+                        <div class="prac-lesson-chips" id="pracExtraBatchChips"></div>
+                    </div>
                     <div class="practice-filter-item">
                         <label>2. Chọn theo Từ loại (Phần 2):</label>
                         <select id="pracCategory" onchange="buildPracticeDeck()">
@@ -5570,6 +5574,7 @@ Trả về JSON đúng mẫu:
 
         // Tập hợp lưu các bài học đang được chọn ghép trong phần Luyện Tập (rỗng = lấy tất cả bài)
         let selectedPracLessons = new Set();
+        let selectedPracExtraBatches = new Set();
 
         function openMistakeZone() {
             setViewMode('practice');
@@ -5610,6 +5615,59 @@ Trả về JSON đúng mẫu:
                 cEl.innerHTML = `<option value="">Tất cả Từ loại (Danh/Động/Tính...)</option>` + catOpts;
             }
             renderPracLessonChips();
+            renderPracExtraBatchChips();
+        }
+
+        function getJsonExtraBatches() {
+            const batches = new Map();
+            db.words.forEach(word => {
+                if (word.extra !== true || isFirebaseCustomWord(word) || !word.extraBatch) return;
+                if (!batches.has(word.extraBatch)) batches.set(word.extraBatch, { id: word.extraBatch, count: 0 });
+                batches.get(word.extraBatch).count++;
+            });
+            return Array.from(batches.values());
+        }
+
+        function renderPracExtraBatchChips() {
+            const filter = document.getElementById('pracExtraBatchFilter');
+            const wrap = document.getElementById('pracExtraBatchChips');
+            if (!filter || !wrap) return;
+
+            const isExtraSource = document.getElementById('pracSource')?.value === 'extra';
+            filter.classList.toggle('hidden-section', !isExtraSource);
+
+            const batches = getJsonExtraBatches();
+            const batchIds = new Set(batches.map(batch => batch.id));
+            selectedPracExtraBatches.forEach(id => {
+                if (!batchIds.has(id)) selectedPracExtraBatches.delete(id);
+            });
+
+            const allActive = selectedPracExtraBatches.size === 0;
+            wrap.innerHTML = `
+                <button type="button" class="prac-lchip ${allActive ? 'active' : ''}" onclick="clearPracExtraBatchSelection()">
+                    🌐 Tất cả đợt (${batches.reduce((total, batch) => total + batch.count, 0)})
+                </button>
+                ${batches.map((batch, index) => {
+                    const isSelected = selectedPracExtraBatches.has(batch.id);
+                    return `
+                        <button type="button" class="prac-lchip ${isSelected ? 'active' : ''}" onclick="togglePracExtraBatch('${escapeHtml(batch.id)}')">
+                            ${isSelected ? '✓ ' : ''}Đợt ${index + 1} <span class="lchip-count">(${batch.count})</span>
+                        </button>`;
+                }).join('')}
+            `;
+        }
+
+        function togglePracExtraBatch(batchId) {
+            if (selectedPracExtraBatches.has(batchId)) selectedPracExtraBatches.delete(batchId);
+            else selectedPracExtraBatches.add(batchId);
+            renderPracExtraBatchChips();
+            buildPracticeDeck();
+        }
+
+        function clearPracExtraBatchSelection() {
+            selectedPracExtraBatches.clear();
+            renderPracExtraBatchChips();
+            buildPracticeDeck();
         }
 
         function renderPracLessonChips() {
@@ -5744,6 +5802,7 @@ Trả về JSON đúng mẫu:
             const src = document.getElementById('pracSource') ? document.getElementById('pracSource').value : 'all';
             const cat = document.getElementById('pracCategory') ? document.getElementById('pracCategory').value : '';
             const knownLessonIds = new Set(db.lessons.map(l => l.id));
+            renderPracExtraBatchChips();
 
             if (src === 'radicals214') {
                 const radicals = Array.isArray(db.radicals) && db.radicals.length > 0
@@ -5777,6 +5836,7 @@ Trả về JSON đúng mẫu:
                 if (src === 'mistakes' && !db.mistakes.some(m => m.wordId === w.id)) return false;
                 if (src === 'custom' && !w.custom) return false;
                 if (src === 'extra' && w.lesson !== 'bai-extra') return false;
+                if (src === 'extra' && selectedPracExtraBatches.size > 0 && !selectedPracExtraBatches.has(w.extraBatch)) return false;
                 if (src === 'new31') {
                     const num = parseInt(String(w.id).replace('w_', ''), 10);
                     if (isNaN(num) || num < 473) return false;
@@ -5799,7 +5859,15 @@ Trả về JSON đúng mẫu:
 
             const infoEl = document.getElementById('pracDeckInfo');
             if (infoEl) {
-                if (selectedPracLessons.size > 0) {
+                if (src === 'extra' && selectedPracExtraBatches.size > 0) {
+                    const batchOptions = getJsonExtraBatches();
+                    const selectedNames = batchOptions
+                        .map((batch, index) => selectedPracExtraBatches.has(batch.id) ? `Đợt ${index + 1}` : '')
+                        .filter(Boolean);
+                    infoEl.textContent = `🌟 Đang trộn: ${pracDeck.length} từ Extra Words (${selectedNames.join(', ')})`;
+                } else if (src === 'extra') {
+                    infoEl.textContent = `🌟 Đang trộn ngẫu nhiên: ${pracDeck.length} từ Extra Words (${getJsonExtraBatches().length} đợt)`;
+                } else if (selectedPracLessons.size > 0) {
                     const names = db.lessons.filter(l => selectedPracLessons.has(l.id)).map(l => l.short).join(', ');
                     infoEl.textContent = `📚 Đang trộn: ${pracDeck.length} từ (Ghép ${selectedPracLessons.size} bài: ${names})`;
                 } else {
