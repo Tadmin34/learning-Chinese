@@ -3163,7 +3163,7 @@
                 <div class="practice-filter-bar">
                     <div class="practice-filter-item">
                         <label>1. Nguồn lấy từ vựng (Từ JSON):</label>
-                        <select id="pracSource" onchange="buildPracticeDeck()">
+                        <select id="pracSource" onchange="handlePracticeSourceChange()">
                             <option value="all">🎲 Tất cả từ vựng (Lấy ngẫu nhiên)</option>
                             <option value="radicals214">🧩 Ôn tập 214 Bộ Thủ Khang Hy (Bộ 1 ➔ 214)</option>
                             <option value="extra">🌟 Chỉ ôn mục Từ Mở Rộng (Ngoài lề)</option>
@@ -5819,6 +5819,17 @@ Trả về JSON đúng mẫu:
             buildPracticeDeck();
         }
 
+        function handlePracticeSourceChange() {
+            const src = document.getElementById('pracSource')?.value;
+            if (src === 'extra' && selectedPracLessons.size > 0) {
+                selectedPracLessons.clear();
+                const quickInput = document.getElementById('pracLessonQuickInput');
+                if (quickInput) quickInput.value = '';
+                renderPracLessonChips();
+            }
+            buildPracticeDeck();
+        }
+
         function shuffleList(arr) {
             const a = [...arr];
             for (let i = a.length - 1; i > 0; i--) {
@@ -5872,7 +5883,7 @@ Trả về JSON đúng mẫu:
                     const num = parseInt(String(w.id).replace('w_', ''), 10);
                     if (isNaN(num) || num < 473) return false;
                 }
-                if (selectedPracLessons.size > 0) {
+                if (src !== 'extra' && selectedPracLessons.size > 0) {
                     const normWLesson = (w.lesson && knownLessonIds.has(w.lesson)) ? w.lesson : 'bai-extra';
                     if (!selectedPracLessons.has(normWLesson)) return false;
                 }
